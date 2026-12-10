@@ -1,6 +1,8 @@
 """Shared look, cached loaders and chart helpers for the Streamlit pages."""
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
@@ -28,8 +30,17 @@ h1 { font-size: 2.3rem !important; }
 """
 
 
+
 def setup(title: str, icon: str = "🌾") -> None:
-    st.set_page_config(page_title=f"{title} | RICECAST-PH", page_icon=icon, layout="wide")
+    """Configure a RICECAST-PH application page."""
+
+    st.set_page_config(
+        page_title=f"{title} | RICECAST-PH",
+        page_icon=icon,
+        layout="wide",
+        initial_sidebar_state="expanded",
+    )
+
     st.markdown(CSS, unsafe_allow_html=True)
 
 
