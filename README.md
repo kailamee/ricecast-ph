@@ -145,6 +145,39 @@ RICECAST-PH uses supervised time-series regression and statistical forecasting m
 
 The machine learning component is developed in Python. It does not depend on an external generative AI API.
 
+### Implemented Linear Regression Model
+
+The initial forecasting model implemented in RICECAST-PH uses Linear Regression from Scikit-learn.
+
+Separate models were trained for Cebu and the Philippines using historical monthly rice prices retrieved from Supabase.
+
+**Model Features:**
+- Month Number
+- Previous Price
+
+**Target Variable:**
+- Current Monthly Rice Price
+
+The model was trained using 106 observations per location after preparing the previous-month price feature.
+
+**Model Evaluation Results:**
+
+| Location | MAE | RMSE |
+|---|---:|---:|
+| Cebu | 1.108 | 1.417 |
+| Philippines | 1.099 | 1.353 |
+
+The evaluation metrics are measured in PHP per kilogram.
+
+**December 2026 Forecast Results:**
+
+| Location | Previous Price | Predicted Price |
+|---|---:|---:|
+| Cebu | ₱49.37 | ₱49.30 |
+| Philippines | ₱49.80 | ₱49.94 |
+
+These results represent the currently implemented Linear Regression forecasting model. Additional candidate models and forecasting methods may be implemented and evaluated in future development.
+
 ### Forecasting Problem
 
 The forecasting task estimates the next one to three months of rice prices using previously observed monthly prices.
@@ -215,6 +248,24 @@ These are the existing recorded forecast results, not guaranteed future retail p
 RICECAST-PH uses Supabase, powered by PostgreSQL, for centralized storage of historical rice prices and forecast results.
 
 **Supabase Project:** RICECAST-PH
+
+### Forecast Database Integration
+
+The trained Python forecasting models are connected to Supabase through a Supabase Edge Function named `save-rice-forecasts`.
+
+The integration process is as follows:
+
+1. Retrieve the 214 historical rice price records from Supabase.
+2. Prepare the historical data for model training.
+3. Train separate Linear Regression models for Cebu and the Philippines.
+4. Generate the December 2026 price forecasts.
+5. Send the generated forecast results to the Supabase Edge Function.
+6. Validate the submitted forecast data.
+7. Save the results to the `rice_price_forecasts` table.
+
+The Edge Function uses a custom authentication token and server-side Supabase credentials to protect database write operations.
+
+The integration was successfully tested, and both forecast records were verified in the Supabase database.
 
 ### Database Tables
 
@@ -531,7 +582,7 @@ The project is being developed in phases.
 | Phase 1 | Project conceptualization, dataset preparation, and initial machine learning development | Completed |
 | Phase 2 | Supabase database setup, historical data import, forecast storage, security checks, and GitHub setup | Completed |
 | Phase 3 | Frontend development, landing page, custom navigation, dashboard, charts, location selector, forecast display, and About page | In Progress |
-| Phase 4 | Model integration, automated forecast generation, and database updates | Pending |
+Phase 4 | Model integration, forecast generation, and database updates | Completed |
 | Phase 5 | Testing, deployment, documentation, and final presentation | Pending |
 
 ### Phase 3: Frontend Development
