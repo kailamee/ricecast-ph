@@ -69,13 +69,26 @@ The application is organized into the following pages and functional areas:
 
 | Page | Description |
 |---|---|
+| **Main Overview** | Serves as the landing page of RICECAST-PH. Introduces the system, its objectives, available features, data source, and forecasting process. Provides an entry point to the actual application through the Explore the Dashboard button. |
 | **Dashboard** | Provides an overview of the latest available rice prices, price changes, trend indicators, Cebu price gap, and forecast estimates. |
 | **Historical Data** | Allows users to explore historical prices, filter by location and year, search records, and download data as CSV. |
 | **Trend Analysis** | Visualizes monthly and yearly price movements, percentage changes, and comparisons between Cebu and the Philippines. |
 | **Price Forecast** | Presents machine-learning-based price estimates, forecast ranges, actual-versus-predicted comparisons, and model evaluation results. |
 | **Reports** | Provides printable HTML reports and downloadable CSV data. |
 | **Data and Method** | Explains the dataset source, data preparation, methodology, validation checks, and limitations. |
-| **About the System** | Describes the project background, objectives, technologies, and machine learning approach. |
+
+### Application Navigation and Branding
+
+The application uses a separate landing-page and dashboard-navigation experience.
+
+- **Landing Page:** The Main Overview is displayed first when users open the application. It is contained in `streamlit_app.py` and introduces RICECAST-PH before users enter the actual application.
+- **Explore the Dashboard:** A button on the Main Overview takes users to the Dashboard.
+- **Custom Sidebar:** The actual application uses a customized sidebar with the RICECAST-PH logo and system name at the upper-left.
+- **Main Overview Link:** A separate navigation link allows users to return to the landing page without placing Overview among the regular application pages.
+- **Page Navigation:** Dashboard, Historical Data, Trend Analysis, Price Forecast, Reports, and Data and Method are displayed with individual navigation icons.
+- **Visual Identity:** The application uses a green-and-gold visual identity associated with the RICECAST-PH logo.
+
+The landing page and actual application navigation are managed through Streamlit's multipage navigation functionality.
 
 *Feature availability depends on the current application implementation and integration stage.*
 
@@ -285,8 +298,16 @@ ricecast-ph/
 │
 ├── streamlit_app.py
 │
+├── assets/
+│   └── RICECAST-PH_logo.png
+│
 ├── pages/
-│   └── Additional Streamlit application pages
+│   ├── 0_Dashboard.py
+│   ├── 1_Historical_Data.py
+│   ├── 2_Trend_Analysis.py
+│   ├── 3_Price_Forecast.py
+│   ├── 4_Reports.py
+│   └── 5_Data_and_Method.py
 │
 ├── ricecast/
 │   ├── data.py
@@ -388,6 +409,8 @@ streamlit run streamlit_app.py
 ```
 
 The application should open in the default browser.
+
+The application opens on the Main Overview landing page. Select **Explore the Dashboard** to enter the main application and access the sidebar navigation.
 
 ### 6. Run automated tests
 
@@ -507,7 +530,7 @@ The project is being developed in phases.
 |---|---|---|
 | Phase 1 | Project conceptualization, dataset preparation, and initial machine learning development | Completed |
 | Phase 2 | Supabase database setup, historical data import, forecast storage, security checks, and GitHub setup | Completed |
-| Phase 3 | Frontend development, dashboard, charts, location selector, forecast display, and About page | In Progress / Next |
+| Phase 3 | Frontend development, landing page, custom navigation, dashboard, charts, location selector, forecast display, and About page | In Progress |
 | Phase 4 | Model integration, automated forecast generation, and database updates | Pending |
 | Phase 5 | Testing, deployment, documentation, and final presentation | Pending |
 
@@ -515,6 +538,8 @@ The project is being developed in phases.
 
 Planned features:
 
+- Main Overview landing page.
+- Custom sidebar navigation and RICECAST-PH branding.
 - Dashboard.
 - Latest rice price display.
 - Predicted rice price display.
