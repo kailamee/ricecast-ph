@@ -564,3 +564,34 @@ body.app .date-pair {
         font-size: 12px;
         color: var(--tb-muted);
     }
+
+
+/* ---------- logo: the same image as the overview page (images/logo.png) ---------- */
+body.app img.brand-mark,
+body.app .side .brand img.brand-mark {
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+body.app .brand-name b {
+    color: var(--green, #1F7A4D);
+}
+
+/* ---------- phones: logo and name only, so the top row never overlaps the icons ---------- */
+@media (max-width: 860px) {
+    body.app .shell .crumb,
+    body.app .shell .top-brand-sep {
+        display: none !important;
+    }
+
+    body.app .top-brand .brand-name {
+        display: inline;
+        font-size: 15px;
+    }
+
+    body.app .top-left {
+        min-width: 0;
+    }
+}

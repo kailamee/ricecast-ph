@@ -15,8 +15,9 @@
   RR.monthKey = (iso) => iso.slice(0, 7);
   RR.esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   RR.peso = (v) => "₱" + Number(v).toFixed(2);
-  RR.signedPeso = (v) => (v >= 0 ? "+" : "-") + "₱" + Math.abs(v).toFixed(2);
-  RR.signedPct = (v) => (v >= 0 ? "+" : "-") + Math.abs(v).toFixed(1) + "%";
+  // Round first, so a tiny change shows as "0.0%" or "₱0.00" instead of "-0.0%" or "-₱0.00".
+  RR.signedPeso = (v) => { const r = Math.round(v * 100) / 100; return (r > 0 ? "+" : r < 0 ? "-" : "") + "₱" + Math.abs(r).toFixed(2); };
+  RR.signedPct = (v) => { const r = Math.round(v * 10) / 10; return (r > 0 ? "+" : r < 0 ? "-" : "") + Math.abs(r).toFixed(1) + "%"; };
   RR.dirClass = (v) => (v > 0 ? "up" : v < 0 ? "down" : "");
 
   RR.pctChange = (now, before) => (now / before - 1) * 100;

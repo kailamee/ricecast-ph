@@ -1227,7 +1227,7 @@
             after() {
                 chart("c-fc", forecastChartConfig(P));
                 const printButton = $("#print");
-                if (printButton) printButton.onclick = () => window.print();
+                if (printButton) printButton.onclick = printReport;
             },
         };
     }
