@@ -1,0 +1,85 @@
+{
+  "generated_at_utc": "2026-12-11T05:25:15+00:00",
+  "data_last_month": "2026-11",
+  "forecast_month": "2026-12",
+  "interval": "80%",
+  "note": "Estimates from past PSA prices. Not guaranteed market prices.",
+  "locations": {
+    "Philippines": {
+      "previous_month": "2026-11",
+      "previous_price": 49.8,
+      "selected_model": "Random Forest Regression",
+      "beats_naive": true,
+      "improvement_vs_naive_pct": 11.3,
+      "horizons": [
+        {
+          "h": 1,
+          "date": "2026-12-01",
+          "forecast": 49.87,
+          "lower": 49.23,
+          "upper": 50.96
+        },
+        {
+          "h": 2,
+          "date": "2027-01-01",
+          "forecast": 50.01,
+          "lower": 48.6,
+          "upper": 52.21
+        },
+        {
+          "h": 3,
+          "date": "2027-02-01",
+          "forecast": 50.09,
+          "lower": 47.92,
+          "upper": 53.92
+        }
+      ],
+      "all_models_next_month": {
+        "Naive (last price)": 49.8,
+        "Naive with drift": 49.89,
+        "Seasonal naive (same month last year)": 41.49,
+        "Exponential smoothing (damped trend)": 49.75,
+        "Linear Regression": 49.89,
+        "Random Forest Regression": 49.87
+      }
+    },
+    "Cebu": {
+      "previous_month": "2026-11",
+      "previous_price": 49.37,
+      "selected_model": "Naive (last price)",
+      "beats_naive": false,
+      "improvement_vs_naive_pct": 0.0,
+      "horizons": [
+        {
+          "h": 1,
+          "date": "2026-12-01",
+          "forecast": 49.37,
+          "lower": 47.71,
+          "upper": 50.78
+        },
+        {
+          "h": 2,
+          "date": "2027-01-01",
+          "forecast": 49.37,
+          "lower": 46.91,
+          "upper": 52.46
+        },
+        {
+          "h": 3,
+          "date": "2027-02-01",
+          "forecast": 49.37,
+          "lower": 46.05,
+          "upper": 53.4
+        }
+      ],
+      "all_models_next_month": {
+        "Naive (last price)": 49.37,
+        "Naive with drift": 49.39,
+        "Seasonal naive (same month last year)": 41.47,
+        "Exponential smoothing (damped trend)": 49.49,
+        "Linear Regression": 49.66,
+        "Random Forest Regression": 49.73
+      }
+    }
+  }
+}
