@@ -1,0 +1,13 @@
+series,role,horizon,date,model,forecast,lower,upper
+Philippines,selected,1,2026-12-01,Random Forest Regression,64.15,63.73,64.91
+Philippines,selected,2,2027-01-01,Random Forest Regression,64.43,62.97,66.13
+Philippines,selected,3,2027-02-01,Random Forest Regression,64.6,62.55,67.5
+Philippines,best_ml,1,2026-12-01,Random Forest Regression,64.15,63.73,64.91
+Philippines,best_ml,2,2027-01-01,Random Forest Regression,64.43,62.97,66.13
+Philippines,best_ml,3,2027-02-01,Random Forest Regression,64.6,62.55,67.5
+Cebu,selected,1,2026-12-01,Naive (last price),89.89,87.29,92.46
+Cebu,selected,2,2027-01-01,Naive (last price),89.89,86.51,93.64
+Cebu,selected,3,2027-02-01,Naive (last price),89.89,85.4,93.79
+Cebu,best_ml,1,2026-12-01,Random Forest Regression,89.93,87.9,93.21
+Cebu,best_ml,2,2027-01-01,Random Forest Regression,89.8,86.65,93.63
+Cebu,best_ml,3,2027-02-01,Random Forest Regression,89.89,85.15,94.57

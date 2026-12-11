@@ -1,0 +1,35 @@
+{
+  "source": "Philippine Statistics Authority (PSA) OpenSTAT",
+  "table": "Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period (2018-based series)",
+  "commodity": "Rice, Special, 1 KG",
+  "unit": "PHP per kg",
+  "first_month": "2018-01",
+  "last_month": "2026-11",
+  "n_months": 107,
+  "expected_months": 107,
+  "series": [
+    "Philippines",
+    "Cebu"
+  ],
+  "duplicates_removed": 0,
+  "missing_months": {},
+  "imputed_months": {},
+  "nonpositive_values": 0,
+  "large_jumps": {
+    "Cebu": [
+      "2025-06"
+    ]
+  },
+  "min_price": {
+    "Philippines": 52.21,
+    "Cebu": 86.47
+  },
+  "max_price": {
+    "Philippines": 65.45,
+    "Cebu": 124.5
+  },
+  "passed": true,
+  "notes": [
+    "Month-to-month changes above 15% exist; review them in the Data Quality page."
+  ]
+}

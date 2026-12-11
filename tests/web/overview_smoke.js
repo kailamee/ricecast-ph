@@ -69,6 +69,8 @@ async function runOverview(online) {
         fetch: async (url) => {
             if (!online) throw new TypeError("offline");
             assert.ok(url.includes("/rest/v1/rice_historical_prices"), "overview.js must read the historical prices table");
+            assert.ok(url.includes("commodity=eq." + encodeURIComponent("Rice, Regular-Milled, 1 KG")),
+                "overview.js must ask for regular-milled rows only");
             return { ok: true, status: 200, json: async () => records };
         },
     };

@@ -1,4 +1,3 @@
-
 // Smoke test: runs the real website scripts in a Node sandbox.
 // Checks default place selection, page rendering, forecast values,
 // data notices, and formatting.
@@ -138,7 +137,8 @@ ChartStub.defaults = {
 
 /* ---------- Simulated Supabase rows ---------- */
 
-const supabaseRows = () => {
+/* Returns the rows of one kind of rice, like the real database filtered by commodity. */
+const supabaseRows = (commodityName) => {
     const prices = JSON.parse(
         fs.readFileSync(
             path.join(WEB, "data", "prices.json"),
@@ -147,8 +147,13 @@ const supabaseRows = () => {
     );
 
     const rows = [];
+    const part = prices.commodities
+        ? Object.values(prices.commodities).find((c) => c.commodity === commodityName)
+        : (commodityName === prices.commodity ? prices : null);
 
-    Object.entries(prices.locations).forEach(([loc, list]) => {
+    if (!part) return rows;
+
+    Object.entries(part.locations).forEach(([loc, list]) => {
         list.forEach((x) => {
             rows.push({
                 location: loc,
@@ -165,6 +170,10 @@ const supabaseRows = () => {
 
 async function fakeFetch(url) {
     if (url.includes("supabase.co")) {
+        const m = url.match(/[?&]commodity=eq\.([^&]+)/);
+        assert.ok(m, "the Supabase query must ask for one kind of rice (commodity=eq.)");
+        const commodityName = decodeURIComponent(m[1]);
+
         if (!LIVE) {
             throw new TypeError("network down");
         }
@@ -172,7 +181,7 @@ async function fakeFetch(url) {
         return {
             ok: true,
             status: 200,
-            json: async () => supabaseRows(),
+            json: async () => supabaseRows(commodityName),
         };
     }
 
@@ -194,6 +203,9 @@ async function fakeFetch(url) {
 
     if (STALE && url.endsWith("forecasts.json")) {
         data.locations.Philippines.previous_month = "2026-10";
+        if (data.commodities && data.commodities.regular) {
+            data.commodities.regular.locations.Philippines.previous_month = "2026-10";
+        }
     }
 
     return {
@@ -297,6 +309,8 @@ function assertClean(html, where) {
         );
     });
 }
+
+const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 
 /* ---------- Run tests ---------- */
 
@@ -574,6 +588,48 @@ function assertClean(html, where) {
     );
 
     console.log("  ok  model page is honest and free of unsupported metrics");
+
+    // Kind of rice (commodity) selector
+    const prices = JSON.parse(fs.readFileSync(path.join(WEB, "data", "prices.json"), "utf8"));
+    const kinds = prices.commodities ? Object.keys(prices.commodities) : ["regular"];
+    const sel = el("commoditySelect");
+
+    assert.ok(
+        kinds.every((k) => sel.innerHTML.includes(`value="${k}"`)),
+        "the Commodity dropdown must list every kind of rice in the data"
+    );
+
+    for (const k of kinds.slice().reverse()) {
+        const c = prices.commodities ? prices.commodities[k] : prices;
+        const label = c.label || "Regular-milled rice, 1 kg";
+        sel.value = k;
+        (sel._ls.change || []).forEach((f) => f({ target: sel }));
+        await settle();
+
+        for (const v of views) {
+            go(v);
+            assertClean(viewHtml(), `${v} (${k})`);
+        }
+
+        go("#dashboard");
+        h = viewHtml();
+        assert.ok(h.includes(label.charAt(0).toLowerCase() + label.slice(1)), `dashboard must name ${label}`);
+        const latest = c.locations.Philippines[c.locations.Philippines.length - 1].price;
+        assert.ok(h.includes(RR_peso(latest)), `dashboard must show the latest ${k} price ${RR_peso(latest)}`);
+
+        go("#history");
+        const rowsShown = (el("tbl").innerHTML.match(/<tr>/g) || []).length - 1;
+        assert.equal(rowsShown, 107, `${k}: history table must list 107 months`);
+
+        go("#forecast");
+        const fc = JSON.parse(fs.readFileSync(path.join(WEB, "data", "forecasts.json"), "utf8"));
+        const fcPart = fc.commodities ? fc.commodities[k] : fc;
+        const place = PREFS ? "Cebu" : "Philippines";
+        const est = fcPart.locations[place].horizons[0].forecast;
+        assert.ok(viewHtml().includes(RR_peso(est)), `${k}: forecast must show ${RR_peso(est)} for ${place}`);
+
+        console.log(`  ok  ${label}: every page renders, latest ${RR_peso(latest)}, ${place} estimate ${RR_peso(est)}`);
+    }
 
     console.log("\nAll smoke checks passed.");
 })().catch((e) => {

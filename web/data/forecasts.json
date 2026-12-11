@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-11T11:55:10+00:00",
+  "generated_at_utc": "2026-12-11T18:26:58+00:00",
   "data_last_month": "2026-11",
   "forecast_month": "2026-12",
   "interval": "80%",
@@ -79,6 +79,267 @@
         "Exponential smoothing (damped trend)": 49.49,
         "Linear Regression": 49.66,
         "Random Forest Regression": 49.73
+      }
+    }
+  },
+  "default_commodity": "regular",
+  "commodities": {
+    "regular": {
+      "label": "Regular-milled rice, 1 kg",
+      "psa_name": "RICE, REGULAR-MILLED, 1 KG",
+      "generated_at_utc": "2026-12-11T18:26:58+00:00",
+      "data_last_month": "2026-11",
+      "forecast_month": "2026-12",
+      "interval": "80%",
+      "locations": {
+        "Philippines": {
+          "previous_month": "2026-11",
+          "previous_price": 49.8,
+          "selected_model": "Random Forest Regression",
+          "beats_naive": true,
+          "improvement_vs_naive_pct": 11.3,
+          "horizons": [
+            {
+              "h": 1,
+              "date": "2026-12-01",
+              "forecast": 49.87,
+              "lower": 49.23,
+              "upper": 50.96
+            },
+            {
+              "h": 2,
+              "date": "2027-01-01",
+              "forecast": 50.01,
+              "lower": 48.6,
+              "upper": 52.21
+            },
+            {
+              "h": 3,
+              "date": "2027-02-01",
+              "forecast": 50.09,
+              "lower": 47.92,
+              "upper": 53.92
+            }
+          ],
+          "all_models_next_month": {
+            "Naive (last price)": 49.8,
+            "Naive with drift": 49.89,
+            "Seasonal naive (same month last year)": 41.49,
+            "Exponential smoothing (damped trend)": 49.75,
+            "Linear Regression": 49.89,
+            "Random Forest Regression": 49.87
+          }
+        },
+        "Cebu": {
+          "previous_month": "2026-11",
+          "previous_price": 49.37,
+          "selected_model": "Naive (last price)",
+          "beats_naive": false,
+          "improvement_vs_naive_pct": 0.0,
+          "horizons": [
+            {
+              "h": 1,
+              "date": "2026-12-01",
+              "forecast": 49.37,
+              "lower": 47.71,
+              "upper": 50.78
+            },
+            {
+              "h": 2,
+              "date": "2027-01-01",
+              "forecast": 49.37,
+              "lower": 46.91,
+              "upper": 52.46
+            },
+            {
+              "h": 3,
+              "date": "2027-02-01",
+              "forecast": 49.37,
+              "lower": 46.05,
+              "upper": 53.4
+            }
+          ],
+          "all_models_next_month": {
+            "Naive (last price)": 49.37,
+            "Naive with drift": 49.39,
+            "Seasonal naive (same month last year)": 41.47,
+            "Exponential smoothing (damped trend)": 49.49,
+            "Linear Regression": 49.66,
+            "Random Forest Regression": 49.73
+          }
+        }
+      }
+    },
+    "well-milled": {
+      "label": "Well-milled rice, 1 kg",
+      "psa_name": "RICE, WELL-MILLED, 1 KG",
+      "generated_at_utc": "2026-12-11T18:27:40+00:00",
+      "data_last_month": "2026-11",
+      "forecast_month": "2026-12",
+      "interval": "80%",
+      "locations": {
+        "Philippines": {
+          "previous_month": "2026-11",
+          "previous_price": 55.61,
+          "selected_model": "Random Forest Regression",
+          "beats_naive": true,
+          "improvement_vs_naive_pct": 12.3,
+          "horizons": [
+            {
+              "h": 1,
+              "date": "2026-12-01",
+              "forecast": 55.71,
+              "lower": 55.18,
+              "upper": 56.86
+            },
+            {
+              "h": 2,
+              "date": "2027-01-01",
+              "forecast": 55.78,
+              "lower": 54.38,
+              "upper": 57.75
+            },
+            {
+              "h": 3,
+              "date": "2027-02-01",
+              "forecast": 55.85,
+              "lower": 53.31,
+              "upper": 59.74
+            }
+          ],
+          "all_models_next_month": {
+            "Naive (last price)": 55.61,
+            "Naive with drift": 55.71,
+            "Seasonal naive (same month last year)": 48.25,
+            "Exponential smoothing (damped trend)": 55.59,
+            "Linear Regression": 55.74,
+            "Random Forest Regression": 55.71
+          }
+        },
+        "Cebu": {
+          "previous_month": "2026-11",
+          "previous_price": 56.83,
+          "selected_model": "Naive (last price)",
+          "beats_naive": false,
+          "improvement_vs_naive_pct": 0.0,
+          "horizons": [
+            {
+              "h": 1,
+              "date": "2026-12-01",
+              "forecast": 56.83,
+              "lower": 55.15,
+              "upper": 58.78
+            },
+            {
+              "h": 2,
+              "date": "2027-01-01",
+              "forecast": 56.83,
+              "lower": 54.3,
+              "upper": 60.39
+            },
+            {
+              "h": 3,
+              "date": "2027-02-01",
+              "forecast": 56.83,
+              "lower": 52.72,
+              "upper": 61.78
+            }
+          ],
+          "all_models_next_month": {
+            "Naive (last price)": 56.83,
+            "Naive with drift": 56.82,
+            "Seasonal naive (same month last year)": 52.53,
+            "Exponential smoothing (damped trend)": 56.75,
+            "Linear Regression": 57.0,
+            "Random Forest Regression": 57.25
+          }
+        }
+      }
+    },
+    "special": {
+      "label": "Special rice, 1 kg",
+      "psa_name": "RICE, SPECIAL, 1 KG",
+      "generated_at_utc": "2026-12-11T18:28:18+00:00",
+      "data_last_month": "2026-11",
+      "forecast_month": "2026-12",
+      "interval": "80%",
+      "locations": {
+        "Philippines": {
+          "previous_month": "2026-11",
+          "previous_price": 63.93,
+          "selected_model": "Random Forest Regression",
+          "beats_naive": true,
+          "improvement_vs_naive_pct": 14.7,
+          "horizons": [
+            {
+              "h": 1,
+              "date": "2026-12-01",
+              "forecast": 64.15,
+              "lower": 63.73,
+              "upper": 64.91
+            },
+            {
+              "h": 2,
+              "date": "2027-01-01",
+              "forecast": 64.43,
+              "lower": 62.97,
+              "upper": 66.13
+            },
+            {
+              "h": 3,
+              "date": "2027-02-01",
+              "forecast": 64.6,
+              "lower": 62.55,
+              "upper": 67.5
+            }
+          ],
+          "all_models_next_month": {
+            "Naive (last price)": 63.93,
+            "Naive with drift": 64.04,
+            "Seasonal naive (same month last year)": 58.38,
+            "Exponential smoothing (damped trend)": 64.04,
+            "Linear Regression": 64.32,
+            "Random Forest Regression": 64.15
+          }
+        },
+        "Cebu": {
+          "previous_month": "2026-11",
+          "previous_price": 89.89,
+          "selected_model": "Naive (last price)",
+          "beats_naive": false,
+          "improvement_vs_naive_pct": 0.0,
+          "horizons": [
+            {
+              "h": 1,
+              "date": "2026-12-01",
+              "forecast": 89.89,
+              "lower": 87.29,
+              "upper": 92.46
+            },
+            {
+              "h": 2,
+              "date": "2027-01-01",
+              "forecast": 89.89,
+              "lower": 86.51,
+              "upper": 93.64
+            },
+            {
+              "h": 3,
+              "date": "2027-02-01",
+              "forecast": 89.89,
+              "lower": 85.4,
+              "upper": 93.79
+            }
+          ],
+          "all_models_next_month": {
+            "Naive (last price)": 89.89,
+            "Naive with drift": 89.78,
+            "Seasonal naive (same month last year)": 93.06,
+            "Exponential smoothing (damped trend)": 89.88,
+            "Linear Regression": 90.06,
+            "Random Forest Regression": 89.93
+          }
+        }
       }
     }
   }

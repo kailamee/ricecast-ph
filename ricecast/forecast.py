@@ -17,6 +17,7 @@ def run_all(prices: pd.DataFrame, verbose: bool = True) -> dict:
     config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
     summary = {
         "trained_at_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "commodity": config.COMMODITY,
         "data_first_month": prices.index.min().strftime("%Y-%m"),
         "data_last_month": prices.index.max().strftime("%Y-%m"),
         "n_months": int(len(prices)),

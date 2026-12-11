@@ -122,6 +122,17 @@ def _from_tidy(df: pd.DataFrame) -> pd.DataFrame | None:
     return None
 
 
+def _keep_commodity(work: pd.DataFrame, ccol: str) -> pd.DataFrame:
+    """Keep only the rows of the selected kind of rice (config.COMMODITY_MATCH)."""
+    text = work[ccol].astype(str).str.lower()
+    mask = text.str.contains("rice") & text.str.contains(config.COMMODITY_MATCH, regex=False)
+    if not mask.any():
+        raise DataError(
+            f"No '{config.COMMODITY}' rows were found in the Commodity column. "
+            f"Commodities in the file: {sorted(work[ccol].unique())[:10]}")
+    return work[mask]
+
+
 def _from_long(df: pd.DataFrame) -> pd.DataFrame | None:
     ycol = _find_col(df, "year")
     pcol = _find_col(df, "period", "month")
@@ -131,13 +142,7 @@ def _from_long(df: pd.DataFrame) -> pd.DataFrame | None:
     ccol = _find_col(df, "commodity")
     work = df.copy()
     if ccol is not None:
-        mask = work[ccol].str.lower().str.contains("rice") & work[ccol].str.lower().str.contains("regular")
-        if mask.any():
-            work = work[mask]
-        else:
-            raise DataError(
-                "No 'Rice, Regular-Milled' rows were found in the Commodity column. "
-                f"Commodities in the file: {sorted(work[ccol].unique())[:10]}")
+        work = _keep_commodity(work, ccol)
     known = {ycol, pcol, gcol, ccol}
     value_cols = [c for c in work.columns if c not in known]
     if not value_cols:
@@ -173,9 +178,7 @@ def _from_wide(df: pd.DataFrame) -> pd.DataFrame | None:
     ccol = _find_col(df[id_cols], "commodity")
     work = df
     if ccol is not None:
-        mask = work[ccol].str.lower().str.contains("rice") & work[ccol].str.lower().str.contains("regular")
-        if mask.any():
-            work = work[mask]
+        work = _keep_commodity(work, ccol)
     rows = []
     for _, r in work.iterrows():
         for c, d in parsed.items():
@@ -231,7 +234,7 @@ def read_psa_csv(path: str | Path) -> pd.DataFrame:
 class QualityReport:
     source: str = config.SOURCE_NAME
     table: str = config.SOURCE_TABLE
-    commodity: str = config.COMMODITY
+    commodity: str = field(default_factory=lambda: config.COMMODITY)
     unit: str = config.UNIT
     first_month: str = ""
     last_month: str = ""
@@ -335,7 +338,7 @@ def save_prepared(wide: pd.DataFrame, rep: QualityReport) -> None:
 def load_prices() -> pd.DataFrame:
     """Read the processed monthly table (used by the app and the training script)."""
     if not config.PRICES_FILE.exists():
-        raise DataError("data/processed/prices.csv not found. Run: python scripts/prepare_data.py")
+          raise DataError(f"{config.PRICES_FILE} not found. Run: python scripts/prepare_data.py")
     df = pd.read_csv(config.PRICES_FILE, parse_dates=["date"]).set_index("date")
     df.index.freq = "MS"
     return df

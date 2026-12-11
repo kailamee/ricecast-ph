@@ -9,6 +9,7 @@
     const PREF_KEY = "ricecast.places";
     const REF_KEY = "ricecast.reference";
     const SIDE_KEY = "ricecast.sidebarCollapsed";
+    const COMMODITY_KEY = "ricecast.commodity";
     const NAV = [
         ["dashboard", "Dashboard"],
         ["history", "Historical Prices"],
@@ -41,6 +42,11 @@
             S.data.locations.find((l) => String(l.id).trim().toLowerCase() === "philippines") ||
             S.data.locations[0] || null;
     };
+
+    /* The kind of rice shown on every page, e.g. "Regular-milled rice, 1 kg" (cLabel) or
+       "regular-milled rice, 1 kg" inside a sentence (cText). */
+    const cLabel = () => (S.data && S.data.commodity ? S.data.commodity.label : "Regular-milled rice, 1 kg");
+    const cText = () => cLabel().charAt(0).toLowerCase() + cLabel().slice(1);
 
     const allMonths = () => RR.unionMonths(Object.values(S.data.series));
     const yearsAll = () => [...new Set(allMonths().map((m) => m.slice(0, 4)))].sort();
@@ -78,6 +84,43 @@
 
         renderPlaceControls();
         render();
+    }
+
+    /* Fills the "Commodity" dropdown in the top bar with the kinds of rice in the data. */
+    function renderCommodityControl() {
+        const el = $("#commoditySelect");
+        if (!el || !S.data) return;
+        const list = S.data.commodities || [];
+        el.innerHTML = list.map((c) =>
+            `<option value="${esc(c.key)}"${c.key === S.data.commodity.key ? " selected" : ""}>${esc(c.label)}</option>`
+        ).join("");
+        el.value = S.data.commodity.key;
+        el.disabled = list.length < 2;
+    }
+
+    /* Loads another kind of rice and redraws the page. Places, dates and the reference stay as they are. */
+    async function switchCommodity(key) {
+        if (!key || (S.data && S.data.commodity && S.data.commodity.key === key)) return;
+        const viewEl = $("#view");
+        try {
+            S.data = await RR.load(key);
+        } catch (e) {
+            if (viewEl) viewEl.innerHTML = `<div class="note err"><b>This kind of rice could not be loaded.</b><br>${esc(e.message)}</div>`;
+            return;
+        }
+        try { localStorage.setItem(COMMODITY_KEY, S.data.commodity.key); } catch (e) { /* storage blocked */ }
+        setPlacesQuietly();
+        renderCommodityControl();
+        renderPlaceControls();
+        render();
+    }
+
+    /* Keeps the selected places that exist in the newly loaded data. */
+    function setPlacesQuietly() {
+        const available = new Set(S.data.locations.map((place) => place.id));
+        const kept = S.places.filter((id) => available.has(id));
+        if (kept.length) S.places = kept;
+        else loadPlaces();
     }
 
     function renderPlaceControls() {
@@ -490,7 +533,7 @@
         }
 
         if (S.data.source === "saved") {
-            out.push(`<div class="note"><b>Saved copy in use.</b> The live database could not be reached, so this page shows the saved PSA records (latest month: ${esc(monthText(S.data.savedDate))}).</div>`);
+            out.push(`<div class="note"><b>Saved copy in use.</b> The live database did not return ${esc(cText())} records, so this page shows the saved copy of the same PSA records (latest month: ${esc(monthText(S.data.savedDate))}).</div>`);
         }
 
         S.data.locations.forEach((l) => {
@@ -602,7 +645,7 @@
         const gapLabel = ref ? `Gap vs ${esc(ref.label)}` : "Gap vs Reference";
 
         return {
-            html: head("Dashboard", `Official PSA monthly prices for regular-milled rice, 1 kg. Headline place: <b>${esc(L.label)}</b>. Change places with the buttons above.`) +
+            html: head("Dashboard", `Official PSA monthly prices for ${esc(cText())}. Headline place: <b>${esc(L.label)}</b>. Change places with the buttons above.`) +
                 `<div class="grid kpis">${cards}</div>` +
                 `<p class="meta">Latest values are the newest PSA monthly averages, not live market quotes. Next: <a href="#trends">Trends</a>, <a href="#forecast">Forecast</a>, <a href="#model">Model Performance</a>.</p>` +
                 `<section class="card"><div class="row"><h2>Price History and Forecast</h2><button class="btn" id="print" type="button">Print Report</button></div>` +
@@ -751,7 +794,7 @@
                 <div class="row">
                     <div>
                         <h2>Historical Price Trend</h2>
-                        <p class="meta">Monthly regular-milled rice prices · PHP per kg</p>
+                        <p class="meta">Monthly prices · ${esc(cLabel())} · PHP per kg</p>
                     </div>
 
                     <div class="controls history-range-controls">
@@ -794,7 +837,7 @@
                     </button>
                 </div>
 
-                  ${yearlySections}
+                ${yearlySections}
             </section>
 
             <section class="card monthly-records-card">
@@ -943,7 +986,7 @@
     }
 
     /* History page: clicking anywhere on a yearly row opens that year's monthly prices.
-   The year button inside the row is for keyboard users; its click bubbles up to the row. */
+       The year button inside the row is for keyboard users; its click bubbles up to the row. */
     function wireYearDialog() {
         const dialog = $("#yearDialog");
         const closeButton = $("#closeYearDialog");
@@ -995,7 +1038,7 @@
         });
 
         contentEl.innerHTML =
-            `<p class="meta">Regular-milled rice, 1 kg · PHP per kg · Source: PSA OpenSTAT</p>` +
+            `<p class="meta">${esc(cLabel())} · PHP per kg · Source: PSA OpenSTAT</p>` +
             `<div class="year-summary">` +
             `<div><span>Average</span><b>${RR.peso(summary.average)}</b></div>` +
             `<div><span>Lowest</span><b>${RR.peso(summary.lowest)}</b></div>` +
@@ -1039,7 +1082,7 @@
         const metadata = [
             ["RICECAST-PH", "Philippine Rice Retail Price Trend Analysis and Forecasting"],
             ["Report", "Historical Rice Price Data Export"],
-            ["Commodity", "Regular-milled rice, 1 kg"],
+            ["Commodity", cLabel()],
             ["Unit", "PHP per kg"],
             ["Locations", ids.map((id) => locOf(id).label).join(", ")],
             ["Data Coverage", period],
@@ -1070,7 +1113,7 @@
         const a = document.createElement("a");
 
         a.href = url;
-        a.download = `RICECAST-PH_Historical_Prices_${S.from || "All"}_to_${S.to || "Latest"}.csv`;
+        a.download = `RICECAST-PH_Historical_Prices_${S.data.commodity ? S.data.commodity.key : "regular"}_${S.from || "All"}_to_${S.to || "Latest"}.csv`;
 
         document.body.appendChild(a);
         a.click();
@@ -1257,14 +1300,14 @@
         return {
             html: head("About RICECAST-PH", "Making official rice price data easy to read and look ahead.") +
                 `<div class="grid">` +
-                `<section class="card"><h2>What It Does</h2><p>Shows monthly retail prices of regular-milled rice (1 kg) for ${esc(q)}, compares places, and gives a one-month estimate tested against past data.</p></section>` +
+                `<section class="card"><h2>What It Does</h2><p>Shows monthly retail prices of ${esc((S.data.commodities || []).map((c) => c.label.replace(/, 1 kg$/i, "").toLowerCase()).join(", ").replace(/, ([^,]*)$/, " and $1"))} rice (1 kg) for ${esc(q)}, compares places, and gives a one-month estimate tested against past data. Choose the kind of rice in the top bar. You are viewing: <b>${esc(cLabel())}</b>.</p></section>` +
                 `<section class="card"><h2>Data Source</h2><p>Philippine Statistics Authority (PSA) OpenSTAT, "Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period" (2018-based series). January 2018 to the latest published month.</p></section>` +
                 `<section class="card"><h2>Technology</h2><p>HTML, CSS and JavaScript with Chart.js for the website. Supabase (PostgreSQL) for the database. Python, pandas and scikit-learn for the data checks and models.</p></section>` +
                 `</div>` +
                 `<section class="card"><h2>Known Limitations</h2><ul>` +
                 `<li>PSA prices are averages from selected survey outlets, not live store prices.</li>` +
                 `<li>Forecasts use past prices only. They cannot anticipate policy changes, weather, import decisions or other shocks.</li>` +
-                `<li>Cebu's price rose about 18% from December 2021 to January 2022. The data-quality check flags this month for review.</li>` +
+                `<li>Some Cebu prices change by more than 15% in one month in the PSA source: regular-milled (January 2022), well-milled (August and September 2021) and special (June 2025). The data-quality check flags these months for review. They were kept, not removed.</li>` +
                 `<li>Each place has about 107 monthly observations, which limits what the models can learn.</li>` +
                 `<li>The model comparison covers one test period, so the selected model's lead may not hold in future months.</li>` +
                 `</ul></section>` +
@@ -1344,14 +1387,14 @@
                 <h2>${esc(reportTitle(view))}</h2>
                 <p>
                     An analytical report on the monthly retail prices
-                    of regular-milled rice in the Philippines.
+                    of ${esc(cText())} in the Philippines.
                 </p>
             </div>
 
             <div class="print-report-details">
                 <div>
                     <span>COMMODITY</span>
-                    <b>Regular-milled rice, 1 kg</b>
+                    <b>${esc(cLabel())}</b>
                 </div>
                 <div>
                     <span>UNIT</span>
@@ -1469,10 +1512,18 @@
             });
         }
 
+        const commodityControl = $("#commoditySelect");
+        if (commodityControl) {
+            commodityControl.addEventListener("change", (e) => switchCommodity(e.target.value));
+        }
+
         const viewEl = $("#view");
 
+        let savedCommodity = null;
+        try { savedCommodity = localStorage.getItem(COMMODITY_KEY); } catch (e) { savedCommodity = null; }
+
         try {
-            S.data = await RR.load();
+            S.data = await RR.load(savedCommodity || undefined);
         } catch (e) {
             if (viewEl) {
                 viewEl.innerHTML = `<div class="note err"><b>Data could not be loaded.</b><br>${esc(e.message)}</div>`;
@@ -1481,6 +1532,7 @@
         }
 
         loadPlaces();
+        renderCommodityControl();
         renderPlaceControls();
 
         window.addEventListener("hashchange", () => {
@@ -1504,4 +1556,3 @@
 
     init();
 })();
-
