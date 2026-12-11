@@ -111,12 +111,35 @@
                         </select>
                         <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
                     </div>
-                    <div class="filter" title="Date range">
-                        <svg aria-hidden="true"><use href="#i-calendar" /></svg>
-                        <select id="dateRangeSelect" name="dateRange" class="filter-select" aria-label="Date range">
-                            <option>Jan 2018 – Latest</option>
-                        </select>
-                        <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
+                    <div class="filter-wrap">
+                        <button class="filter filter-btn" id="dateBtn" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="datePanel">
+                            <svg aria-hidden="true"><use href="#i-calendar" /></svg>
+                            <span id="dateLabel">Loading dates…</span>
+                            <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
+                        </button>
+                        <div class="date-panel" id="datePanel" role="dialog" aria-label="Choose date range" hidden>
+                            <p class="popover-title">Date range</p>
+                            <div class="date-grid">
+                                <fieldset class="date-field">
+                                    <legend>From</legend>
+                                    <div class="date-pair">
+                                        <label class="control-select"><span>Year</span><select id="dateFromYear" aria-label="From year"></select></label>
+                                        <label class="control-select"><span>Month</span><select id="dateFromMonth" aria-label="From month"></select></label>
+                                    </div>
+                                </fieldset>
+                                <fieldset class="date-field">
+                                    <legend>To</legend>
+                                    <div class="date-pair">
+                                        <label class="control-select"><span>Year</span><select id="dateToYear" aria-label="To year"></select></label>
+                                        <label class="control-select"><span>Month</span><select id="dateToMonth" aria-label="To month"></select></label>
+                                    </div>
+                                </fieldset>
+                            </div>
+                            <div class="popover-actions">
+                                <button class="btn" id="dateReset" type="button">All dates</button>
+                            </div>
+                            <p class="popover-note">Sets the period shown on the dashboard chart. Headline values always use the newest month.</p>
+                        </div>
                     </div>
                     <button class="filter filter-btn" id="compareBtn" type="button" aria-expanded="false" aria-controls="comparePanel">
                         <svg aria-hidden="true"><use href="#i-compare" /></svg>
@@ -128,21 +151,25 @@
                 <div class="compare-panel" id="comparePanel" role="dialog" aria-label="Compare locations" hidden>
                     <div class="compare-head">
                         <h2>Compare Locations</h2>
-                        <p>Each chosen location is drawn as a line on the chart.</p>
+                        <p>The current location is compared with the place you choose. The chart and the gap column show both.</p>
                     </div>
                     <div class="compare-body">
-                        <label class="control-select add-place-control">
-                            <span>Add location</span>
-                            <select id="addPlace" aria-label="Add a location to compare"></select>
-                        </label>
-                        <label class="control-select reference-control">
-                            <span>Compare against</span>
-                            <select id="refSel" aria-label="Reference location"></select>
-                        </label>
-                        <div class="location-group">
-                            <span class="control-caption">Selected locations</span>
-                            <div class="places" id="places" role="group" aria-label="Selected places"></div>
+                        <div class="control-select">
+                            <span>Current location</span>
+                            <div class="current-loc" id="currentLoc" aria-live="polite">—</div>
                         </div>
+                        <label class="control-select">
+                            <span>Compare against</span>
+                            <select id="compareSelect" aria-label="Compare against"></select>
+                        </label>
+                    </div>
+                    <div class="location-group">
+                        <span class="control-caption">Shown on the chart</span>
+                        <div class="places" id="places" role="group" aria-label="Selected places"></div>
+                    </div>
+                    <div class="add-hidden" aria-hidden="true">
+                        <select id="addPlace" tabindex="-1"></select>
+                        <select id="refSel" tabindex="-1"></select>
                     </div>
                 </div>
 

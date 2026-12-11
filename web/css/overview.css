@@ -128,13 +128,18 @@ img {
 .hero {
     position: relative;
     overflow: hidden;
-    padding: 90px 40px 105px;
+    display: flex;
+    align-items: center;
+    min-height: calc(100vh - 77px); /* fill the screen below the 76px header */
+    min-height: calc(100svh - 77px);
+    padding: 36px 40px 48px;
     background: radial-gradient( circle at 88% 75%, rgba(224, 165, 38, 0.10), transparent 30% ), linear-gradient( 115deg, #F8FAF9 0%, #F3FAF5 65%, #FFF9EA 100% );
 }
 
 .hero-inner {
+    width: 100%;
     max-width: 1160px;
-    margin: auto;
+    margin: 0 auto;
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
     gap: 72px;
@@ -709,7 +714,8 @@ img {
     }
 
     .hero {
-        padding: 55px 22px 70px;
+        min-height: auto;
+        padding: 40px 22px 60px;
     }
 
     .hero-inner {

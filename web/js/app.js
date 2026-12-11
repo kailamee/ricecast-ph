@@ -20,8 +20,7 @@
     const TITLES = Object.fromEntries(NAV);
     const mq = window.matchMedia("(max-width: 860px)");
 
-    const S = { data: null, places: [], reference: null, from: null, to: null, sort: "desc", query: "", charts: [] };
-
+    const S = { data: null, places: [], reference: null, from: null, to: null, sort: "desc", query: "", charts: [], range: { from: null, to: null } };
     /* ---------- lookups ---------- */
     const locOf = (id) => S.data.locations.find((l) => l.id === id);
     const rowsOf = (id) => S.data.series[id] || [];
@@ -258,9 +257,12 @@
 
     /* Price lines for the selected places. Optional forecast markers for the next month. */
     function priceChartConfig(ids, o) {
+        // o.from / o.to accept "YYYY" (whole year) or "YYYY-MM" (one month)
+        const fromKey = o.from ? (o.from.length === 4 ? o.from + "-01" : o.from) : null;
+        const toKey = o.to ? (o.to.length === 4 ? o.to + "-12" : o.to) : null;
         const inRange = (d) =>
-            (!o.from || d.slice(0, 4) >= o.from) &&
-            (!o.to || d.slice(0, 4) <= o.to);
+            (!fromKey || d.slice(0, 7) >= fromKey) &&
+            (!toKey || d.slice(0, 7) <= toKey);
 
         const series = ids.map((id) => ({
             id,
@@ -467,7 +469,7 @@
         ).join("");
 
         const body = rows.map((r) =>
-            `<tr${r.cls ? ` class="${r.cls}"` : ""}>` +
+            `<tr${r.cls ? ` class="${r.cls}"` : ""}${r.attrs || ""}>` +
             r.cells.map((x, i) =>
                 `<td${cols[i] && cols[i].left ? ' class="left"' : ""}>${x}</td>`
             ).join("") +
@@ -619,7 +621,7 @@
                 `<p class="meta">Gap is the place's price minus the ${ref ? esc(ref.label) : "reference"} price in the same month. The headline place is shown first.</p></section>` +
                 estimateNote(),
             after() {
-                chart("c-dash", priceChartConfig(S.places, { forecast: true }));
+                chart("c-dash", priceChartConfig(S.places, { forecast: true, from: S.range.from, to: S.range.to }));
 
                 const printButton = $("#print");
                 if (printButton) printButton.onclick = printReport;
@@ -690,6 +692,8 @@
                 .reverse();
 
             const rows = yearly.map((y) => ({
+                cls: "year-row",
+                attrs: ` data-place="${esc(id)}" data-year="${esc(y.year)}" title="View monthly prices for ${esc(y.year)}"`,
                 cells: [
                     `<button
                     type="button"
@@ -790,7 +794,33 @@
                     </button>
                 </div>
 
-                ${yearlySections}
+                  ${yearlySections}
+            </section>
+
+            <section class="card monthly-records-card">
+                <div class="row">
+                    <div>
+                        <h2>Monthly Price Records</h2>
+                        <p class="meta">Every PSA monthly price from ${esc(S.from)} to ${esc(S.to)} · PHP per kg</p>
+                    </div>
+
+                    <div class="controls">
+                        <label>
+                            Order
+                            <select id="sortSel">
+                                <option value="desc">Newest First</option>
+                                <option value="asc">Oldest First</option>
+                            </select>
+                        </label>
+
+                        <label>
+                            Search Month
+                            <input id="q" type="search" placeholder="For example, Jan 2025" value="${esc(S.query)}">
+                        </label>
+                    </div>
+                </div>
+
+                <div id="tbl"></div>
             </section>
 
             <dialog
@@ -838,6 +868,24 @@
 
                 if (csvButton) csvButton.onclick = downloadCsv;
 
+                const sortSel = $("#sortSel");
+                const searchBox = $("#q");
+
+                if (sortSel) {
+                    sortSel.value = S.sort;
+                    sortSel.onchange = (e) => {
+                        S.sort = e.target.value;
+                        paintHistoryTable();
+                    };
+                }
+
+                if (searchBox) {
+                    searchBox.oninput = (e) => {
+                        S.query = e.target.value;
+                        paintHistoryTable();
+                    };
+                }
+
                 chart(
                     "c-hist",
                     priceChartConfig(S.places, {
@@ -846,6 +894,9 @@
                         forecast: false
                     })
                 );
+
+                paintHistoryTable();
+                wireYearDialog();
             }
         };
     }
@@ -889,6 +940,82 @@
             ],
             rows
         );
+    }
+
+    /* History page: clicking anywhere on a yearly row opens that year's monthly prices.
+   The year button inside the row is for keyboard users; its click bubbles up to the row. */
+    function wireYearDialog() {
+        const dialog = $("#yearDialog");
+        const closeButton = $("#closeYearDialog");
+
+        document.querySelectorAll("tr.year-row").forEach((row) => {
+            row.onclick = () => {
+                if (dialog && dialog.open) return;
+                openYearDialog(row.dataset.place, row.dataset.year);
+            };
+        });
+
+        if (dialog && closeButton) {
+            closeButton.onclick = () => dialog.close();
+            dialog.onclick = (e) => {
+                if (e.target === dialog) dialog.close(); // click on the dark backdrop
+            };
+        }
+    }
+
+    /* Pop-up with one place's monthly PSA prices for one year (History page). */
+    function openYearDialog(id, year) {
+        const dialog = $("#yearDialog");
+        const titleEl = $("#yearDialogTitle");
+        const contentEl = $("#yearDialogContent");
+        const L2 = locOf(id);
+
+        if (!dialog || !contentEl || !L2 || typeof dialog.showModal !== "function") return;
+
+        const idx = RR.indexByMonth(rowsOf(id));
+        const summary = RR.yearlyTable(rowsOf(id)).find((y) => y.year === year);
+        const monthsOfYear = allMonths().filter((m) => m.slice(0, 4) === year && idx.has(m));
+
+        if (titleEl) titleEl.textContent = `${L2.label} — ${year}`;
+
+        if (!summary || !monthsOfYear.length) {
+            contentEl.innerHTML = `<p class="meta">No monthly records are available for ${esc(L2.label)} in ${esc(year)}.</p>`;
+            dialog.showModal();
+            return;
+        }
+
+        const rows = monthsOfYear.map((m) => {
+            const price = idx.get(m);
+            const prevKey = RR.monthKey(new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7) - 2, 1)).toISOString());
+            const change = idx.has(prevKey)
+                ? `<span class="${RR.dirClass(price - idx.get(prevKey))}">${RR.signedPeso(price - idx.get(prevKey))}</span>`
+                : "–";
+
+            return { cells: [esc(monthText(m)), RR.peso(price), change] };
+        });
+
+        contentEl.innerHTML =
+            `<p class="meta">Regular-milled rice, 1 kg · PHP per kg · Source: PSA OpenSTAT</p>` +
+            `<div class="year-summary">` +
+            `<div><span>Average</span><b>${RR.peso(summary.average)}</b></div>` +
+            `<div><span>Lowest</span><b>${RR.peso(summary.lowest)}</b></div>` +
+            `<div><span>Highest</span><b>${RR.peso(summary.highest)}</b></div>` +
+            `</div>` +
+            (summary.months < 12
+                ? `<p class="meta">Partial year: ${summary.months} of 12 months recorded.</p>`
+                : "") +
+            `<div class="year-months">` +
+            table(
+                [
+                    { label: "Month", left: true },
+                    { label: "Price" },
+                    { label: "Change from Previous Month" }
+                ],
+                rows
+            ) +
+            `</div>`;
+
+        dialog.showModal();
     }
 
     function downloadCsv() {
@@ -968,40 +1095,25 @@
             });
         }).join("");
 
-        const tables = S.places.map((id) => {
-            const L2 = locOf(id);
+        // The newest year may be incomplete; say so beside the yearly chart.
+        const partial = S.places.map((id) => {
             const yt = RR.yearlyTable(rowsOf(id));
+            const last = yt[yt.length - 1];
+            return last && last.months < 12
+                ? `${esc(locOf(id).label)}: ${esc(last.year)} has ${last.months} months`
+                : "";
+        }).filter(Boolean);
 
-            const rows = yt.slice().reverse().map((y) => ({
-                cells: [
-                    esc(y.year) + (y.months < 12 ? ` <span class="tag">${y.months} months</span>` : ""),
-                    RR.peso(y.average),
-                    RR.peso(y.lowest),
-                    RR.peso(y.highest),
-                    y.change === null
-                        ? "–"
-                        : y.months < 12
-                            ? "Partial year"
-                            : `<span class="${cls(y.change)}">${RR.signedPct(y.change)}</span>`,
-                ],
-            }));
-
-            return `<section class="card"><h2>${esc(L2.label)}: Yearly Prices</h2>` +
-                table([
-                    { label: "Year", left: true },
-                    { label: "Average" },
-                    { label: "Lowest" },
-                    { label: "Highest" },
-                    { label: "Change vs Prior Year" }
-                ], rows) +
-                `</section>`;
-        }).join("");
+        const partialNote = partial.length
+            ? `<p class="meta"><span class="tag">Partial year</span> ${partial.join(" · ")}. Its average covers only those months, so compare it with full years carefully.</p>`
+            : "";
 
         return {
             html: head("Trends", "Three-month direction and yearly averages for the selected places.") +
                 `<div class="grid kpis">${cards}</div>` +
-                `<section class="card"><h2>Average Price by Year</h2><div class="chart trends-chart"><canvas id="c-years" role="img" aria-label="Bar chart of average yearly prices"></canvas></div></section>` +
-                tables +
+                `<section class="card"><h2>Average Price by Year</h2><div class="chart trends-chart"><canvas id="c-years" role="img" aria-label="Bar chart of average yearly prices"></canvas></div>` +
+                partialNote +
+                `<p class="meta">For the yearly lowest, highest and monthly prices, see <a href="#history">Historical Prices</a>.</p></section>` +
                 `<p class="meta">A trend is Increasing when the price rose more than 1% over the last three months, Decreasing when it fell more than 1%, and Relatively Stable otherwise. A partial year (fewer than 12 months) is not compared with a full year.</p>`,
             after() {
                 chart("c-years", yearBarConfig());
@@ -1378,6 +1490,17 @@
 
         render();
     }
+
+    // Used by js/topbar.js: the date range shown on the dashboard chart (month keys "YYYY-MM").
+    window.RICECAST = {
+        setRange(from, to) {
+            S.range = { from: from || null, to: to || null };
+            render();
+        },
+        getRange() {
+            return S.range;
+        },
+    };
 
     init();
 })();
