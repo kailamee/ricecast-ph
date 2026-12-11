@@ -46,7 +46,8 @@
     let paletteIdx = 0;
     return ids.map((id) => {
       const meta = (C.LOCATIONS || {})[id] || {};
-      const color = meta.color || C.PALETTE[paletteIdx++ % C.PALETTE.length];
+      const color = meta.color || (C.PALETTE[paletteIdx] || `hsl(${(paletteIdx * 137.508) % 360} 55% 40%)`);
+        paletteIdx++;
       return {
         id,
         label: meta.label || id,

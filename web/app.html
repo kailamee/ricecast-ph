@@ -48,13 +48,15 @@
             <div class="topbar">
                 <div class="top-left">
                     <button class="icon-btn" id="navBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Show Menu">
-                        <svg aria-hidden="true"><use href="#i-menu"/></svg>
+                        <svg aria-hidden="true"><use href="#i-menu" /></svg>
                     </button>
                     <a class="brand brand-top" href="index.html"><img src="images/logo.png" alt="RICECAST-PH logo" width="36" height="36"><span>RICECAST<b>-PH</b></span></a>
                 </div>
                 <div class="place-bar">
-                    <div class="places" id="places" role="group" aria-label="Places"></div>
+                    <div class="places" id="places" role="group" aria-label="Selected places"></div>
+                    <label class="headline">Add Place <select id="addPlace" aria-label="Add a place to compare"></select></label>
                     <label class="headline">Headline <select id="headline" aria-label="Headline place"></select></label>
+                    <label class="headline">Compare Against <select id="refSel" aria-label="Place to compare against"></select></label>
                 </div>
             </div>
             <main id="main"><div id="view" aria-live="polite"><div class="skel"></div></div></main>

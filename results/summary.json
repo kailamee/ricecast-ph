@@ -1,11 +1,11 @@
 {
-  "trained_at_utc": "2026-12-11T05:25:15+00:00",
+  "trained_at_utc": "2026-12-11T05:49:56+00:00",
   "data_first_month": "2018-01",
   "data_last_month": "2026-11",
   "n_months": 107,
   "min_train_months": 36,
   "interval_level": 0.8,
-  "sklearn_version": "1.9.1",
+  "sklearn_version": "1.10.0",
   "series": {
     "Philippines": {
       "best": {

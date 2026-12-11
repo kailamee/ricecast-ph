@@ -285,3 +285,19 @@ main { padding: 24px; }
   .chart { height: 320px; }
   .tbl { max-height: none; overflow: visible; }
 }
+
+/* Removable place chips */
+.chip .x {
+    opacity: .6;
+    margin-left: 2px;
+    font-size: 1rem;
+    line-height: 1;
+}
+
+.chip:hover .x {
+    opacity: 1;
+}
+
+#addPlace {
+    min-height: 36px;
+}

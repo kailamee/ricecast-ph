@@ -9,10 +9,18 @@ RESULTS_DIR = ROOT / "results"
 PRICES_FILE = PROCESSED_DIR / "prices.csv"
 QUALITY_FILE = PROCESSED_DIR / "data_quality.json"
 
-# Series names used everywhere in the app.
-SERIES = ["Philippines", "Cebu"]
+# Places to analyse.
+#   None  = every place found in the PSA file (recommended: adding a province needs no code change)
+#   list  = only these places, e.g. ["Philippines", "Cebu"]. Names must match GEO_ALIASES below.
+SERIES = None
 
-# How the PSA geolocation labels are matched (after removing dots, spaces, case).
+# The national reference. The "Compare Against" default on the website and the gap column use this name.
+REFERENCE = "Philippines"
+
+# PSA rows to skip when SERIES is None (regions, totals or other groupings). Names as shown in PSA.
+EXCLUDE = []
+
+# Used only when SERIES is an explicit list: maps PSA labels (lowercase, no dots) to the names above.
 GEO_ALIASES = {
     "Philippines": ["philippines"],
     "Cebu": ["cebu"],

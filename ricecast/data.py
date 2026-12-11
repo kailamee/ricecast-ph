@@ -88,12 +88,24 @@ def _find_col(df: pd.DataFrame, *keys: str) -> str | None:
     return None
 
 
+def display_name(text: object) -> str:
+    """'......Cebu City (Province)' -> 'Cebu City'. Keeps the PSA spelling and capitals."""
+    s = str(text).strip().strip(".").strip()
+    s = re.sub(r"\(.*?\)", "", s)
+    return re.sub(r"\s+", " ", s).strip()
+
+
 def _label_to_series(label: str) -> str | None:
+    if config.SERIES is None:                       # use every place in the file
+        name = display_name(label)
+        excluded = {clean_label(x) for x in config.EXCLUDE}
+        if not name or clean_label(name) in excluded:
+            return None
+        return name
     for name, aliases in config.GEO_ALIASES.items():
         if clean_label(label) in aliases:
             return name
     return None
-
 
 # ----------------------------------------------------------------------------
 # layouts -> long table with columns [date, series, price]
@@ -186,12 +198,28 @@ def read_psa_csv(path: str | Path) -> pd.DataFrame:
             "Could not recognise the CSV layout. Columns found: "
             f"{list(df.columns)[:12]}. Expected Geolocation, Year, Period and a price column.")
     long["series"] = long["label"].map(_label_to_series)
-    found = sorted({clean_label(x) for x in long["label"].dropna().unique()})
-    missing = [s for s in config.SERIES if s not in set(long["series"].dropna())]
-    if missing:
+
+    # Keep readable PSA labels for helpful error messages.
+    found = sorted({display_name(x) for x in long["label"].dropna().unique()})
+    present = set(long["series"].dropna())
+
+    # When SERIES is an explicit list, verify that every requested place exists.
+    if config.SERIES is not None:
+        missing = [name for name in config.SERIES if name not in present]
+        if missing:
+            raise DataError(
+                f"Could not find {missing} in the Geolocation column. Labels in the file "
+                f"(first 25): {found[:25]}. Edit GEO_ALIASES in ricecast/config.py to match."
+            )
+
+    # Always require the configured reference place.
+    if config.REFERENCE not in present:
         raise DataError(
-            f"Could not find {missing} in the Geolocation column. Labels in the file "
-            f"(first 25): {found[:25]}. Edit GEO_ALIASES in ricecast/config.py to match.")
+            f"The reference place '{config.REFERENCE}' was not found in the Geolocation column. "
+            f"Labels in the file (first 25): {found[:25]}. "
+            "Check REFERENCE and GEO_ALIASES in ricecast/config.py."
+        )
+
     long = long.dropna(subset=["series", "date"])
     return long[["date", "series", "price"]]
 
@@ -227,7 +255,7 @@ class QualityReport:
 def build_monthly_table(long: pd.DataFrame, interpolate: bool = False,
                         end: str | None = None) -> tuple[pd.DataFrame, QualityReport]:
     """Pivot to one row per month, check quality, return (table, report)."""
-    rep = QualityReport(series=list(config.SERIES))
+    rep = QualityReport()
     dup = int(long.duplicated(["date", "series"]).sum())
     rep.duplicates_removed = dup
     if dup:
@@ -237,7 +265,20 @@ def build_monthly_table(long: pd.DataFrame, interpolate: bool = False,
                             "Check the download: each month must appear once.")
         long = long.drop_duplicates(["date", "series"])
     wide = long.pivot(index="date", columns="series", values="price").sort_index()
-    wide = wide[[s for s in config.SERIES if s in wide.columns]]
+    if wide.empty or len(wide.columns) == 0:
+        raise DataError("No usable place series were found in the PSA file.")
+
+    # Put the national reference first, then list every other place alphabetically.
+    if config.REFERENCE not in wide.columns:
+        raise DataError(
+            f"The reference place '{config.REFERENCE}' is missing from the prepared data."
+        )
+    ordered = [config.REFERENCE] + sorted(
+        name for name in wide.columns if name != config.REFERENCE
+    )
+    wide = wide[ordered]
+    rep.series = list(wide.columns)
+
     if end:
         wide = wide[wide.index <= pd.Timestamp(end)]
     # trim the tail: the latest complete month is the last one where ALL series have a price

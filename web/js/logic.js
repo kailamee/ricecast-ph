@@ -102,6 +102,26 @@
       Math.abs(forecastEntry.previous_price - rows[rows.length - 1].p) < 0.005;
   };
 
+    const MONTH_NAMES = ["january", "february", "march", "april", "may", "june", "july",
+        "august", "september", "october", "november", "december"];
+
+    /* Month search. key = "YYYY-MM". Accepts, for example:
+       "January", "Jan", "jan 2025", "January 2025", "2025", "2025-01", "2025/1", "01/2025".
+       Every word typed must match. Returns true when the query is empty. */
+    RR.monthMatches = (key, query) => {
+        const q = String(query || "").trim().toLowerCase();
+        if (!q) return true;
+        const year = key.slice(0, 4), mon = +key.slice(5, 7), name = MONTH_NAMES[mon - 1];
+        const ym = q.match(/^(\d{4})[-\/](\d{1,2})$/);
+        if (ym) return ym[1] === year && +ym[2] === mon;
+        const my = q.match(/^(\d{1,2})[-\/](\d{4})$/);
+        if (my) return my[2] === year && +my[1] === mon;
+        return q.split(/[\s,]+/).filter(Boolean).every((t) => {
+            if (/^\d{4}$/.test(t)) return t === year;
+            return t.length >= 3 && name.startsWith(t);
+        });
+    };
+
   if (typeof module !== "undefined" && module.exports) module.exports = RR;
   root.RR = RR;
 })(typeof window !== "undefined" ? window : globalThis);
