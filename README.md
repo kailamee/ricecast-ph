@@ -14,22 +14,28 @@ RICECAST-PH is a web application that turns official Philippine Statistics Autho
 | Page | Purpose |
 |---|---|
 | Overview (`index.html`) | Introduces the system, shows latest prices and estimates, explains the method and limits |
-| Dashboard (`app.html`) | Headline prices, estimate, three-month trend, year-to-year change, place comparison |
-| Historical Prices | Month-by-month table, year range filter, month search, sort, CSV download |
-| Trends | Three-month direction and yearly averages for each selected place |
+| Dashboard (`app.html`) | Headline price, next-month estimate, three-month trend, year-to-year change, place comparison |
+| Historical Prices | Month-by-month table, year range, month search (for example `January`, `Jan 2025`, `2025-01`), sort, CSV download |
+| Trends | Three-month direction and yearly averages for each selected place. Partial years are flagged |
 | Forecast | Next-month estimate with its 80% range, and every model's estimate |
 | Model Performance | Walk-forward test results for every model, including the last-price baseline |
 | About | Data source, technology, team, limitations |
 
-Places are selectable. The first selected place is the headline. Every other selected place is compared against the Philippines national average in the same month.
+### Comparing places
+
+- **Add Place** in the top bar adds any place in the data to the comparison. Each selected place is a removable chip.
+- **Location** (top bar) sets the headline place, which the dashboard numbers describe.
+- **Compare Against** chooses the place that gaps are measured against. The default is the Philippines national average. Any two places can be compared, in either direction.
+
+The chart draws one line per selected place. Four or five lines are the easiest to read.
 
 ## Method in Brief
 
-1. **Data:** PSA OpenSTAT, *Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period* (2018-based series). Rice, Regular-Milled, 1 KG; Philippines and Cebu; January 2018 to November 2026; 107 monthly records per place.
-2. **Checks:** missing months, duplicate rows, zero or negative prices, and month-to-month jumps above 15% are checked (`scripts/prepare_data.py`). Annual rows are excluded.
+1. **Data:** PSA OpenSTAT, *Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period* (2018-based series). Rice, Regular-Milled, 1 KG. The current download covers the Philippines and Cebu, January 2018 to November 2026, 107 monthly records per place.
+2. **Checks:** missing months, duplicate rows, zero or negative prices, and month-to-month jumps above 15% are checked by `scripts/prepare_data.py`. Annual rows are excluded.
 3. **Models:** Naive (last price), Naive with drift, Seasonal naive, damped-trend exponential smoothing, Linear Regression, and Random Forest Regression. The machine-learning models predict the monthly change from earlier changes, momentum, and calendar month.
 4. **Testing:** walk-forward backtest. Each model is trained only on months before each forecast. Testing starts after 36 months, giving 70 one-month test forecasts per place. Nothing is shuffled.
-5. **Selection:** the model with the lowest one-month RMSE is used for each place. For Cebu, no model beat the last-price baseline, so the baseline is used.
+5. **Selection:** for each place, the model with the lowest one-month RMSE is used. For Cebu, no model beat the last-price baseline, so the baseline is used.
 
 Verified results (`results/summary.json`):
 
@@ -44,31 +50,53 @@ These are estimates from past prices. They are not guaranteed market prices.
 
 ```text
 ricecast-ph/
-├── web/                      Website (static files, can be hosted anywhere)
-│   ├── index.html            Overview page
-│   ├── app.html              Dashboard application
-│   ├── css/styles.css
-│   ├── js/config.js          Data source and place settings
-│   ├── js/logic.js           Calculations (tested in Node)
-│   ├── js/data.js            Loads Supabase data, falls back to saved copy
-│   ├── js/overview.js
-│   ├── js/app.js             Dashboard views
-│   ├── data/                 Exported JSON (generated, do not edit by hand)
+├── web/                          Website (static files, can be hosted anywhere)
+│   ├── index.html                Overview page (uses css/overview.css)
+│   ├── app.html                  Dashboard (uses css/styles.css and css/topbar.css)
+│   ├── css/
+│   │   ├── overview.css          Overview page styles
+│   │   ├── styles.css            Dashboard styles
+│   │   └── topbar.css            Dashboard top bar styles
+│   ├── js/
+│   │   ├── config.js             Data source and place display settings
+│   │   ├── logic.js              Calculations (tested in Node)
+│   │   ├── data.js               Loads Supabase data, falls back to the saved copy
+│   │   ├── overview.js           Overview page
+│   │   ├── app.js                Dashboard views
+│   │   └── topbar.js             Dashboard top bar controls (no data logic)
+│   ├── data/                     Exported JSON (generated, do not edit by hand)
 │   └── images/logo.png
 ├── data/
-│   ├── 2M4ARN01.csv          Original PSA download (kept unchanged)
-│   └── processed/            Cleaned monthly prices and quality report
-├── results/                  Backtest results, forecasts, summary, SQL update
-├── ricecast/                 Python package: data, models, evaluation, forecast
+│   ├── 2M4ARN01.csv              Original PSA download (kept unchanged)
+│   └── processed/                Cleaned monthly prices and quality report
+├── results/                      Backtest results, forecasts, summary,
+│                                 Supabase update SQL
+├── ricecast/                     Python package
+│   ├── config.py                 Settings (places, reference, backtest options)
+│   ├── data.py                   Reads and checks the PSA file
+│   ├── analysis.py               Trend, yearly and summary calculations
+│   ├── models.py                 Forecasting models
+│   ├── evaluate.py               Walk-forward backtest and error measures
+│   └── forecast.py               Runs all models and selects the best per place
 ├── scripts/
-│   ├── prepare_data.py       Step 1: raw PSA CSV to clean monthly table
-│   ├── train.py              Step 2: backtest and forecast
-│   └── export_web_data.py    Step 3: results to website JSON and SQL
-├── tests/                    Python tests and Node tests for the website
-├── verify_supabase.py        Checks the database connection and read-only access
+│   ├── prepare_data.py           Step 1: raw PSA CSV to clean monthly table
+│   ├── train.py                  Step 2: backtest and forecast
+│   ├── export_web_data.py        Step 3: results to website JSON and Supabase SQL
+│   └── export_supabase_rows.py   Optional: rows for importing new places into Supabase
+├── tests/
+│   ├── test_data.py              Python tests: data reading and checks
+│   ├── test_models.py            Python tests: models and backtest
+│   ├── make_fake_psa.py          Builds sample PSA files for tests
+│   └── web/
+│       ├── logic.test.js         Node tests: website calculations
+│       ├── smoke.js              Node test: website pages with the real data
+│       └── overview_smoke.js     Node test: overview page
+├── docs/                         Proposal and presentation outline
+├── verify_supabase.py            Checks the database connection and read-only access
 ├── requirements.txt
-├── run.bat                   Opens the site locally on Windows
-└── GUIDE.md                  Step-by-step setup, update, and deployment guide
+├── run.bat                       Opens the site locally on Windows
+├── .env.example                  Template for local settings (copy to .env)
+└── GUIDE.md                      Setup, update, and deployment guide
 ```
 
 ## Quick Start
@@ -83,10 +111,23 @@ python scripts/export_web_data.py
 python -m pytest -q
 node --test tests/web/logic.test.js
 node tests/web/smoke.js
+node tests/web/overview_smoke.js
 python -m http.server 5500 --directory web
 ```
 
-Then open http://localhost:5500. On Windows, `run.bat` does the server step.
+Then open http://localhost:5500 for the overview, or http://localhost:5500/app.html for the dashboard. On Windows, `run.bat` starts the local server.
+
+On Windows PowerShell, use `python` and backslashes in paths, for example `python scripts\prepare_data.py data\2M4ARN01.csv`.
+
+## Adding More Places
+
+The pipeline analyses every place in the PSA file by default (`SERIES = None` in `ricecast/config.py`). To add provinces:
+
+1. Download the provinces from PSA OpenSTAT using the same table and steps as the original download.
+2. Run `prepare_data.py`, `train.py`, and `export_web_data.py`.
+3. Optional: run `scripts/export_supabase_rows.py` to create a CSV for importing the new places into Supabase. Then import it in the Supabase Table Editor.
+
+Training takes about 12 seconds per place, so run long jobs from a terminal rather than an editor.
 
 See `GUIDE.md` for updating the data, configuring the database, and deploying.
 
@@ -102,6 +143,7 @@ See `GUIDE.md` for updating the data, configuring the database, and deploying.
 - About 107 monthly observations per place limit what the models can learn.
 - The model comparison uses one test period. The selected model's advantage may not hold in future months.
 - Cebu's price rose about 18% from December 2021 to January 2022. The data-quality check flags this month for review.
+- The Print Report button prints the current view. A separate report generator is not built.
 
 ## Acknowledgment
 

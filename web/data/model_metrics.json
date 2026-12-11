@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-11T05:49:56+00:00",
+  "generated_at_utc": "2026-12-11T11:55:10+00:00",
   "method": "Walk-forward (rolling-origin) backtest, one-month-ahead forecasts",
   "min_train_months": 36,
   "locations": {

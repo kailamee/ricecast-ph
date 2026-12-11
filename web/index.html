@@ -1,101 +1,436 @@
-<!doctype html>
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>RICECAST-PH | Rice Price Analysis and Forecasting for the Philippines and Cebu</title>
-    <meta name="description" content="Official PSA monthly rice prices for the Philippines and Cebu, with a tested one-month estimate.">
-    <link rel="icon" href="images/logo.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>RICECAST-PH | Rice Price Analysis and Forecasting</title>
+
+    <meta name="description"
+          content="Explore official PSA monthly retail prices of regular-milled rice in the Philippines and Cebu, with historical analysis and price forecasting.">
+
+    <meta name="theme-color" content="#F8FAF8">
+
+    <link rel="icon" type="image/png" href="images/logo.png">
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/overview.css">
+    <link rel="stylesheet" href="css/theme.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
+
 <body>
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-        <defs>
-            <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></symbol>
-            <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></symbol>
-            <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1116 0M12 18l4-6"/></symbol>
-            <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></symbol>
-        </defs>
-    </svg>
-    <a class="skip" href="#main">Skip to Content</a>
-    <header class="top">
-        <div class="wrap bar">
-            <a class="brand" href="index.html"><img src="images/logo.png" alt="RICECAST-PH logo" width="40" height="40"><span>RICECAST<b>-PH</b></span></a>
-            <nav class="pubnav" aria-label="Page sections">
-                <a href="#features">What You Can Do</a>
-                <a href="#how">How It Works</a>
-                <a href="#data">Data and Limits</a>
-            </nav>
+
+    <header class="site-header">
+        <div class="header-inner">
+
+            <a class="brand" href="index.html" aria-label="RICECAST-PH Home">
+                <img src="images/logo.png"
+                     alt="RICECAST-PH Logo"
+                     class="brand-logo">
+
+                <span class="brand-name">
+                    RICECAST<span>-PH</span>
+                </span>
+            </a>
         </div>
     </header>
-    <main id="main">
-        <section class="wrap hero">
-            <div>
-                <h1>See Where Rice Prices Are Heading in the Philippines and Cebu</h1>
-                <p class="sub">RICECAST-PH turns official PSA monthly prices into clear charts, side-by-side place comparisons, and a one-month estimate. Each estimate comes from the model that did best on past data.</p>
-                <div class="cta">
-                    <a class="btn pri big-btn" href="app.html">Open Dashboard</a>
-                    <a class="btn big-btn" href="#how">How It Works</a>
+
+
+    <main>
+
+        <!-- HERO -->
+
+        <section class="hero">
+
+            <div class="hero-inner">
+
+                <div class="hero-copy">
+
+                    <div class="eyebrow">
+                        <span class="eyebrow-dot"></span>
+                        DATA-DRIVEN PRICE ANALYSIS
+                    </div>
+
+                    <h1>
+                        Understand Philippine rice prices.
+                        <span>See what may come next.</span>
+                    </h1>
+
+                    <p class="hero-description">
+                        Explore official monthly retail prices from the
+                        Philippine Statistics Authority, understand historical
+                        price movements, and examine data-driven forecasts
+                        for regular-milled rice.
+                    </p>
+
+                    <div class="hero-actions">
+                        <a href="app.html" class="primary-button">
+                            Go to Dashboard
+                            <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+
+                    <div class="hero-source">
+                        <span class="source-icon" aria-hidden="true">✓</span>
+
+                        <p>
+                            Based on official PSA OpenSTAT data
+                            <span>·</span>
+                            Regular-milled rice
+                            <span>·</span>
+                            PHP per kilogram
+                        </p>
+                    </div>
+
                 </div>
-                <p class="meta">Free and public. No account needed.</p>
+
+
+                <!-- PRICE PREVIEW -->
+
+                <div class="preview-area">
+
+                    <div class="preview-decoration decoration-one"></div>
+                    <div class="preview-decoration decoration-two"></div>
+
+                    <section class="price-preview">
+
+                        <div class="preview-header">
+
+                            <div>
+                                <span class="preview-overline">
+                                    PRICE TREND
+                                </span>
+
+                                <h2>Monthly Rice Prices</h2>
+                            </div>
+
+                            <span class="data-badge">
+                                PSA DATA
+                            </span>
+
+                        </div>
+
+
+                        <div class="chart-container">
+
+                            <div id="chart-loading"
+                                 class="chart-loading">
+                                Loading historical prices...
+                            </div>
+
+                            <canvas id="priceChart"
+                                    aria-label="Historical monthly rice prices for the Philippines and Cebu"
+                                    role="img"></canvas>
+
+                        </div>
+
+
+                        <div class="preview-divider"></div>
+
+
+                        <div class="price-summary">
+
+                            <div class="summary-item">
+                                <span class="summary-label">
+                                    PHILIPPINES
+                                </span>
+
+                                <strong id="ph-price">—</strong>
+
+                                <small id="ph-date">
+                                    Latest available month
+                                </small>
+                            </div>
+
+                            <div class="summary-item">
+                                <span class="summary-label">
+                                    CEBU
+                                </span>
+
+                                <strong id="cebu-price">—</strong>
+
+                                <small id="cebu-date">
+                                    Latest available month
+                                </small>
+                            </div>
+
+                        </div>
+
+                        <p class="preview-footnote">
+                            Historical PSA prices. Forecasts are estimates,
+                            not guaranteed market prices.
+                        </p>
+
+                    </section>
+
+                </div>
+
             </div>
-            <div id="live" class="live"><div class="skel"></div></div>
+
         </section>
 
-        <section class="wrap" id="features">
-            <h2>What You Can Do</h2>
+
+        <!-- FEATURES -->
+
+        <section class="features-section" id="features">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">EXPLORE RICECAST-PH</span>
+
+                <h2>Turn price data into useful insights.</h2>
+
+                <p>
+                    Explore historical records, compare locations,
+                    and understand the results of the forecasting models.
+                </p>
+            </div>
+
+
             <div class="feature-grid">
-                <article class="feature">
-                    <div class="ic-wrap"><svg aria-hidden="true"><use href="#i-chart"/></svg></div>
-                    <h3>Explore Historical Prices</h3>
-                    <p>Browse monthly regular-milled rice prices from January 2018, filter by year, search by month, and download the table as CSV.</p>
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">↗</div>
+
+                    <h3>Historical Price Analysis</h3>
+
+                    <p>
+                        Explore monthly regular-milled rice retail prices
+                        and identify changes across different periods.
+                    </p>
+
                 </article>
-                <article class="feature">
-                    <div class="ic-wrap"><svg aria-hidden="true"><use href="#i-pin"/></svg></div>
-                    <h3>Compare Places</h3>
-                    <p>Select the Philippines, Cebu, or any other place in the data. See them on one chart with each place's gap against the national average.</p>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">⌖</div>
+
+                    <h3>Location Comparison</h3>
+
+                    <p>
+                        Compare the national average with Cebu and
+                        other verified locations available in the dataset.
+                    </p>
+
                 </article>
-                <article class="feature">
-                    <div class="ic-wrap"><svg aria-hidden="true"><use href="#i-spark"/></svg></div>
-                    <h3>See the Next-Month Estimate</h3>
-                    <p>Read the estimated price for the coming month with its likely range, kept clearly separate from actual PSA prices.</p>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">⌁</div>
+
+                    <h3>Price Forecasting</h3>
+
+                    <p>
+                        Examine estimated future prices generated
+                        by the selected forecasting model.
+                    </p>
+
                 </article>
-                <article class="feature">
-                    <div class="ic-wrap"><svg aria-hidden="true"><use href="#i-gauge"/></svg></div>
-                    <h3>Check the Model</h3>
-                    <p>Compare every forecasting method on past data, its error scores, and whether it beat a simple last-price baseline.</p>
+
+
+                <article class="feature-card">
+
+                    <div class="feature-icon">▥</div>
+
+                    <h3>Model Evaluation</h3>
+
+                    <p>
+                        Review forecasting performance through
+                        evaluation metrics and model comparisons.
+                    </p>
+
                 </article>
+
             </div>
+
         </section>
 
-        <section class="wrap" id="how">
-            <h2>How It Works</h2>
-            <ol class="steps">
-                <li><b>Official Source</b><span>Monthly retail prices of regular-milled rice, 1 kg, published by the Philippine Statistics Authority (PSA) through OpenSTAT.</span></li>
-                <li><b>Checked Records</b><span>Each place is checked for missing months, duplicate rows, zero values and unusual jumps before it is used.</span></li>
-                <li><b>Tested Models</b><span>Models are trained only on past months and scored on the months that followed. The best one on past data produces the estimate.</span></li>
-                <li><b>This Website</b><span>Charts read the PSA records from a database. If the database is unreachable, a saved copy of the same records is shown.</span></li>
-            </ol>
+
+        <!-- HOW IT WORKS -->
+
+        <section class="process-section" id="how">
+
+            <div class="section-heading">
+                <span class="section-eyebrow">THE PROCESS</span>
+
+                <h2>How RICECAST-PH works.</h2>
+
+                <p>
+                    From official statistical records to understandable
+                    price insights.
+                </p>
+            </div>
+
+
+            <div class="process-grid">
+
+                <article class="process-item">
+                    <span class="process-number">01</span>
+
+                    <h3>Official PSA Data</h3>
+
+                    <p>
+                        Monthly retail price records are obtained from
+                        the Philippine Statistics Authority OpenSTAT.
+                    </p>
+                </article>
+
+
+                <article class="process-item">
+                    <span class="process-number">02</span>
+
+                    <h3>Data Preparation</h3>
+
+                    <p>
+                        The records are cleaned, organized, checked,
+                        and prepared for analysis.
+                    </p>
+                </article>
+
+
+                <article class="process-item">
+                    <span class="process-number">03</span>
+
+                    <h3>Forecasting and Evaluation</h3>
+
+                    <p>
+                        Forecasting algorithms are evaluated using
+                        historical observations and time-based testing.
+                    </p>
+                </article>
+
+
+                <article class="process-item">
+                    <span class="process-number">04</span>
+
+                    <h3>Price Insights</h3>
+
+                    <p>
+                        Results are presented through charts, comparisons,
+                        historical tables, and forecasts.
+                    </p>
+                </article>
+
+            </div>
+
         </section>
 
-        <section class="wrap" id="data">
-            <h2>Data and Limits</h2>
-            <p class="note"><b>Forecasts are estimates.</b> They are not guaranteed market prices and do not replace official PSA releases.</p>
-            <ul>
-                <li>Source: Philippine Statistics Authority (PSA) OpenSTAT, "Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period" (2018-based series).</li>
-                <li>Coverage: January 2018 to the latest published month, for the Philippines and Cebu.</li>
-                <li>Prices are averages from selected survey outlets, not live store prices.</li>
-                <li>Forecasts use past prices only. They cannot account for policy changes, weather, or supply shocks.</li>
-            </ul>
+
+        <!-- DATA SOURCE -->
+
+        <section class="data-section">
+
+            <div class="data-card">
+
+                <div class="data-copy">
+                    <span class="section-eyebrow">DATA SOURCE</span>
+
+                    <h2>Built on official statistical records.</h2>
+
+                    <p>
+                        RICECAST-PH uses monthly retail prices of
+                        regular-milled rice, measured in Philippine pesos
+                        per kilogram, from the Philippine Statistics
+                        Authority's OpenSTAT database.
+                    </p>
+
+                    <a href="https://openstat.psa.gov.ph/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="text-link">
+                        Visit PSA OpenSTAT
+                        <span aria-hidden="true">↗</span>
+                    </a>
+                </div>
+
+                <div class="data-details">
+
+                    <div class="data-detail">
+                        <span>DATA PROVIDER</span>
+                        <strong>Philippine Statistics Authority</strong>
+                    </div>
+
+                    <div class="data-detail">
+                        <span>COMMODITY</span>
+                        <strong>Regular-Milled Rice</strong>
+                    </div>
+
+                    <div class="data-detail">
+                        <span>MEASUREMENT</span>
+                        <strong>PHP per kilogram</strong>
+                    </div>
+
+                    <div class="data-detail">
+                        <span>FREQUENCY</span>
+                        <strong>Monthly</strong>
+                    </div>
+
+                </div>
+
+            </div>
+
         </section>
+
+
+        <!-- FINAL CTA -->
+
+        <section class="final-cta">
+
+            <div>
+                <span class="section-eyebrow">RICECAST-PH</span>
+
+                <h2>Explore the data. Understand the trends.</h2>
+
+                <p>
+                    Access the dashboard to explore historical prices,
+                    compare locations, and review forecasting results.
+                </p>
+            </div>
+
+            <a href="app.html" class="primary-button">
+                Go to Dashboard
+                <span aria-hidden="true">→</span>
+            </a>
+
+        </section>
+
     </main>
-    <footer class="wrap foot-page">RICECAST-PH by Kyla May Mangubat and Alien Rey Largo, BSIT 3-B, Applications Development and Emerging Technologies.</footer>
+
+
+    <footer class="site-footer">
+
+        <div class="footer-inner">
+
+            <a class="footer-brand" href="index.html">
+                <img src="images/logo.png" alt="RICECAST-PH Logo">
+                <span>RICECAST-PH</span>
+            </a>
+
+            <p>
+                Philippine Rice Retail Price Analysis and Forecasting
+            </p>
+
+            <span class="footer-copy">
+                © 2026 RICECAST-PH · Academic Project
+            </span>
+
+        </div>
+
+    </footer>
+
+
     <script src="js/config.js"></script>
-    <script src="js/logic.js"></script>
-    <script src="js/data.js"></script>
     <script src="js/overview.js"></script>
+
 </body>
 </html>

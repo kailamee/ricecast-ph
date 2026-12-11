@@ -7,58 +7,149 @@
     <link rel="icon" href="images/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
     <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/topbar.css">
 </head>
 <body class="app">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <defs>
-            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
-            <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7"/></symbol>
-            <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M14 7h7v7"/></symbol>
-            <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z"/></symbol>
-            <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1116 0M12 18l4-6"/></symbol>
-            <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></symbol>
-            <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
-            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
-            <symbol id="i-hide" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7M21 5v14"/></symbol>
+            <symbol id="rc-mark" viewBox="0 0 28 28">
+                <rect width="28" height="28" rx="8" fill="#1F7A4D" />
+                <path d="M8.5 19.5C8.5 13.2 12.8 9.2 20 8.6c-.4 7-4.6 10.9-11.5 10.9z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round" />
+                <path d="M8.5 19.5l6-6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="21.2" cy="6.9" r="2" fill="#E0A526" />
+            </symbol>
+            <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10" /></symbol>
+            <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V4M4 20h16M8 16l4-5 3 3 5-7" /></symbol>
+            <symbol id="i-trend" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M14 7h7v7" /></symbol>
+            <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l2.2 6.3L21 12l-6.8 2.7L12 21l-2.2-6.3L3 12l6.8-2.7z" /></symbol>
+            <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1116 0M12 18l4-6" /></symbol>
+            <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.01" /></symbol>
+            <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></symbol>
+            <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></symbol>
+            <symbol id="i-hide" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7M21 5v14" /></symbol>
+            <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></symbol>
+            <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" /></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" /></symbol>
+            <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.8-6.5-11A6.5 6.5 0 0 1 18.5 10c0 5.2-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.3" /></symbol>
+            <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 10 10 5 20 4c0 10-5 15-15 15z" /><path d="M5 19l8-8" /></symbol>
+            <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></symbol>
+            <symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 19.5V4.5M4 19.5h16" /><path d="M7.5 15.5l3.5-4 3 2.5 4.5-6" /></symbol>
+            <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
         </defs>
     </svg>
     <a class="skip" href="#main">Skip to Content</a>
     <div class="shell" id="shell">
         <aside class="side" id="side" aria-label="Sidebar">
             <div class="side-top">
-                <a class="brand" href="index.html"><img src="images/logo.png" alt="RICECAST-PH logo" width="40" height="40"><span>RICECAST<b>-PH</b></span></a>
+                <a class="brand" href="index.html"><svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><use href="#rc-mark" /></svg><span>RICECAST<b>-PH</b></span></a>
                 <button class="icon-btn" id="sideToggle" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar">
-                    <svg aria-hidden="true"><use href="#i-hide"/></svg><span class="sr">Hide Sidebar</span>
+                    <svg aria-hidden="true"><use href="#i-hide" /></svg><span class="sr">Hide Sidebar</span>
                 </button>
             </div>
             <nav id="nav" aria-label="Dashboard pages">
-                <a href="#dashboard"><svg aria-hidden="true"><use href="#i-home"/></svg><span>Dashboard</span></a>
-                <a href="#history"><svg aria-hidden="true"><use href="#i-chart"/></svg><span>Historical Prices</span></a>
-                <a href="#trends"><svg aria-hidden="true"><use href="#i-trend"/></svg><span>Trends</span></a>
-                <a href="#forecast"><svg aria-hidden="true"><use href="#i-spark"/></svg><span>Forecast</span></a>
-                <a href="#model"><svg aria-hidden="true"><use href="#i-gauge"/></svg><span>Model Performance</span></a>
-                <a href="#about"><svg aria-hidden="true"><use href="#i-info"/></svg><span>About</span></a>
+                <p class="nav-label">Analyze</p>
+                <a href="#dashboard"><svg aria-hidden="true"><use href="#i-home" /></svg><span>Dashboard</span></a>
+                <a href="#history"><svg aria-hidden="true"><use href="#i-chart" /></svg><span>Historical Prices</span></a>
+                <a href="#trends"><svg aria-hidden="true"><use href="#i-trend" /></svg><span>Trends</span></a>
+                <p class="nav-label">Forecast</p>
+                <a href="#forecast"><svg aria-hidden="true"><use href="#i-spark" /></svg><span>Forecast</span></a>
+                <a href="#model"><svg aria-hidden="true"><use href="#i-gauge" /></svg><span>Model Performance</span></a>
+                <p class="nav-label">About</p>
+                <a href="#about"><svg aria-hidden="true"><use href="#i-info" /></svg><span>About</span></a>
             </nav>
-            <a class="back" href="index.html"><svg aria-hidden="true"><use href="#i-back"/></svg><span>Back to Overview</span></a>
+            <a class="back" href="index.html"><svg aria-hidden="true"><use href="#i-back" /></svg><span>Back to Overview</span></a>
         </aside>
         <div class="scrim" id="scrim"></div>
         <div class="content">
-            <div class="topbar">
-                <div class="top-left">
-                    <button class="icon-btn" id="navBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Show Menu">
-                        <svg aria-hidden="true"><use href="#i-menu" /></svg>
+
+            <!-- ============ DASHBOARD TOP BAR (matches Design.pdf page 9) ============ -->
+            <header class="topbar">
+                <div class="topbar-row topbar-main">
+                    <div class="top-left">
+                        <button class="icon-btn" id="navBtn" type="button" aria-controls="side" aria-expanded="false" aria-label="Show sidebar">
+                            <svg aria-hidden="true"><use href="#i-menu" /></svg>
+                        </button>
+                        <a class="top-brand" href="index.html" aria-label="RICECAST-PH overview">
+                            <svg class="brand-mark" viewBox="0 0 28 28" aria-hidden="true"><use href="#rc-mark" /></svg>
+                            <span class="brand-name">RICECAST-PH</span>
+                        </a>
+                        <span class="top-brand-sep" aria-hidden="true">/</span>
+                        <nav class="crumb" aria-label="Breadcrumb">
+                            <span class="crumb-group"><span>Workspace</span><span class="sep" aria-hidden="true">/</span><span id="crumbGroup">Analyze</span><span class="sep" aria-hidden="true">/</span></span>
+                            <span class="crumb-title" id="crumbTitle">Dashboard</span>
+                        </nav>
+                    </div>
+
+                    <div class="top-actions">
+                        <button class="icon-btn" id="searchBtn" type="button" aria-label="Search locations" title="Search locations">
+                            <svg aria-hidden="true"><use href="#i-search" /></svg>
+                        </button>
+                        <button class="icon-btn" id="themeBtn" type="button" aria-label="Dark mode, coming soon" title="Coming soon" disabled>
+                            <svg aria-hidden="true"><use href="#i-moon" /></svg>
+                        </button>
+                        <a class="icon-btn" href="#about" aria-label="About and methodology" title="About and methodology">
+                            <svg aria-hidden="true"><use href="#i-info" /></svg>
+                        </a>
+                        <button class="icon-btn" id="accountBtn" type="button" aria-label="Account, coming soon" title="Coming soon" disabled>
+                            <svg aria-hidden="true"><use href="#i-user" /></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="topbar-row topbar-filters">
+                    <div class="filter" title="Location">
+                        <svg aria-hidden="true"><use href="#i-pin" /></svg>
+                        <select id="locationSelect" class="filter-select" aria-label="Location"></select>
+                        <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
+                    </div>
+                    <div class="filter" title="Commodity">
+                        <svg aria-hidden="true"><use href="#i-leaf" /></svg>
+                        <select id="commoditySelect" name="commodity" class="filter-select" aria-label="Commodity">
+                            <option>Regular-milled rice, 1 kg</option>
+                        </select>
+                        <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
+                    </div>
+                    <div class="filter" title="Date range">
+                        <svg aria-hidden="true"><use href="#i-calendar" /></svg>
+                        <select id="dateRangeSelect" name="dateRange" class="filter-select" aria-label="Date range">
+                            <option>Jan 2018 – Latest</option>
+                        </select>
+                        <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
+                    </div>
+                    <button class="filter filter-btn" id="compareBtn" type="button" aria-expanded="false" aria-controls="comparePanel">
+                        <svg aria-hidden="true"><use href="#i-compare" /></svg>
+                        <span>Compare</span>
                     </button>
-                    <a class="brand brand-top" href="index.html"><img src="images/logo.png" alt="RICECAST-PH logo" width="36" height="36"><span>RICECAST<b>-PH</b></span></a>
+                    <span class="sample-badge" id="dataBadge">Live data</span>
                 </div>
-                <div class="place-bar">
-                    <div class="places" id="places" role="group" aria-label="Selected places"></div>
-                    <label class="headline">Add Place <select id="addPlace" aria-label="Add a place to compare"></select></label>
-                    <label class="headline">Headline <select id="headline" aria-label="Headline place"></select></label>
-                    <label class="headline">Compare Against <select id="refSel" aria-label="Place to compare against"></select></label>
+
+                <div class="compare-panel" id="comparePanel" role="dialog" aria-label="Compare locations" hidden>
+                    <div class="compare-head">
+                        <h2>Compare Locations</h2>
+                        <p>Each chosen location is drawn as a line on the chart.</p>
+                    </div>
+                    <div class="compare-body">
+                        <label class="control-select add-place-control">
+                            <span>Add location</span>
+                            <select id="addPlace" aria-label="Add a location to compare"></select>
+                        </label>
+                        <label class="control-select reference-control">
+                            <span>Compare against</span>
+                            <select id="refSel" aria-label="Reference location"></select>
+                        </label>
+                        <div class="location-group">
+                            <span class="control-caption">Selected locations</span>
+                            <div class="places" id="places" role="group" aria-label="Selected places"></div>
+                        </div>
+                    </div>
                 </div>
-            </div>
+
+                <select id="headline" hidden aria-hidden="true"></select>
+            </header>
+            <!-- ============ END TOP BAR ============ -->
+
             <main id="main"><div id="view" aria-live="polite"><div class="skel"></div></div></main>
             <footer class="foot">Data: Philippine Statistics Authority (PSA) OpenSTAT, regular-milled rice, 1 kg, PHP per kg. Forecasts are estimates, not guaranteed prices.</footer>
         </div>
@@ -68,5 +159,6 @@
     <script src="js/logic.js"></script>
     <script src="js/data.js"></script>
     <script src="js/app.js"></script>
+    <script src="js/topbar.js"></script>
 </body>
 </html>

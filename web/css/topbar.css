@@ -1,0 +1,464 @@
+/* ==========================================================
+   RICECAST-PH · DASHBOARD TOP BAR
+   Matches Design.pdf page 9 (sidebar hidden) and page 33 (sidebar open).
+   Load LAST on app.html, after styles.css.
+   Markup lives in app.html (<header class="topbar">).
+   Behaviour lives in js/topbar.js. No data or calculation code here.
+   ========================================================== */
+
+body.app {
+    --tb-ink: #14211B;
+    --tb-body: #34443B;
+    --tb-muted: #56675E;
+    --tb-sub: #6B7A72;
+    --tb-border: #E2E8E4;
+    --tb-border2: #C9D3CD;
+    --tb-bg: #F8FAF9;
+    --tb-green: #1F7A4D;
+    --tb-green-hover: #17603C;
+    --tb-mint: #DDF3E6;
+    --tb-tint: #F0FAF4;
+    --tb-goldbg: #FCF1D4;
+    --tb-gold-ink: #6E4B00;
+    --tb-focus: rgba(31, 122, 77, .35);
+}
+
+    /* ---------- bar container: two rows, white, hairline borders ---------- */
+    body.app .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: block;
+        min-height: 0;
+        padding: 0;
+        gap: 0;
+        background: #fff;
+        border-bottom: 1px solid var(--tb-border);
+        box-shadow: none;
+        color: var(--tb-ink);
+        font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+
+    body.app .topbar-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 32px;
+    }
+
+    body.app .topbar-main {
+        height: 64px;
+        justify-content: space-between;
+    }
+
+    body.app .topbar-filters {
+        height: 56px;
+        gap: 8px;
+        border-top: 1px solid var(--tb-border);
+    }
+
+    /* ---------- left: hamburger, logo, breadcrumb ---------- */
+    body.app .top-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+    }
+
+    /* hamburger shows only while the sidebar is hidden (desktop) or on phones */
+    body.app #navBtn {
+        display: none;
+    }
+
+    body.app .shell.collapsed #navBtn {
+        display: inline-flex;
+    }
+
+    /* logo shows only while the sidebar is hidden (desktop) or on phones */
+    body.app .top-brand {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        color: var(--tb-ink);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    body.app .top-brand-sep {
+        display: none;
+        font-size: 16px;
+        color: var(--tb-muted);
+    }
+
+    body.app .shell.collapsed .top-brand,
+    body.app .shell.collapsed .top-brand-sep {
+        display: inline-flex;
+    }
+
+    body.app .shell.collapsed .top-brand-sep {
+        display: inline;
+    }
+
+    body.app .brand-mark {
+        width: 26px;
+        height: 26px;
+        flex: none;
+    }
+
+    body.app .brand-name {
+        font-size: 16px;
+        font-weight: 700;
+        letter-spacing: -.01em;
+        color: var(--tb-ink);
+    }
+
+    /* breadcrumb: "Workspace / Analyze / Dashboard" when the sidebar is open */
+    body.app .crumb {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        font-size: 16px;
+        color: var(--tb-muted);
+        white-space: nowrap;
+    }
+
+    body.app .crumb-group {
+        display: none;
+        align-items: center;
+        gap: 8px;
+    }
+
+    body.app .shell:not(.collapsed) .crumb-group {
+        display: inline-flex;
+    }
+
+    body.app .crumb .sep {
+        color: var(--tb-sub);
+    }
+
+    body.app .crumb-title {
+        color: var(--tb-ink);
+        font-weight: 600;
+    }
+
+    /* ---------- right: icon buttons ---------- */
+    body.app .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    body.app .topbar .icon-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        margin: 0;
+        padding: 0;
+        background: #fff;
+        color: var(--tb-body);
+        border: 1px solid var(--tb-border);
+        border-radius: 10px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: border-color .15s ease, background-color .15s ease;
+    }
+
+    body.app #navBtn {
+        width: 36px;
+        height: 36px;
+        border-radius: 8px;
+    }
+
+    body.app .topbar .icon-btn svg {
+        width: 20px;
+        height: 20px;
+        stroke-width: 1.8;
+    }
+
+    body.app .topbar .icon-btn:hover:not(:disabled) {
+        border-color: var(--tb-border2);
+        background: var(--tb-bg);
+    }
+
+    body.app .topbar .icon-btn:focus-visible,
+    body.app .filter-btn:focus-visible {
+        outline: 3px solid var(--tb-focus);
+        outline-offset: 2px;
+    }
+
+    body.app .topbar .icon-btn:disabled {
+        color: var(--tb-sub);
+        opacity: .55;
+        cursor: not-allowed;
+    }
+
+    /* ---------- filter row ---------- */
+    body.app .filter,
+    body.app .filter-btn {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex: none;
+        height: 40px;
+        padding: 0 12px;
+        background: #fff;
+        color: var(--tb-ink);
+        border: 1px solid var(--tb-border);
+        border-radius: 8px;
+        font: 600 15px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: border-color .15s ease, background-color .15s ease;
+    }
+
+        body.app .filter:hover,
+        body.app .filter-btn:hover {
+            border-color: var(--tb-border2);
+        }
+
+        body.app .filter:focus-within {
+            outline: 3px solid var(--tb-focus);
+            outline-offset: 2px;
+        }
+
+        body.app .filter > svg,
+        body.app .filter-btn > svg {
+            width: 16px;
+            height: 16px;
+            flex: none;
+            color: var(--tb-body);
+        }
+
+        body.app .filter .chev {
+            width: 14px;
+            height: 14px;
+            margin-left: 4px;
+        }
+
+    body.app .filter-select {
+        appearance: none;
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        max-width: 280px;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        text-overflow: ellipsis;
+        cursor: pointer;
+        outline: none;
+    }
+
+        body.app .filter-select:disabled {
+            cursor: default;
+        }
+
+    body.app .filter-btn[aria-expanded="true"] {
+        background: var(--tb-tint);
+        border-color: var(--tb-green);
+        color: var(--tb-green);
+    }
+
+        body.app .filter-btn[aria-expanded="true"] > svg {
+            color: var(--tb-green);
+        }
+
+    body.app .sample-badge {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+        height: 24px;
+        margin-left: auto;
+        padding: 0 10px;
+        background: var(--tb-goldbg);
+        color: var(--tb-gold-ink);
+        border-radius: 999px;
+        font: 600 12px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        white-space: nowrap;
+    }
+
+    /* ---------- compare panel (opens from the Compare button) ---------- */
+    body.app .compare-panel {
+        position: absolute;
+        left: 32px;
+        top: calc(100% + 8px);
+        z-index: 40;
+        display: grid;
+        gap: 14px;
+        width: min(620px, calc(100vw - 64px));
+        padding: 16px;
+        background: #fff;
+        border: 1px solid var(--tb-border);
+        border-radius: 12px;
+        box-shadow: 0 16px 40px rgba(20, 33, 27, .14);
+    }
+
+        body.app .compare-panel[hidden] {
+            display: none;
+        }
+
+    body.app .compare-head h2 {
+        margin: 0 0 2px;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--tb-ink);
+    }
+
+    body.app .compare-head p {
+        margin: 0;
+        font-size: 13px;
+        color: var(--tb-muted);
+    }
+
+    body.app .compare-body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+        body.app .compare-body .location-group {
+            display: grid;
+            grid-column: 1 / -1;
+            gap: 6px;
+        }
+
+    body.app .control-select {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tb-body);
+    }
+
+        body.app .control-select select {
+            height: 40px;
+            padding: 0 10px;
+            background: #fff;
+            color: var(--tb-ink);
+            border: 1px solid var(--tb-border);
+            border-radius: 8px;
+            font: 500 14px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        }
+
+            body.app .control-select select:focus-visible {
+                outline: 3px solid var(--tb-focus);
+                outline-offset: 1px;
+            }
+
+    body.app .control-caption {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--tb-body);
+    }
+
+    body.app .places {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    body.app .chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 32px;
+        padding: 0 10px;
+        background: var(--tb-mint);
+        color: var(--tb-green-hover);
+        border: 1px solid var(--tb-mint);
+        border-radius: 999px;
+        font: 600 13px/1 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+        cursor: pointer;
+    }
+
+        body.app .chip:hover {
+            border-color: var(--tb-green);
+        }
+
+        body.app .chip i {
+            width: 8px;
+            height: 8px;
+            flex: none;
+            border-radius: 50%;
+        }
+
+        body.app .chip .x {
+            font-size: 14px;
+            line-height: 1;
+            opacity: .7;
+        }
+
+        body.app .chip:hover .x {
+            opacity: 1;
+        }
+
+    /* ---------- sidebar brand uses the same mark ---------- */
+    body.app .side .brand .brand-mark {
+        width: 26px;
+        height: 26px;
+    }
+
+/* ---------- phones and small tablets ---------- */
+@media (max-width: 860px) {
+    body.app .topbar-row {
+        padding: 0 16px;
+    }
+
+    body.app .topbar-main {
+        height: 56px;
+    }
+
+    body.app .topbar-filters {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 56px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+
+    body.app #navBtn {
+        display: inline-flex;
+    }
+
+    body.app .top-brand,
+    body.app .top-brand-sep {
+        display: inline-flex;
+    }
+
+    body.app .top-brand-sep {
+        display: inline;
+    }
+
+    body.app .brand-name,
+    body.app .crumb-group {
+        display: none;
+    }
+
+    body.app .top-actions {
+        gap: 6px;
+    }
+
+    body.app .topbar .icon-btn {
+        width: 36px;
+        height: 36px;
+    }
+
+    body.app .sample-badge {
+        display: none;
+    }
+
+    body.app .compare-panel {
+        left: 16px;
+        width: calc(100vw - 32px);
+    }
+
+    body.app .compare-body {
+        grid-template-columns: 1fr;
+    }
+}

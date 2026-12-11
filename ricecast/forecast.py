@@ -26,7 +26,7 @@ def run_all(prices: pd.DataFrame, verbose: bool = True) -> dict:
         "series": {},
     }
     forecast_rows = []
-    for name in config.SERIES:
+    for name in prices.columns:
         if verbose:
             print(f"[{name}] backtesting {len(prices) - config.MIN_TRAIN_MONTHS} origins ...")
         s = prices[name]

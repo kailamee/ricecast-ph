@@ -53,7 +53,7 @@ def main():
 
     # 1. Historical prices (fallback copy for the website)
     series = {}
-    for name in config.SERIES:
+    for name in prices.columns:
         series[name] = [{"date": d.strftime("%Y-%m-%d"), "price": round(float(v), 2)}
                         for d, v in prices[name].items()]
     prices_json = {
@@ -69,7 +69,7 @@ def main():
 
     # 2. Forecasts (selected model per location, plus every candidate for one month ahead)
     locations_fc = {}
-    for name in config.SERIES:
+    for name in prices.columns:
         s = summary["series"][name]
         best = s["best"]
         selected = fc[(fc["series"] == name) & (fc["role"] == "selected")].sort_values("horizon")
@@ -111,7 +111,7 @@ def main():
         "min_train_months": config.MIN_TRAIN_MONTHS,
         "locations": {},
     }
-    for name in config.SERIES:
+    for name in prices.columns:
         s = summary["series"][name]
         rows = []
         for r in s["metrics_h1_all"]:
@@ -146,7 +146,7 @@ def main():
             f"where location = '{name}' and forecast_month = '{h['date']}';")
     (config.RESULTS_DIR / "supabase_update.sql").write_text("\n".join(sql) + "\n", encoding="utf-8")
     print("wrote results/supabase_update.sql")
-    print(f"Exported {len(prices)} months for {', '.join(config.SERIES)}. Last month: {last_month}.")
+    print(f"Exported {len(prices)} months for {', '.join(prices.columns)}. Last month: {last_month}.")
 
 
 if __name__ == "__main__":
