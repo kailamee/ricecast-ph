@@ -444,17 +444,16 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         "forecast month label must be Dec 2026"
     );
 
-    assert.ok(
-        h.includes("Gap vs Philippines"),
-        "gap column must be labeled against the reference"
-    );
-
     if (PREFS) {
-        assert.ok(
-            h.includes("Cebu") && h.includes("Gap vs Philippines"),
-            "Cebu compare row must render"
-        );
+        // Comparing: every row shows a number in Price Difference, never the word "Reference".
+        assert.ok(h.includes("Price Difference") && h.includes("Latest Prices Side by Side"), "the comparison column must be shown");
+        assert.ok(h.includes("vs Philippines") && h.includes("vs Cebu"), "both rows must show their difference from the other place");
+        assert.ok(!h.includes(">Reference<"), "no row may show only the word Reference");
+    } else {
+        assert.ok(!h.includes("Price Difference") && !h.includes("Reference"), "with one place there is no difference column");
     }
+    assert.ok(!h.includes("Copy Link"), "Copy Link must be gone from the chart");
+    assert.ok(h.includes('class="big val-actual"') && h.includes('class="big val-est"'), "actual and estimate numbers must have different colours");
 
     assert.ok(
         h.includes("Print Report"),
@@ -527,6 +526,8 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
     assert.ok(!h.includes('id="tbl"') && !h.includes('id="yFrom"'), "the monthly table and the chart's own year selects must be gone");
     assert.ok(h.includes('id="fullRecords"') && h.includes("View Full Records") && h.includes('id="recordsDialog"') && h.includes('id="recordsPrint"'),
         "View Full Records, its pop-up and its Print button must exist");
+    assert.ok(!h.includes('id="recordsCsv"'), "the records pop-up must not repeat Download CSV");
+    assert.ok(h.includes('class="val-high"') && h.includes('class="val-low"'), "highest and lowest must have their own colours");
 
     // The date range in the top bar applies to the whole page.
     sandbox.window.RICECAST.setRange("2024-01", "2024-12");
@@ -584,6 +585,9 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
             "Philippines selected model must be named"
         );
     }
+
+    assert.ok(h.includes("How These Estimates Were Made") && h.includes("Starting Price") && h.includes("Expected Change"),
+        "the forecast page must explain the calculation step by step");
 
     assert.ok(
         h.includes("80% range") || h.includes("80% Range"),

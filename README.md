@@ -14,10 +14,10 @@ RICECAST-PH is a web application that turns official Philippine Statistics Autho
 | Page | Purpose |
 |---|---|
 | Overview (`index.html`) | Introduces the system and shows the latest regular-milled prices with a price chart |
-| Dashboard (`app.html`) | Latest price, next-month estimate, three-month trend, year-to-year change, place comparison, price chart (actual prices in the place colour, estimates in purple), Download CSV, Print Report, Copy Link. A short guided tour is offered on the first visit |
-| Past Prices | Price chart for the date range; highest, lowest and average price; yearly records (click a row to see that year's months); View Full Records (every month in the date range, printable); CSV download |
+| Dashboard (`app.html`) | Latest price, next-month estimate, three-month trend, year-to-year change, latest prices side by side with the price difference when comparing, price chart (actual prices in the place colour, estimates in purple), Download CSV, Print Report. A short guided tour is offered on the first visit |
+| Price History | Price chart for the date range; highest, lowest and average price; yearly records (click a row to see that year's months); View Full Records (every month in the date range, grouped by year with each year's average, printable); CSV download |
 | Price Changes | Three-month direction for each selected place and the average price by year. Partial years are flagged |
-| Next 3 Months | One card per forecast month with its 80% range, the method used, and what every method expects next month. Print Report |
+| Next 3 Months | One card per forecast month with its 80% range, a step-by-step explanation of how each estimate was calculated, and what every method expects next month. Print Report |
 | Forecast Accuracy | How far off each method usually was, in plain language, with the technical scores (MAE, RMSE, MAPE) under "Technical details" |
 | Help and Support | Help and Glossary (search, quick start, common questions, glossary, Take the Tour, feedback), About RICECAST-PH, Privacy and Terms |
 

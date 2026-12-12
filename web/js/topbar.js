@@ -7,7 +7,7 @@
     const $ = (sel) => document.querySelector(sel);
     const RR = window.RR;
     const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support" };
-    const TITLE = { dashboard: "Dashboard", history: "Past Prices", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About RICECAST-PH", help: "Help and Glossary", privacy: "Privacy and Terms" };
+    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About RICECAST-PH", help: "Help and Glossary", privacy: "Privacy and Terms" };
 
     /* 1. Breadcrumb follows the page */
     function setCrumb() {

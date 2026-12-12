@@ -654,3 +654,15 @@ body.app .side .side-top #sideToggle.icon-btn {
 body.app .compare-panel {
     width: min(560px, calc(100vw - 32px));
 }
+
+/* ---------- smaller laptops: the filter row wraps instead of pushing the badge off screen ---------- */
+@media (max-width: 1240px) {
+    body.app .topbar-filters {
+        flex-wrap: wrap;
+        height: auto;
+        min-height: 64px;
+        row-gap: 8px;
+        padding-top: 10px;
+        padding-bottom: 10px;
+    }
+}
