@@ -198,6 +198,7 @@
             const url =
                 `${CONFIG.SUPABASE_URL}/rest/v1/rice_historical_prices` +
                 "?select=location,price_date,price" +
+                "&commodity=eq." + encodeURIComponent("Rice, Regular-Milled, 1 KG") +
                 "&order=price_date.asc" +
                 "&limit=1000";
 
