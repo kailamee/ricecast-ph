@@ -8,8 +8,8 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
-    <link rel="stylesheet" href="css/styles.css">
-    <link rel="stylesheet" href="css/topbar.css">
+    <link rel="stylesheet" href="css/styles.css?v=7">
+    <link rel="stylesheet" href="css/topbar.css?v=7">
 </head>
 <body class="app">
     <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -37,6 +37,10 @@
             <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15.5" rx="2" /><path d="M3.5 10h17M8 3v4M16 3v4" /></symbol>
             <symbol id="i-compare" viewBox="0 0 24 24"><path d="M4 19.5V4.5M4 19.5h16" /><path d="M7.5 15.5l3.5-4 3 2.5 4.5-6" /></symbol>
             <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" /></symbol>
+            <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5M18 17l-5-5 5-5" /></symbol>
+            <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" /><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01" /></symbol>
+            <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" /></symbol>
+            <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5zM4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" /></symbol>
         </defs>
     </svg>
     <a class="skip" href="#main">Skip to Content</a>
@@ -45,20 +49,29 @@
             <div class="side-top">
                 <a class="brand" href="index.html"><img class="brand-mark" src="images/logo.png" alt="" width="34" height="34"><span>RICECAST<b>-PH</b></span></a>
                 <button class="icon-btn" id="sideToggle" type="button" aria-controls="side" aria-expanded="true" title="Hide Sidebar">
-                    <svg aria-hidden="true"><use href="#i-hide" /></svg><span class="sr">Hide Sidebar</span>
+                    <svg aria-hidden="true"><use href="#i-collapse" /></svg><span class="sr">Hide Sidebar</span>
                 </button>
             </div>
             <nav id="nav" aria-label="Dashboard pages">
-                <p class="nav-label">Analyze</p>
+                <p class="nav-label">Prices</p>
                 <a href="#dashboard"><svg aria-hidden="true"><use href="#i-home" /></svg><span>Dashboard</span></a>
-                <a href="#history"><svg aria-hidden="true"><use href="#i-chart" /></svg><span>Historical Prices</span></a>
-                <a href="#trends"><svg aria-hidden="true"><use href="#i-trend" /></svg><span>Trends</span></a>
+                <a href="#history"><svg aria-hidden="true"><use href="#i-chart" /></svg><span>Past Prices</span></a>
+                <a href="#trends"><svg aria-hidden="true"><use href="#i-trend" /></svg><span>Price Changes</span></a>
                 <p class="nav-label">Forecast</p>
-                <a href="#forecast"><svg aria-hidden="true"><use href="#i-spark" /></svg><span>Forecast</span></a>
-                <a href="#model"><svg aria-hidden="true"><use href="#i-gauge" /></svg><span>Model Performance</span></a>
-                <p class="nav-label">About</p>
-                <a href="#about"><svg aria-hidden="true"><use href="#i-info" /></svg><span>About</span></a>
+                <a href="#forecast"><svg aria-hidden="true"><use href="#i-spark" /></svg><span>Next 3 Months</span></a>
+                <a href="#model"><svg aria-hidden="true"><use href="#i-gauge" /></svg><span>Forecast Accuracy</span></a>
+                <div class="nav-group" id="supportGroup">
+                    <button class="nav-group-btn" id="supportBtn" type="button" aria-expanded="false" aria-controls="supportList">
+                        <svg aria-hidden="true"><use href="#i-help" /></svg><span>Help and Support</span><svg class="nav-chev" aria-hidden="true"><use href="#i-chev" /></svg>
+                    </button>
+                    <div class="nav-sub" id="supportList" hidden>
+                        <a href="#help"><svg aria-hidden="true"><use href="#i-book" /></svg><span>Help and Glossary</span></a>
+                        <a href="#about"><svg aria-hidden="true"><use href="#i-info" /></svg><span>About RICECAST-PH</span></a>
+                        <a href="#privacy"><svg aria-hidden="true"><use href="#i-shield" /></svg><span>Privacy and Terms</span></a>
+                    </div>
+                </div>
             </nav>
+            <div class="side-data" id="sideData">PSA OpenSTAT</div>
             <a class="back" href="index.html"><svg aria-hidden="true"><use href="#i-back" /></svg><span>Back to Overview</span></a>
         </aside>
         <div class="scrim" id="scrim"></div>
@@ -74,7 +87,6 @@
                         <a class="top-brand" href="index.html" aria-label="RICECAST-PH overview">
                             <img class="brand-mark" src="images/logo.png" alt="" width="34" height="34">
                             <span class="brand-name">RICECAST<b>-PH</b></span>
-                            <span class="brand-name">RICECAST-PH</span>
                         </a>
                         <span class="top-brand-sep" aria-hidden="true">/</span>
                         <nav class="crumb" aria-label="Breadcrumb">
@@ -87,20 +99,19 @@
                         <button class="icon-btn" id="searchBtn" type="button" aria-label="Search locations" title="Search locations">
                             <svg aria-hidden="true"><use href="#i-search" /></svg>
                         </button>
-                        <a class="icon-btn" href="#about" aria-label="About and methodology" title="About and methodology">
-                            <svg aria-hidden="true"><use href="#i-info" /></svg>
-                        </a>
                     </div>
                 </div>
 
                 <div class="topbar-row topbar-filters">
                     <div class="filter" title="Location">
                         <svg aria-hidden="true"><use href="#i-pin" /></svg>
+                        <span class="filter-value" aria-hidden="true">Philippines</span>
                         <select id="locationSelect" class="filter-select" aria-label="Location"></select>
                         <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
                     </div>
                     <div class="filter" title="Commodity">
                         <svg aria-hidden="true"><use href="#i-leaf" /></svg>
+                        <span class="filter-value" aria-hidden="true">Regular-milled rice, 1 kg</span>
                         <select id="commoditySelect" name="commodity" class="filter-select" aria-label="Commodity">
                             <option>Regular-milled rice, 1 kg</option>
                         </select>
@@ -133,12 +144,12 @@
                             <div class="popover-actions">
                                 <button class="btn" id="dateReset" type="button">All dates</button>
                             </div>
-                            <p class="popover-note">Sets the period shown on the dashboard chart. Headline values always use the newest month.</p>
                         </div>
                     </div>
                     <button class="filter filter-btn" id="compareBtn" type="button" aria-expanded="false" aria-controls="comparePanel">
                         <svg aria-hidden="true"><use href="#i-compare" /></svg>
                         <span>Compare</span>
+                        <svg class="chev" aria-hidden="true"><use href="#i-chev" /></svg>
                     </button>
                     <span class="sample-badge" id="dataBadge">Live data</span>
                 </div>
@@ -173,14 +184,14 @@
             <!-- ============ END TOP BAR ============ -->
 
             <main id="main"><div id="view" aria-live="polite"><div class="skel"></div></div></main>
-            <footer class="foot">Data: Philippine Statistics Authority (PSA) OpenSTAT, regular-milled rice, 1 kg, PHP per kg. Forecasts are estimates, not guaranteed prices.</footer>
+            <footer class="foot">Data: Philippine Statistics Authority (PSA) OpenSTAT. Prices are monthly averages in PHP per kg. Forecasts are estimates, not guaranteed prices. <a href="#privacy">Privacy, Terms and Accessibility</a></footer>
         </div>
     </div>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-    <script src="js/config.js"></script>
-    <script src="js/logic.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/topbar.js"></script>
+    <script src="js/config.js?v=7"></script>
+    <script src="js/logic.js?v=7"></script>
+    <script src="js/data.js?v=7"></script>
+    <script src="js/app.js?v=7"></script>
+    <script src="js/topbar.js?v=7"></script>
 </body>
-</html>
+</html>

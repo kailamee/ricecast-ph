@@ -6,8 +6,8 @@
 
     const $ = (sel) => document.querySelector(sel);
     const RR = window.RR;
-    const GROUP = { dashboard: "Analyze", history: "Analyze", trends: "Analyze", forecast: "Forecast", model: "Forecast", about: "Analyze" };
-    const TITLE = { dashboard: "Dashboard", history: "Historical Prices", trends: "Trends", forecast: "Forecast", model: "Model Performance", about: "About" };
+    const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support" };
+    const TITLE = { dashboard: "Dashboard", history: "Past Prices", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About RICECAST-PH", help: "Help and Glossary", privacy: "Privacy and Terms" };
 
     /* 1. Breadcrumb follows the page */
     function setCrumb() {
@@ -29,7 +29,7 @@
             p.btn.setAttribute("aria-expanded", "false");
         });
     }
-    function addPop(btn, panel) {
+    function addPop(btn, panel, align) {
         if (!btn || !panel) return;
         pops.push({ btn, panel });
         btn.addEventListener("click", () => {
@@ -37,7 +37,42 @@
             closePops();
             panel.hidden = !open;
             btn.setAttribute("aria-expanded", String(open));
+            if (open && align) align();
         });
+        if (align) window.addEventListener("resize", () => { if (!panel.hidden) align(); });
+    }
+
+    /* Opens a panel right under its button: lined up with the button's left edge,
+       or with its right edge when there is not enough room on the right. */
+    function alignUnder(btn, panel) {
+        return () => {
+            const host = panel.offsetParent || document.body;
+            const b = btn.getBoundingClientRect(), h = host.getBoundingClientRect();
+            const w = panel.offsetWidth, room = document.documentElement.clientWidth;
+            let left = b.left - h.left;
+            if (b.left + w > room - 16) left = b.right - h.left - w;
+            left = Math.max(16 - h.left, left);
+            panel.style.left = left + "px";
+            panel.style.right = "auto";
+            panel.style.top = (b.bottom - h.top + 8) + "px";
+        };
+    }
+
+    /* Location and Commodity: the list sits over the whole box, so a click anywhere opens it.
+       The visible text is copied from the chosen option. */
+    function wireFilterBox(select) {
+        if (!select) return;
+        const box = select.closest(".filter");
+        const label = box ? box.querySelector(".filter-value") : null;
+        if (!label) return;
+        const show = () => {
+            const o = select.options[select.selectedIndex];
+            label.textContent = o ? o.textContent : "";
+            box.classList.toggle("is-disabled", select.disabled);
+        };
+        select.addEventListener("change", show);
+        new MutationObserver(show).observe(select, { childList: true, subtree: true, attributes: true });
+        show();
     }
     document.addEventListener("click", (e) => {
         const path = e.composedPath();
@@ -217,8 +252,12 @@
 
     addPop(dateBtn, datePanel);
 
-    /* 4. Compare button */
-    addPop($("#compareBtn"), $("#comparePanel"));
+    /* 4. Compare button: the panel opens under the button */
+    const compareBtn = $("#compareBtn"), comparePanel = $("#comparePanel");
+    if (compareBtn && comparePanel) addPop(compareBtn, comparePanel, alignUnder(compareBtn, comparePanel));
+
+    wireFilterBox($("#locationSelect"));
+    wireFilterBox($("#commoditySelect"));
 
     /* 5. Search button puts the cursor in the location picker */
     const search = $("#searchBtn");
@@ -235,4 +274,4 @@
     }
     if (view) new MutationObserver(setBadge).observe(view, { childList: true, subtree: true, characterData: true });
     setBadge();
-})();
+})();

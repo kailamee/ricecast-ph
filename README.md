@@ -14,12 +14,12 @@ RICECAST-PH is a web application that turns official Philippine Statistics Autho
 | Page | Purpose |
 |---|---|
 | Overview (`index.html`) | Introduces the system and shows the latest regular-milled prices with a price chart |
-| Dashboard (`app.html`) | Headline price, next-month estimate, three-month trend, year-to-year change, place comparison, price chart with a date range, Print Report |
-| Historical Prices | Price chart with a year range; highest, lowest and average price; yearly records (click any row to see that year's monthly prices); full monthly table with sort and month search (for example `January`, `Jan 2025`, `2025-01`); CSV download |
-| Trends | Three-month direction for each selected place and the average price by year. Partial years are flagged |
-| Forecast | Next-month estimate with its 80% range, the model used, and every model's estimate. Print Report |
-| Model Performance | Walk-forward test results for every model, including the last-price baseline |
-| About | Data source, technology, team, limitations |
+| Dashboard (`app.html`) | Latest price, next-month estimate, three-month trend, year-to-year change, place comparison, price chart (actual prices in the place colour, estimates in purple), Download CSV, Print Report, Copy Link. A short guided tour is offered on the first visit |
+| Past Prices | Price chart for the date range; highest, lowest and average price; yearly records (click a row to see that year's months); View Full Records (every month in the date range, printable); CSV download |
+| Price Changes | Three-month direction for each selected place and the average price by year. Partial years are flagged |
+| Next 3 Months | One card per forecast month with its 80% range, the method used, and what every method expects next month. Print Report |
+| Forecast Accuracy | How far off each method usually was, in plain language, with the technical scores (MAE, RMSE, MAPE) under "Technical details" |
+| Help and Support | Help and Glossary (search, quick start, common questions, glossary, Take the Tour, feedback), About RICECAST-PH, Privacy and Terms |
 
 ### Top bar controls
 

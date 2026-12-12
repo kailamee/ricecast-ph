@@ -101,7 +101,7 @@ const localStorage = {
 /* ---------- Browser stubs ---------- */
 
 const hashListeners = [];
-const location = { hash: "" };
+const location = { hash: "", search: "", origin: "http://localhost:5500", pathname: "/app.html", href: "http://localhost:5500/app.html" };
 
 const windowStub = {
     addEventListener(t, f) {
@@ -247,6 +247,7 @@ const sandbox = {
     Set,
     Intl,
     encodeURIComponent,
+    URLSearchParams,
     Error,
     TypeError,
 };
@@ -400,6 +401,8 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         "#forecast",
         "#model",
         "#about",
+        "#help",
+        "#privacy",
     ];
 
     for (const v of views) {
@@ -489,7 +492,25 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
             names.includes("Cebu estimate") && names.includes("Cebu"),
             "Cebu line and estimate must be plotted"
         );
+    } else {
+        const est = dashChart.config.data.datasets.find((d) => d.label === "Philippines estimate");
+        assert.equal(est.borderColor, "#6D4AE0", "the estimate must be purple, not the actual-price colour");
     }
+
+    // Month labels follow a steady pattern (every January for long periods).
+    const tickCb = dashChart.config.options.scales.x.ticks.callback;
+    assert.equal(tickCb(0, 0), "Jan 2018", "the first label must be Jan 2018");
+    assert.equal(tickCb(0, 1), null, "Feb 2018 must not be labelled on a nine-year chart");
+    assert.equal(tickCb(0, 12), "Jan 2019", "every January must be labelled");
+    assert.equal(dashChart.config.options.elements.line.cubicInterpolationMode, "monotone", "lines must not overshoot between months");
+
+    // A date range that ends before the latest month must not show the estimate (no jump to Dec 2026).
+    sandbox.window.RICECAST.setRange("2023-05", "2026-05");
+    const cut = charts.filter((c) => c.canvas.id === "c-dash").pop();
+    const cutLabels = cut.config.data.labels;
+    assert.equal(cutLabels[cutLabels.length - 1], "May 2026", "the chart must end at the range end, without the estimate");
+    assert.ok(!cut.config.data.datasets.some((d) => /estimate/.test(d.label)), "no estimate line when the range ends earlier");
+    sandbox.window.RICECAST.setRange(null, null);
 
     console.log("  ok  dashboard numbers, labels and chart datasets");
 
@@ -498,23 +519,25 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 
     h = viewHtml();
 
-    const tableHtml = el("tbl").innerHTML;
+    const yearRows = (html) => (html.match(/class="year-row"/g) || []).length;
+    const placesShown = PREFS ? 2 : 1;
 
-    const rowCount =
-        (tableHtml.match(/<tr>/g) || []).length - 1;
+    assert.equal(yearRows(h), 9 * placesShown, "price records must list 2018 to 2026 for each selected place");
+    assert.ok(h.includes("Download CSV") && h.includes("Price Records"), "history records and download must exist");
+    assert.ok(!h.includes('id="tbl"') && !h.includes('id="yFrom"'), "the monthly table and the chart's own year selects must be gone");
+    assert.ok(h.includes('id="fullRecords"') && h.includes("View Full Records") && h.includes('id="recordsDialog"') && h.includes('id="recordsPrint"'),
+        "View Full Records, its pop-up and its Print button must exist");
 
-    assert.equal(
-        rowCount,
-        107,
-        "history table must list all 107 months for the full range"
-    );
+    // The date range in the top bar applies to the whole page.
+    sandbox.window.RICECAST.setRange("2024-01", "2024-12");
+    h = viewHtml();
+    assert.equal(yearRows(h), placesShown, "only 2024 must be listed for the range Jan 2024 to Dec 2024");
+    assert.ok(h.includes("Jan 2024 – Dec 2024"), "the chosen range must be shown");
+    const histChart = charts.filter((c) => c.canvas.id === "c-hist").pop();
+    assert.equal(histChart.config.data.labels.length, 12, "the chart must show the 12 months of the range");
+    sandbox.window.RICECAST.setRange(null, null);
 
-    assert.ok(
-        h.includes("Newest First") && h.includes("Download CSV"),
-        "history controls must exist"
-    );
-
-    console.log("  ok  history table lists 107 months");
+    console.log("  ok  history records follow the top-bar date range");
 
     // Trends checks
     go("#trends");
@@ -531,10 +554,12 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         "Philippines trend should read Relatively Stable"
     );
 
+    const yearsChart = charts.find((c) => c.canvas.id === "c-years");
     assert.ok(
-        h.includes("11 months") && h.includes("Partial year"),
-        "2026 must be flagged as a partial year"
+        yearsChart.config.data.labels.includes("2026 (partial)"),
+        "2026 must be marked as a partial year on the chart"
     );
+    assert.ok(!h.includes("For the yearly lowest"), "the extra notes must be gone");
 
     console.log("  ok  trends labels and partial-year flag");
 
@@ -565,6 +590,9 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         "80% range must be shown"
     );
 
+    ["Dec 2026", "Jan 2027", "Feb 2027"].forEach((m) =>
+        assert.ok(h.includes(`: ${m}</span>`), `a forecast card for ${m} must be shown`));
+
     console.log("  ok  forecast values and model name");
 
     // Model page checks
@@ -577,10 +605,18 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         "the page must not show R-squared, which the pipeline does not compute"
     );
 
-    assert.ok(
-        h.includes("No model beat the last-price baseline for Cebu"),
-        "Cebu baseline statement must be shown"
-    );
+    // The model page shows the selected places: Philippines by default, Cebu once it is added.
+    if (PREFS) {
+        assert.ok(
+            h.includes("No method beat simply repeating last month's price for Cebu"),
+            "Cebu baseline statement must be shown when Cebu is selected"
+        );
+    } else {
+        assert.ok(
+            h.includes("made the best estimates for Philippines") && !h.includes("Cebu"),
+            "only the Philippines must be shown by default"
+        );
+    }
 
     assert.ok(
         h.includes("Selected"),
@@ -618,8 +654,7 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         assert.ok(h.includes(RR_peso(latest)), `dashboard must show the latest ${k} price ${RR_peso(latest)}`);
 
         go("#history");
-        const rowsShown = (el("tbl").innerHTML.match(/<tr>/g) || []).length - 1;
-        assert.equal(rowsShown, 107, `${k}: history table must list 107 months`);
+        assert.equal(yearRows(viewHtml()), 9 * placesShown, `${k}: price records must list every year`);
 
         go("#forecast");
         const fc = JSON.parse(fs.readFileSync(path.join(WEB, "data", "forecasts.json"), "utf8"));
@@ -635,4 +670,4 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 })().catch((e) => {
     console.error("\nSMOKE TEST FAILED:", e.message);
     process.exit(1);
-});
+});

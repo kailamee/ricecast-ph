@@ -1,435 +1,254 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>RICECAST-PH | Rice Price Analysis and Forecasting</title>
-
-    <meta name="description"
-          content="Explore official PSA monthly retail prices of regular-milled rice in the Philippines and Cebu, with historical analysis and price forecasting.">
-
-    <meta name="theme-color" content="#F8FAF8">
-
+    <meta name="description" content="Official PSA monthly retail prices of regular-milled, well-milled and special rice in the Philippines, with comparison by place and a tested next-month estimate.">
+    <meta name="theme-color" content="#14532F">
+    <meta property="og:title" content="RICECAST-PH | Rice Price Analysis and Forecasting">
+    <meta property="og:description" content="Official PSA monthly rice prices for the Philippines, with a tested next-month estimate.">
+    <meta property="og:image" content="images/logo.png">
     <link rel="icon" type="image/png" href="images/logo.png">
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet">
-    <link rel="stylesheet" href="css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="css/overview.css">
-
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
+<body id="top">
+    <a class="skip" href="#main" data-i18n="skip">Skip to main content</a>
 
-<body>
-
-    <header class="site-header">
-        <div class="header-inner">
-
-            <a class="brand" href="index.html" aria-label="RICECAST-PH Home">
-                <img src="images/logo.png"
-                     alt="RICECAST-PH Logo"
-                     class="brand-logo">
-
-                <span class="brand-name">
-                    RICECAST<span>-PH</span>
+    <!-- Utility bar: disclaimer, data date, language -->
+    <!-- Green bar and header stay at the top while scrolling -->
+    <div class="site-top" id="siteTop">
+    <div class="utility">
+        <div class="wrap utility-inner">
+            <span data-i18n="utilNote">Independent analysis of official Philippine Statistics Authority (PSA) data. Not an official government website.</span>
+            <div class="utility-right">
+                <span class="updated">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                    <span data-i18n="updated">Data updated:</span> <b class="js-latest">…</b>
                 </span>
+                <div class="lang">
+                    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="langMenu" data-i18n-aria="langAria" aria-label="Choose language">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z" /></svg>
+                        <span id="langLabel">English</span>
+                        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                    </button>
+                    <ul class="lang-menu" id="langMenu" role="menu" hidden>
+                        <li role="none"><button type="button" role="menuitemradio" data-lang="en" aria-checked="true">English</button></li>
+                        <li role="none"><button type="button" role="menuitemradio" data-lang="fil" aria-checked="false">Filipino</button></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="site-header">
+        <div class="wrap header-inner">
+            <a class="brand" href="index.html" aria-label="RICECAST-PH home">
+                <img src="images/logo.png" alt="" class="brand-logo" width="44" height="44">
+                <span class="brand-name">RICECAST<span>-PH</span></span>
             </a>
+            <button class="menu-btn" id="menuBtn" type="button" aria-controls="siteNav" aria-expanded="false" data-i18n-aria="menuAria" aria-label="Open menu">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" /></svg>
+            </button>
+            <nav class="site-nav" id="siteNav" aria-label="Main">
+                <a href="#top" aria-current="true" data-i18n="navHome">Home</a>
+                <a href="#features" data-i18n="navFeatures">Features</a>
+                <a href="#how" data-i18n="navHow">How It Works</a>
+                <a href="#faq" data-i18n="navFaq">FAQ</a>
+            </nav>
         </div>
     </header>
+    </div>
 
-
-    <main>
-
-        <!-- HERO -->
-
-        <section class="hero">
-
-            <div class="hero-inner">
-
+    <main id="main">
+        <!-- Hero -->
+        <section class="hero" id="home">
+            <div class="wrap hero-inner">
                 <div class="hero-copy">
-
-                    <div class="eyebrow">
-                        <span class="eyebrow-dot"></span>
-                        DATA-DRIVEN PRICE ANALYSIS
+                    <span class="badge"><span class="dot"></span><span data-i18n="badge">Official PSA monthly prices</span> · <span class="js-coverage">…</span></span>
+                    <h1><span data-i18n="h1a">Know what rice costs.</span> <span class="accent" data-i18n="h1b">See what may come next.</span></h1>
+                    <p class="lead" data-i18n="lead">Explore official monthly retail prices of regular-milled, well-milled and special rice in the Philippines, compare the national average with other places, and see a next-month estimate that was tested against past prices.</p>
+                    <div class="actions">
+                        <a class="btn btn-primary btn-lg" href="app.html"><span data-i18n="openDash">Open Dashboard</span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg></a>
+                        <a class="btn btn-ghost btn-lg" href="#how">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M10 8.5v7l6-3.5z" /></svg>
+                            <span data-i18n="howToUse">See How It Works</span></a>
                     </div>
-
-                    <h1>
-                        Understand Philippine rice prices.
-                        <span>See what may come next.</span>
-                    </h1>
-
-                    <p class="hero-description">
-                        Explore official monthly retail prices from the
-                        Philippine Statistics Authority, understand historical
-                        price movements, and examine data-driven forecasts
-                        for regular-milled rice.
-                    </p>
-
-                    <div class="hero-actions">
-                        <a href="app.html" class="primary-button">
-                            Go to Dashboard
-                            <span aria-hidden="true">→</span>
-                        </a>
-                    </div>
-
-                    <div class="hero-source">
-                        <span class="source-icon" aria-hidden="true">✓</span>
-
-                        <p>
-                            Based on official PSA OpenSTAT data
-                            <span>·</span>
-                            Regular-milled rice
-                            <span>·</span>
-                            PHP per kilogram
-                        </p>
-                    </div>
-
+                    <ul class="trust">
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span data-i18n="trust1">Source: PSA OpenSTAT</span></li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span class="js-records">…</span> <span data-i18n="trust2">monthly records</span></li>
+                        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg><span data-i18n="trust3">No sign-up needed</span></li>
+                    </ul>
                 </div>
 
-
-                <!-- PRICE PREVIEW -->
-
-                <div class="preview-area">
-
-                    <div class="preview-decoration decoration-one"></div>
-                    <div class="preview-decoration decoration-two"></div>
-
-                    <section class="price-preview">
-
-                        <div class="preview-header">
-
-                            <div>
-                                <span class="preview-overline">
-                                    PRICE TREND
-                                </span>
-
-                                <h2>Monthly Rice Prices</h2>
-                            </div>
-
-                            <span class="data-badge">
-                                PSA DATA
-                            </span>
-
-                        </div>
-
-
-                        <div class="chart-container">
-
-                            <div id="chart-loading"
-                                 class="chart-loading">
-                                Loading historical prices...
-                            </div>
-
-                            <canvas id="priceChart"
-                                    aria-label="Historical monthly rice prices for the Philippines and Cebu"
-                                    role="img"></canvas>
-
-                        </div>
-
-
-                        <div class="preview-divider"></div>
-
-
-                        <div class="price-summary">
-
-                            <div class="summary-item">
-                                <span class="summary-label">
-                                    PHILIPPINES
-                                </span>
-
-                                <strong id="ph-price">—</strong>
-
-                                <small id="ph-date">
-                                    Latest available month
-                                </small>
-                            </div>
-
-                            <div class="summary-item">
-                                <span class="summary-label">
-                                    CEBU
-                                </span>
-
-                                <strong id="cebu-price">—</strong>
-
-                                <small id="cebu-date">
-                                    Latest available month
-                                </small>
-                            </div>
-
-                        </div>
-
-                        <p class="preview-footnote">
-                            Historical PSA prices. Forecasts are estimates,
-                            not guaranteed market prices.
-                        </p>
-
-                    </section>
-
+                <!-- Latest prices card -->
+                <div class="price-card" id="prices">
+                    <div class="card-head">
+                        <h2 data-i18n="cardTitle">Latest Rice Prices</h2>
+                        <span class="tag-gold"><span data-i18n="perKg">PHP per kg</span> · <span class="js-latest">…</span></span>
+                    </div>
+                    <div class="kind-switch" role="group" data-i18n-aria="kindAria" aria-label="Kind of rice" id="kindSwitch">
+                        <button type="button" data-kind="regular" aria-pressed="true">Regular-milled</button>
+                        <button type="button" data-kind="well-milled" aria-pressed="false">Well-milled</button>
+                        <button type="button" data-kind="special" aria-pressed="false">Special</button>
+                    </div>
+                    <div class="price-rows" id="priceRows" aria-live="polite"></div>
+                    <div class="mini-chart">
+                        <canvas id="priceChart" role="img" aria-label="Line chart of monthly national prices for the Philippines"></canvas>
+                        <p class="chart-loading" id="chart-loading" data-i18n="loading">Loading prices…</p>
+                    </div>
+                    <p class="card-note"><span data-i18n="cardNote">Estimates come from past PSA prices. They are not guaranteed market prices.</span> <a href="#how" data-i18n="cardNoteLink">How estimates are made</a></p>
+                    <p class="source-note" id="sourceNote" hidden></p>
                 </div>
-
             </div>
-
         </section>
 
-
-        <!-- FEATURES -->
-
-        <section class="features-section" id="features">
-
-            <div class="section-heading">
-                <span class="section-eyebrow">EXPLORE RICECAST-PH</span>
-
-                <h2>Turn price data into useful insights.</h2>
-
-                <p>
-                    Explore historical records, compare locations,
-                    and understand the results of the forecasting models.
-                </p>
-            </div>
-
-
-            <div class="feature-grid">
-
-                <article class="feature-card">
-
-                    <div class="feature-icon">↗</div>
-
-                    <h3>Historical Price Analysis</h3>
-
-                    <p>
-                        Explore monthly regular-milled rice retail prices
-                        and identify changes across different periods.
-                    </p>
-
-                </article>
-
-
-                <article class="feature-card">
-
-                    <div class="feature-icon">⌖</div>
-
-                    <h3>Location Comparison</h3>
-
-                    <p>
-                        Compare the national average with Cebu and
-                        other verified locations available in the dataset.
-                    </p>
-
-                </article>
-
-
-                <article class="feature-card">
-
-                    <div class="feature-icon">⌁</div>
-
-                    <h3>Price Forecasting</h3>
-
-                    <p>
-                        Examine estimated future prices generated
-                        by the selected forecasting model.
-                    </p>
-
-                </article>
-
-
-                <article class="feature-card">
-
-                    <div class="feature-icon">▥</div>
-
-                    <h3>Model Evaluation</h3>
-
-                    <p>
-                        Review forecasting performance through
-                        evaluation metrics and model comparisons.
-                    </p>
-
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- HOW IT WORKS -->
-
-        <section class="process-section" id="how">
-
-            <div class="section-heading">
-                <span class="section-eyebrow">THE PROCESS</span>
-
-                <h2>How RICECAST-PH works.</h2>
-
-                <p>
-                    From official statistical records to understandable
-                    price insights.
-                </p>
-            </div>
-
-
-            <div class="process-grid">
-
-                <article class="process-item">
-                    <span class="process-number">01</span>
-
-                    <h3>Official PSA Data</h3>
-
-                    <p>
-                        Monthly retail price records are obtained from
-                        the Philippine Statistics Authority OpenSTAT.
-                    </p>
-                </article>
-
-
-                <article class="process-item">
-                    <span class="process-number">02</span>
-
-                    <h3>Data Preparation</h3>
-
-                    <p>
-                        The records are cleaned, organized, checked,
-                        and prepared for analysis.
-                    </p>
-                </article>
-
-
-                <article class="process-item">
-                    <span class="process-number">03</span>
-
-                    <h3>Forecasting and Evaluation</h3>
-
-                    <p>
-                        Forecasting algorithms are evaluated using
-                        historical observations and time-based testing.
-                    </p>
-                </article>
-
-
-                <article class="process-item">
-                    <span class="process-number">04</span>
-
-                    <h3>Price Insights</h3>
-
-                    <p>
-                        Results are presented through charts, comparisons,
-                        historical tables, and forecasts.
-                    </p>
-                </article>
-
-            </div>
-
-        </section>
-
-
-        <!-- DATA SOURCE -->
-
-        <section class="data-section">
-
-            <div class="data-card">
-
-                <div class="data-copy">
-                    <span class="section-eyebrow">DATA SOURCE</span>
-
-                    <h2>Built on official statistical records.</h2>
-
-                    <p>
-                        RICECAST-PH uses monthly retail prices of
-                        regular-milled rice, measured in Philippine pesos
-                        per kilogram, from the Philippine Statistics
-                        Authority's OpenSTAT database.
-                    </p>
-
-                    <a href="https://openstat.psa.gov.ph/"
-                       target="_blank"
-                       rel="noopener noreferrer"
-                       class="text-link">
-                        Visit PSA OpenSTAT
-                        <span aria-hidden="true">↗</span>
-                    </a>
+        <!-- What you can do -->
+        <section class="band band-white" id="features" aria-labelledby="doTitle">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2 id="doTitle" data-i18n="doTitle">What You Can Do</h2>
+                    <p data-i18n="doSub">Everything is free and open to everyone. No account or sign-up is needed.</p>
                 </div>
-
-                <div class="data-details">
-
-                    <div class="data-detail">
-                        <span>DATA PROVIDER</span>
-                        <strong>Philippine Statistics Authority</strong>
-                    </div>
-
-                    <div class="data-detail">
-                        <span>COMMODITY</span>
-                        <strong>Regular-Milled Rice</strong>
-                    </div>
-
-                    <div class="data-detail">
-                        <span>MEASUREMENT</span>
-                        <strong>PHP per kilogram</strong>
-                    </div>
-
-                    <div class="data-detail">
-                        <span>FREQUENCY</span>
-                        <strong>Monthly</strong>
-                    </div>
-
+                <div class="features">
+                    <article class="feature">
+                        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M7 15l4-4 3 3 5-6" /></svg></span>
+                        <h3 data-i18n="f1t">Check Latest Prices</h3>
+                        <p data-i18n="f1p">See the newest PSA monthly price per kilo and how it changed from last month and last year.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg></span>
+                        <h3 data-i18n="f2t">Compare Places</h3>
+                        <p data-i18n="f2p">Put another place beside the national average and see the price gap in pesos and percent.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6" /></svg></span>
+                        <h3 data-i18n="f3t">See the Forecast</h3>
+                        <p data-i18n="f3p">A next-month estimate with an 80% range, and what every model expected.</p>
+                    </article>
+                    <article class="feature">
+                        <span class="icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 12l2 2 4-4M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z" /></svg></span>
+                        <h3 data-i18n="f4t">Check the Accuracy</h3>
+                        <p data-i18n="f4p">Each model was tested on 70 past months. See which one did best and by how much.</p>
+                    </article>
                 </div>
-
             </div>
-
         </section>
 
-
-        <!-- FINAL CTA -->
-
-        <section class="final-cta">
-
-            <div>
-                <span class="section-eyebrow">RICECAST-PH</span>
-
-                <h2>Explore the data. Understand the trends.</h2>
-
-                <p>
-                    Access the dashboard to explore historical prices,
-                    compare locations, and review forecasting results.
-                </p>
+        <!-- How it works -->
+        <section class="band" id="how" aria-labelledby="howTitle">
+            <div class="wrap">
+                <div class="section-head">
+                    <h2 id="howTitle" data-i18n="howTitle">How It Works</h2>
+                    <p data-i18n="howSub">From the official PSA table to a tested estimate, in four steps.</p>
+                </div>
+                <ol class="steps">
+                    <li><span class="num">1</span><h3 data-i18n="s1t">Official PSA Data</h3><p data-i18n="s1p">Monthly retail prices from PSA OpenSTAT for three kinds of rice.</p></li>
+                    <li><span class="num">2</span><h3 data-i18n="s2t">Checked and Cleaned</h3><p data-i18n="s2p">Missing months, duplicates and large jumps are checked. No number is invented.</p></li>
+                    <li><span class="num">3</span><h3 data-i18n="s3t">Models Tested</h3><p data-i18n="s3p">Six models predict each past month using only earlier data: 70 tests per place.</p></li>
+                    <li><span class="num">4</span><h3 data-i18n="s4t">Best Estimate Shown</h3><p data-i18n="s4p">A model is used only if it beats simply repeating the last price.</p></li>
+                </ol>
+                <div class="data-band">
+                    <div>
+                        <h3 data-i18n="dataTitle">About the Data</h3>
+                        <p><span data-i18n="dataA">Source: PSA OpenSTAT, Retail Prices of Agricultural Commodities (2018-based). Coverage: the Philippines (national average) and selected places,</span> <span class="js-coverage">…</span>. <span data-i18n="dataB">Updated when PSA publishes a new month.</span></p>
+                    </div>
+                    <div class="data-actions">
+                        <button class="btn btn-white" id="csvBtn" type="button" disabled data-i18n="downloadCsv">Download Data (CSV)</button>
+                    </div>
+                </div>
             </div>
-
-            <a href="app.html" class="primary-button">
-                Go to Dashboard
-                <span aria-hidden="true">→</span>
-            </a>
-
         </section>
 
+        <!-- FAQ -->
+        <section class="band band-white" id="faq" aria-labelledby="faqTitle">
+            <div class="wrap wrap-narrow">
+                <h2 id="faqTitle" data-i18n="faqTitle">Common Questions</h2>
+                <details name="faq">
+                    <summary><span data-i18n="q1">Where do the prices come from?</span><span class="plus" aria-hidden="true">+</span></summary>
+                    <p data-i18n="a1">From the Philippine Statistics Authority (PSA) OpenSTAT table of retail prices of agricultural commodities. They are monthly averages from surveyed outlets.</p>
+                </details>
+                <details name="faq">
+                    <summary><span data-i18n="q2">Are these today’s store prices?</span><span class="plus" aria-hidden="true">+</span></summary>
+                    <p><span data-i18n="a2a">No. They are official monthly averages. The newest month is</span> <span class="js-latest">…</span>. <span data-i18n="a2b">Store prices on a given day can differ.</span></p>
+                </details>
+                <details name="faq">
+                    <summary><span data-i18n="q3">How accurate is the forecast?</span><span class="plus" aria-hidden="true">+</span></summary>
+                    <p><span data-i18n="a3a">For the national price of regular-milled rice, the selected model missed by about</span> <b id="faqMae">…</b> <span data-i18n="a3b">per kilo on average in testing. Details for every place and kind of rice are on the Forecast Accuracy page.</span></p>
+                </details>
+                <details name="faq">
+                    <summary><span data-i18n="q4">Do I need an account?</span><span class="plus" aria-hidden="true">+</span></summary>
+                    <p data-i18n="a4">No. Everything is free to view and download. The website does not ask for or store personal information.</p>
+                </details>
+                <details name="faq">
+                    <summary><span data-i18n="q5">How often is it updated?</span><span class="plus" aria-hidden="true">+</span></summary>
+                    <p data-i18n="a5">When PSA publishes a new month. The month of the latest data is always shown at the top of the page.</p>
+                </details>
+                <div class="feedback-strip">
+                    <span data-i18n="fbText">Found a wrong number or have a suggestion?</span>
+                    <a class="btn btn-primary js-feedback" href="https://github.com/kailamee/ricecast-ph/issues/new" target="_blank" rel="noopener" data-i18n="fbBtn">Send Feedback</a>
+                </div>
+            </div>
+        </section>
     </main>
 
-
     <footer class="site-footer">
-
-        <div class="footer-inner">
-
-            <a class="footer-brand" href="index.html">
-                <img src="images/logo.png" alt="RICECAST-PH Logo">
-                <span>RICECAST-PH</span>
-            </a>
-
-            <p>
-                Philippine Rice Retail Price Analysis and Forecasting
-            </p>
-
-            <span class="footer-copy">
-                © 2026 RICECAST-PH · Academic Project
-            </span>
-
+        <div class="wrap">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand brand-light" href="index.html" aria-label="RICECAST-PH home">
+                        <img src="images/logo.png" alt="" class="brand-logo" width="40" height="40">
+                        <span class="brand-name">RICECAST<span>-PH</span></span>
+                    </a>
+                    <p data-i18n="footAbout">Rice price analysis and forecasting for the Philippines. Prices are PSA monthly averages, not live store prices. Estimates are not guaranteed.</p>
+                </div>
+                <nav aria-labelledby="footExplore">
+                    <h2 id="footExplore" data-i18n="footExplore">Explore</h2>
+                    <a href="app.html" data-i18n="openDash">Open Dashboard</a>
+                    <a href="#top" data-i18n="lnkPrices">Latest Prices</a>
+                    <a href="#how" data-i18n="navHow">How It Works</a>
+                    <a href="#faq" data-i18n="lnkFaq">Common Questions</a>
+                </nav>
+                <nav aria-labelledby="footAboutT">
+                    <h2 id="footAboutT" data-i18n="footAboutT">About</h2>
+                    <button class="link-btn" type="button" data-legal="privacy" data-i18n="lnkPrivacy">Privacy Notice</button>
+                    <button class="link-btn" type="button" data-legal="terms" data-i18n="lnkTerms">Terms of Use</button>
+                    <button class="link-btn" type="button" data-legal="a11y" data-i18n="lnkA11y">Accessibility</button>
+                    <a class="js-feedback" href="https://github.com/kailamee/ricecast-ph/issues/new" target="_blank" rel="noopener" data-i18n="fbBtn">Send Feedback</a>
+                </nav>
+            </div>
+            <div class="footer-bottom">
+                <span>© 2026 RICECAST-PH · <span data-i18n="version">Version 1.0</span></span>
+                <span><span data-i18n="footData">Data: Philippine Statistics Authority (PSA) OpenSTAT</span></span>
+            </div>
         </div>
-
     </footer>
 
+    <!-- Privacy, terms and accessibility: opened from the footer, without leaving the home page -->
+    <dialog class="legal" id="legalDialog" aria-labelledby="legalTitle">
+        <div class="legal-head">
+            <h2 id="legalTitle" data-i18n="legalTitle">Privacy, Terms and Accessibility</h2>
+            <button class="close-btn" type="button" id="legalClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
+        </div>
+        <section id="legal-privacy">
+            <p data-i18n="privacy1">This website needs no account and collects no personal information. Your choices, such as language and kind of rice, are saved only in your own browser. This notice follows the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+            <p data-i18n="privacy2">The website is served by a web host, reads prices from a Supabase database, and loads fonts and the chart library from public networks. Like any website, these services may record technical data such as your IP address. Feedback goes through your email app or GitHub, and only what you write is received.</p>
+        </section>
+        <section id="legal-terms">
+            <p data-i18n="terms1">Prices come from PSA OpenSTAT and are monthly averages, not live store prices. Estimates use past prices only and are not guaranteed, so do not use them as the only basis for buying, selling or policy decisions. You may share the numbers with credit to PSA OpenSTAT. RICECAST-PH is independent and is not a PSA or government website.</p>
+        </section>
+        <section id="legal-a11y">
+            <p data-i18n="a11y1">We aim to meet WCAG 2.2 level AA. The pages work with a keyboard, buttons are large enough to tap, charts have text descriptions, and every price can be downloaded as a CSV file. If something is hard to use, please send us feedback.</p>
+        </section>
+    </dialog>
 
     <script src="js/config.js"></script>
     <script src="js/overview.js"></script>
-
 </body>
 </html>
