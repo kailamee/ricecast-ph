@@ -10,13 +10,21 @@
     const REF_KEY = "ricecast.reference";
     const SIDE_KEY = "ricecast.sidebarCollapsed";
     const COMMODITY_KEY = "ricecast.commodity";
+    const TOUR_KEY = "ricecast.tourAsked";
+    /* Places, the comparison and "guide already asked" last for this visit only (session storage),
+       so every visit from the home page starts on the Philippines with the guide question.
+       Changing the language reloads the page within the same visit, so nothing resets then. */
+    const visit = (() => {
+        try { if (window.sessionStorage) return window.sessionStorage; } catch (e) { /* blocked */ }
+        return localStorage;
+    })();
     const NAV = [
         ["dashboard", "Dashboard"],
         ["history", "Price History"],
         ["trends", "Price Changes"],
         ["forecast", "Next 3 Months"],
         ["model", "Forecast Accuracy"],
-        ["about", "About RICECAST-PH"],
+        ["about", "About"],
         ["help", "Help and Glossary"],
         ["privacy", "Privacy and Terms"],
     ];
@@ -27,15 +35,16 @@
 
     /* Plain names for the forecasting methods: [short name, one-line meaning]. */
     const METHOD = {
-        "Random Forest Regression": ["Random Forest", "Machine learning that learns from past price changes"],
-        "Linear Regression": ["Straight-Line Pattern", "Simple machine learning that fits a straight-line rule"],
-        "Naive (last price)": ["Same as Last Month", "Repeats the latest price"],
-        "Naive with drift": ["Last Month Plus Recent Direction", "Adds the average monthly change to the latest price"],
-        "Exponential smoothing (damped trend)": ["Weighted Recent Average", "Gives more weight to recent months"],
-        "Seasonal naive (same month last year)": ["Same Month Last Year", "Uses the price from a year earlier"],
+        "Naive (last price)": ["Last Month's Price", "Guess = the latest price", "Simple rule"],
+        "Naive with drift": ["Last Month's Price + Usual Change", "Guess = latest price + the average monthly change since 2018", "Simple rule"],
+        "Seasonal naive (same month last year)": ["Same Month Last Year", "Guess = the price in the same month one year earlier", "Simple rule"],
+        "Exponential smoothing (damped trend)": ["Recent Trend", "Guess = recent prices, weighted most on the latest months, following their direction", "Simple rule"],
+        "Linear Regression": ["Linear Regression", "Guess = latest price + the change from one straight-line formula", "Machine learning"],
+        "Random Forest Regression": ["Random Forest", "Guess = latest price + the average change from 300 decision trees", "Machine learning"],
     };
     const methodName = (m) => (METHOD[m] ? METHOD[m][0] : m);
     const methodNote = (m) => (METHOD[m] ? METHOD[m][1] : "");
+    const methodType = (m) => (METHOD[m] ? METHOD[m][2] : "");
 
     /* How each method finds the change from one month to the next (Next 3 Months page). */
     const METHOD_HOW = {
@@ -46,7 +55,6 @@
         "Exponential smoothing (damped trend)": "It takes a weighted average of past prices, with the most weight on recent months, and lets the recent trend fade over time.",
         "Seasonal naive (same month last year)": "It uses the price of the same month one year earlier.",
     };
-    const TIP_KEY = "ricecast.tipDone";
     // Feedback goes to CONFIG.FEEDBACK_EMAIL if you add one in config.js; otherwise to a GitHub issue form.
     const FEEDBACK_URL = "https://github.com/kailamee/ricecast-ph/issues/new";
     const TITLES = Object.fromEntries(NAV);
@@ -63,7 +71,7 @@
     const refLoc = () => {
         let id = S.reference;
         if (!id) {
-            try { id = localStorage.getItem(REF_KEY); } catch (e) { id = null; }
+            try { id = visit.getItem(REF_KEY); } catch (e) { id = null; }
         }
         const saved = S.data.locations.find((l) => l.id === id);
         if (saved) return saved;
@@ -74,20 +82,21 @@
             S.data.locations[0] || null;
     };
 
-    /* The kind of rice shown on every page, e.g. "Regular-milled rice, 1 kg" (cLabel) or
-       "regular-milled rice, 1 kg" inside a sentence (cText). */
-    const cLabel = () => (S.data && S.data.commodity ? S.data.commodity.label : "Regular-milled rice, 1 kg");
-    const cText = () => cLabel().charAt(0).toLowerCase() + cLabel().slice(1);
+    /* The kind of rice shown on every page, in title case, e.g. "Regular-Milled Rice, 1 kg". */
+    const cLabel = () => (S.data && S.data.commodity ? S.data.commodity.label : "Regular-Milled Rice, 1 kg");
+    const cText = cLabel;
 
     const allMonths = () => RR.unionMonths(Object.values(S.data.series));
-    const monthText = (key) => RR.monthLabel(key + "-01");
+    // Language: RCLANG (js/lang.js) translates the page; charts use LANG.tr and LANG.month directly.
+    const LANG = window.RCLANG || { tr: (s) => s, month: (s) => s, get: () => "en" };
+    const monthText = (key) => LANG.month(RR.monthLabel(key + "-01"));
     const cls = RR.dirClass;
 
     /* ---------- preferences ---------- */
     function loadPlaces() {
         const ids = S.data.locations.map((l) => l.id);
         let saved = [];
-        try { saved = JSON.parse(localStorage.getItem(PREF_KEY)) || []; } catch (e) { saved = []; }
+        try { saved = JSON.parse(visit.getItem(PREF_KEY)) || []; } catch (e) { saved = []; }
 
         let list = [...new Set(saved.filter((id) => ids.includes(id)))];
 
@@ -107,7 +116,7 @@
         S.places = clean;
 
         try {
-            localStorage.setItem(PREF_KEY, JSON.stringify(S.places));
+            visit.setItem(PREF_KEY, JSON.stringify(S.places));
         } catch (e) {
             /* storage blocked: keep going */
         }
@@ -135,7 +144,7 @@
         try {
             S.data = await RR.load(key);
         } catch (e) {
-            if (viewEl) viewEl.innerHTML = `<div class="note err"><b>This kind of rice could not be loaded.</b><br>${esc(e.message)}</div>`;
+            if (viewEl) viewEl.innerHTML = `<div class="note err" data-state="error"><b>This kind of rice could not be loaded.</b><br>${esc(e.message)}</div>`;
             return;
         }
         try { localStorage.setItem(COMMODITY_KEY, S.data.commodity.key); } catch (e) { /* storage blocked */ }
@@ -329,7 +338,7 @@
                 ctx.fillStyle = EST;
                 ctx.font = "600 11px Inter, system-ui, sans-serif";
                 ctx.textAlign = "right";
-                ctx.fillText("Estimate", area.right - 4, area.top + 12);
+                ctx.fillText(LANG.tr("Estimate"), area.right - 4, area.top + 12);
                 ctx.restore();
             },
         };
@@ -354,7 +363,7 @@
             },
             scales: {
                 y: {
-                    title: { display: true, text: yTitle },
+                    title: { display: true, text: LANG.tr(yTitle) },
                     grid: { color: "#E4ECE5" },
                     ticks: { callback: (v) => "₱" + v }
                 },
@@ -402,7 +411,7 @@
             const map = RR.indexByMonth(s.rows);
 
             return {
-                label: s.loc.label,
+                label: LANG.tr(s.loc.label),
                 data: months.map((m) => (map.has(m) ? map.get(m) : null)),
                 borderColor: s.loc.color,
                 backgroundColor: s.loc.color,
@@ -424,7 +433,7 @@
             const col = withFc.length > 1 ? locOf(id).color : EST;
 
             datasets.push({
-                label: locOf(id).label + " estimate",
+                label: LANG.tr(locOf(id).label + " estimate"),
                 data: months.map((m) => (m === fk ? h.forecast : m === pk ? pm : null)),
                 borderColor: col,
                 backgroundColor: "#fff",
@@ -463,12 +472,12 @@
         return {
             type: "bar",
             data: {
-                labels: years.map((y) => (partial.has(y) ? y + " (partial)" : y)),
+                labels: years.map((y) => (partial.has(y) ? y + LANG.tr(" (partial)") : y)),
                 datasets: per.map(({ id, yt }) => {
                     const map = new Map(yt.map((y) => [y.year, y.average]));
 
                     return {
-                        label: locOf(id).label,
+                        label: LANG.tr(locOf(id).label),
                         data: years.map((y) =>
                             map.has(y) ? Number(map.get(y).toFixed(2)) : null
                         ),
@@ -493,7 +502,7 @@
                 },
                 scales: {
                     y: {
-                        title: { display: true, text: "Average PHP per kg" },
+                        title: { display: true, text: LANG.tr("Average PHP per kg") },
                         grid: { color: "#E4ECE5" },
                         ticks: { callback: (v) => "₱" + v }
                     },
@@ -501,6 +510,24 @@
                 },
             },
         };
+    }
+
+    /* Price Changes "By Month": each month's average price in the date range, as bars. */
+    function monthBarConfig() {
+        const months = monthsInRange();
+        const cfg = yearBarConfig();
+        cfg.data.labels = months.map(monthText);
+        cfg.data.datasets = S.places.map((id) => {
+            const map = RR.indexByMonth(rowsOf(id));
+            return {
+                label: LANG.tr(locOf(id).label),
+                data: months.map((m) => (map.has(m) ? Number(map.get(m).toFixed(2)) : null)),
+                backgroundColor: locOf(id).color,
+                borderRadius: 2,
+            };
+        });
+        cfg.options.scales.x = { grid: { display: false }, ticks: monthTicks(months) };
+        return cfg;
     }
 
     function forecastChartConfig(P) {
@@ -521,7 +548,7 @@
         const band = EST_BAND;
         const opts = lineOptions("PHP per kg", keys);
 
-        opts.plugins.legend.labels.filter = (item) => item.text !== "80% Range Upper";
+        opts.plugins.legend.labels.filter = (item) => item.text !== "Likely Range Upper";
 
         return {
             type: "line",
@@ -529,7 +556,7 @@
                 labels: keys.map(monthText),
                 datasets: [
                     {
-                        label: L.label,
+                        label: LANG.tr(L.label),
                         data: actual,
                         borderColor: L.color,
                         backgroundColor: L.color,
@@ -539,7 +566,7 @@
                         spanGaps: false
                     },
                     {
-                        label: "80% Range",
+                        label: LANG.tr("Likely range (8 in 10 chance)"),
                         data: lower,
                         borderWidth: 0,
                         pointRadius: 0,
@@ -548,7 +575,7 @@
                         spanGaps: true
                     },
                     {
-                        label: "80% Range Upper",
+                        label: "Likely Range Upper",
                         data: upper,
                         borderWidth: 0,
                         pointRadius: 0,
@@ -557,7 +584,7 @@
                         spanGaps: true
                     },
                     {
-                        label: "Estimate",
+                        label: LANG.tr("Estimate"),
                         data: est,
                         borderColor: EST,
                         backgroundColor: "#fff",
@@ -616,11 +643,11 @@
         const out = [];
 
         if (typeof Chart === "undefined") {
-            out.push(`<div class="note err"><b>Charts did not load.</b> Check your internet connection and refresh the page.</div>`);
+            out.push(`<div class="note err" data-state="nochart"><b>Charts did not load.</b> Check your internet connection and refresh the page.</div>`);
         }
 
         if (S.data.source === "saved") {
-            out.push(`<div class="note"><b>Saved copy in use.</b> The live database did not return ${esc(cText())} records, so this page shows the saved copy of the same PSA records (latest month: ${esc(monthText(S.data.savedDate))}).</div>`);
+            out.push(`<div class="note" data-state="saved"><b>Saved copy in use.</b> The live database did not return ${esc(cText())} records, so this page shows the saved copy of the same PSA records (latest month: ${esc(monthText(S.data.savedDate))}).</div>`);
         }
 
         S.data.locations.forEach((l) => {
@@ -667,8 +694,8 @@
                 tone: "val-est",
                 title: "Forecast for " + monthText(h.date.slice(0, 7)),
                 value: RR.peso(h.forecast),
-                sub: `<span class="${cls(h.forecast - f.previous_price)}">${RR.signedPeso(h.forecast - f.previous_price)}</span> vs latest · 80% range ${RR.peso(h.lower)} to ${RR.peso(h.upper)}`,
-                help: "Made by the model that did best in testing. The 80% range is where the price is expected to land about 8 times in 10."
+                sub: `<span class="${cls(h.forecast - f.previous_price)}">${RR.signedPeso(h.forecast - f.previous_price)}</span> vs latest · Likely range ${RR.peso(h.lower)} to ${RR.peso(h.upper)}`,
+                help: "Made by the method that did best in testing. Likely range: there is about an 8 in 10 chance the real price lands between these two amounts."
             }) : kpi({
                 color: EST,
                 tag: "Estimate",
@@ -871,6 +898,10 @@
             html:
                 head("Price History", "") +
                 `
+            <div class="grid history-stats-grid">
+                ${stats}
+            </div>
+
             <section class="card history-chart-card">
                 <div class="row">
                     <div>
@@ -882,10 +913,6 @@
                     <canvas id="c-hist" role="img" aria-label="Line chart of monthly rice prices for the chosen date range"></canvas>
                 </div>
             </section>
-
-            <div class="grid history-stats-grid">
-                ${stats}
-            </div>
 
             <section class="history-yearly-section">
                 <div class="history-section-heading">
@@ -1025,7 +1052,7 @@
 
         if (!months.length) return `<p class="meta">No records in this date range.</p>`;
 
-        const head = `<thead><tr><th scope="col" class="left">Month</th>` +
+        const head = `<thead><tr><th scope="col" class="left">Month &amp; Year</th>` +
             S.places.map((id) => `<th scope="col">${esc(locOf(id).label)} (PHP/kg)</th><th scope="col">Change from Previous Month</th>`).join("") +
             `</tr></thead>`;
 
@@ -1196,15 +1223,23 @@
                 help: "Increasing or Decreasing means the price moved more than 1% over the last three months. Otherwise it is Relatively Stable."
             });
         }).join("");
+        const byMonth = S.trendView === "month";
 
         return {
             html: head("Price Changes", "") +
                 `<div class="grid kpis">${cards}</div>` +
-                `<section class="card"><h2>Average Price by Year</h2>` +
-                `<p class="meta">${esc(cLabel())} · PHP per kg · ${esc(rangeText())}</p>` +
-                `<div class="chart trends-chart"><canvas id="c-years" role="img" aria-label="Bar chart of average yearly prices for the chosen date range"></canvas></div></section>`,
+                `<section class="card"><div class="row"><div><h2>Average Price by ${byMonth ? "Month" : "Year"}</h2>` +
+                `<p class="meta">${esc(cLabel())} · PHP per kg · ${esc(rangeText())}</p></div>` +
+                `<div class="seg" role="group" aria-label="Show the chart by">` +
+                `<button type="button" id="trendByYear" aria-pressed="${!byMonth}">By Year</button>` +
+                `<button type="button" id="trendByMonth" aria-pressed="${byMonth}">By Month</button></div></div>` +
+                `<div class="chart trends-chart"><canvas id="c-years" role="img" aria-label="Bar chart of average ${byMonth ? "monthly" : "yearly"} prices for the chosen date range"></canvas></div></section>`,
             after() {
-                chart("c-years", yearBarConfig());
+                chart("c-years", byMonth ? monthBarConfig() : yearBarConfig());
+                const setView = (v) => { S.trendView = v; render(); };
+                const y = $("#trendByYear"), m = $("#trendByMonth");
+                if (y) y.onclick = () => setView("year");
+                if (m) m.onclick = () => setView("month");
                 wireKpiHelp();
             },
         };
@@ -1222,90 +1257,120 @@
             };
         }
 
-        const m = S.data.metrics && S.data.metrics.locations[P];
+        const info = S.data.metrics && S.data.metrics.locations[P];
+        const used = info ? info.models.find((r) => r.model === f.selected_model) : null;
+        const r2 = (v) => Math.round(v * 100) / 100;
+        const pesoSigned = (v) => RR.signedPeso(r2(v));
+        const FULL = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        const fullMonth = (k) => `${FULL[+k.slice(5, 7) - 1]} ${k.slice(0, 4)}`;
 
-        // One card per forecast month (up to three months ahead).
+        // One card per forecast month (three months ahead).
         const cards = f.horizons.map((h, i) => kpi({
             color: EST,
             tag: "Estimate",
             tone: "val-est",
             title: `${esc(L.label)}: ${monthText(h.date.slice(0, 7))}`,
             value: RR.peso(h.forecast),
-            sub: `<span class="${cls(h.forecast - f.previous_price)}">${RR.signedPeso(h.forecast - f.previous_price)}</span> vs ${monthText(f.previous_month)} (<span class="val-actual">${RR.peso(f.previous_price)}</span>) · 80% range ${RR.peso(h.lower)} to ${RR.peso(h.upper)}`,
+            sub: `<span class="${cls(h.forecast - f.previous_price)}">${pesoSigned(h.forecast - f.previous_price)}</span> vs ${monthText(f.previous_month)} (<span class="val-actual">${RR.peso(f.previous_price)}</span>) · Likely range ${RR.peso(h.lower)} to ${RR.peso(h.upper)}`,
             help: i === 0
-                ? "The expected price next month. The 80% range is where the price is expected to land about 8 times in 10."
-                : `${i + 1} months ahead. Estimates further ahead are less certain, so the range is wider.`
+                ? "Our best estimate for next month. Likely range: there is about an 8 in 10 chance the real price lands between these two amounts."
+                : `${i + 1} months ahead. Estimates further ahead are less certain, so the likely range is wider.`
         })).join("");
 
-        // Worked example: each month starts from the month before (the latest actual price for the first).
-        const r2 = (v) => Math.round(v * 100) / 100;
+        /* ---- "What does the likely range mean?" ---- */
+        const h1 = f.horizons[0];
+        const lo1 = r2(h1.lower - h1.forecast), hi1 = r2(h1.upper - h1.forecast);
+        const span = h1.upper - h1.lower;
+        const markPct = span > 0 ? ((h1.forecast - h1.lower) / span) * 100 : 50;
+        const rangeRows = f.horizons.map((h) => ({
+            cells: [
+                `<b>${esc(monthText(h.date.slice(0, 7)))}</b>`,
+                `<span class="val-est">${RR.peso(h.forecast)}</span>`,
+                `${RR.peso(h.lower)} to ${RR.peso(h.upper)}`,
+                `${pesoSigned(h.lower - h.forecast)} / ${pesoSigned(h.upper - h.forecast)}`,
+            ],
+        }));
+        const rangeHtml =
+            `<p>Think of a weather forecast that says <b>"80% chance of rain."</b> The likely range works the same way: there is about an <b>8 in 10 chance</b> that the real price will land inside it.</p>` +
+            `<div class="range-viz" aria-hidden="true">` +
+            `<div class="range-bar"><span class="range-tail">1 in 10 chance lower</span><span class="range-mid"><i style="left:${markPct.toFixed(1)}%"></i></span><span class="range-tail">1 in 10 chance higher</span></div>` +
+            `<div class="range-labels"><span>${RR.peso(h1.lower)}</span><span class="val-est">Estimate ${RR.peso(h1.forecast)}</span><span>${RR.peso(h1.upper)}</span></div></div>` +
+            `<p><b>For ${esc(fullMonth(h1.date.slice(0, 7)))}:</b> the estimate is <span class="val-est">${RR.peso(h1.forecast)}</span>. There is about an 8 in 10 chance the real price will be between <b>${RR.peso(h1.lower)}</b> and <b>${RR.peso(h1.upper)}</b>, a 1 in 10 chance it will be lower, and a 1 in 10 chance it will be higher.</p>` +
+            `<p><b>Where the range comes from:</b> we tested the method on ${used ? used.tests : "past"} past months and noted how far off it was each time. Leaving out the biggest 1 in 10 misses on each side, the misses went from <b>${RR.signedPeso(lo1)}</b> to <b>${RR.signedPeso(hi1)}</b>. Adding these to the estimate gives the range: ${RR.peso(h1.forecast)} ${lo1 < 0 ? "−" : "+"} ${RR.peso(Math.abs(lo1))} = ${RR.peso(h1.lower)}, and ${RR.peso(h1.forecast)} + ${RR.peso(Math.abs(hi1))} = ${RR.peso(h1.upper)}.</p>` +
+            `<p><b>Why later months have a wider range:</b> each month further ahead builds on an estimate instead of a real price, so small errors add up.</p>` +
+            table([{ label: "Month", left: true }, { label: "Estimate" }, { label: "Likely Range" }, { label: "Past Misses Added" }], rangeRows);
+
+        /* ---- "How was this estimate calculated?" ---- */
+        const hist = rowsOf(P).filter((r) => RR.monthKey(r.d) <= f.previous_month);
+        const last7 = hist.slice(-7);
+        const y = hist.map((r) => r.p);
+        const n = y.length;
+        const recentRows = last7.map((r, i) => {
+            const prev = i > 0 ? last7[i - 1].p : (hist[n - 8] ? hist[n - 8].p : null);
+            const ch = prev === null ? null : r2(r.p - prev);
+            return { cells: [esc(fullMonth(RR.monthKey(r.d))), `<span class="val-actual">${RR.peso(r.p)}</span>`, ch === null ? "–" : `<span class="${cls(ch)}">${RR.signedPeso(ch)}</span>`] };
+        });
+        const mk = (i) => monthText(RR.monthKey(hist[n - i].d));
+        const feat = n >= 7 ? [
+            [`Change last month (${mk(2)} to ${mk(1)})`, y[n - 1] - y[n - 2]],
+            [`Change the month before (${mk(3)} to ${mk(2)})`, y[n - 2] - y[n - 3]],
+            [`Change three months ago (${mk(4)} to ${mk(3)})`, y[n - 3] - y[n - 4]],
+            [`Change over the last 3 months (${mk(4)} to ${mk(1)})`, y[n - 1] - y[n - 4]],
+            [`Change over the last 6 months (${mk(7)} to ${mk(1)})`, y[n - 1] - y[n - 7]],
+        ] : [];
+        const isML = /Random Forest|Linear Regression/.test(f.selected_model);
+        const isRF = /Random Forest/.test(f.selected_model);
+        const change1 = r2(h1.forecast - f.previous_price);
+
         let start = f.previous_price;
-        const workRows = f.horizons.map((h, i) => {
-            const change = r2(h.forecast - start);
-            const row = {
-                cells: [
-                    `<b>${esc(monthText(h.date.slice(0, 7)))}</b>`,
-                    `<span class="${i === 0 ? "val-actual" : "val-est"}">${RR.peso(start)}</span><small class="cell-note">${i === 0 ? `actual, ${esc(monthText(f.previous_month))}` : "previous estimate"}</small>`,
-                    `<span class="${cls(change)}">${RR.signedPeso(change)}</span>`,
-                    `<b class="val-est">${RR.peso(h.forecast)}</b>`,
-                    `${RR.peso(h.lower)} to ${RR.peso(h.upper)}<small class="cell-note">${RR.signedPeso(r2(h.lower - h.forecast))} / ${RR.signedPeso(r2(h.upper - h.forecast))}</small>`,
-                ],
-            };
+        const chainRows = f.horizons.map((h, i) => {
+            const ch = r2(h.forecast - start);
+            const row = { cells: [
+                `<b>${esc(monthText(h.date.slice(0, 7)))}</b>`,
+                `<span class="${i === 0 ? "val-actual" : "val-est"}">${RR.peso(start)}</span><small class="cell-note">${i === 0 ? "latest actual price" : "previous month's estimate"}</small>`,
+                `<span class="${cls(ch)}">${RR.signedPeso(ch)}</span>`,
+                `<b class="val-est">${RR.peso(h.forecast)}</b>`,
+            ] };
             start = h.forecast;
             return row;
         });
-        const h1 = f.horizons[0];
-        const how = `<section class="card how-card"><h2>How These Estimates Were Made</h2>` +
-            `<ol class="how-steps">` +
-            `<li><span class="num">1</span><div><b>Start from the latest actual price</b><p>The newest PSA price for ${esc(L.label)} is <span class="val-actual">${RR.peso(f.previous_price)}</span> for ${esc(monthText(f.previous_month))}.</p></div></li>` +
-            `<li><span class="num">2</span><div><b>Estimate the change for next month</b><p>The method used is <b>${esc(methodName(f.selected_model))}</b>. ${esc(METHOD_HOW[f.selected_model] || "")} ` +
-            `For ${esc(monthText(h1.date.slice(0, 7)))}: ${RR.peso(f.previous_price)} ${h1.forecast - f.previous_price < 0 ? "−" : "+"} ${RR.peso(Math.abs(r2(h1.forecast - f.previous_price)))} = <span class="val-est">${RR.peso(h1.forecast)}</span>.</p></div></li>` +
-            `<li><span class="num">3</span><div><b>Repeat for the following months</b><p>Each new estimate becomes the starting price for the next month. This is why estimates further ahead are less certain.</p></div></li>` +
-            `<li><span class="num">4</span><div><b>Add the 80% range</b><p>We checked how far off this method was in past months. In 8 out of 10 of those months, the real price landed within the amounts shown in the last column, so we add them to each estimate.</p></div></li>` +
-            `</ol>` +
-            table([
-                { label: "Month", left: true },
-                { label: "Starting Price" },
-                { label: "Expected Change" },
-                { label: "Estimate" },
-                { label: "80% Range" }
-            ], workRows) +
-            `<p class="meta">Amounts are rounded to the nearest centavo. See Forecast Accuracy for how well each method did in testing.</p></section>`;
 
-        const verdict = f.beats_naive
-            ? `In testing, this method was ${f.improvement_vs_naive_pct}% more accurate than simply repeating last month's price.`
-            : `No method beat simply repeating last month's price for ${esc(L.label)}, so the estimate is the latest price.`;
-
-        const models = m ? table(
-            [
-                { label: "Method", left: true },
-                { label: "Next-Month Estimate" },
-                { label: "Difference from Latest" }
-            ],
-            Object.entries(f.all_models_next_month).map(([name, v]) => ({
-                cls: name === f.selected_model ? "sel" : "",
-                cells: [
-                    `<b>${esc(methodName(name))}</b> <small class="tech-name">${esc(name)}</small>` + (name === f.selected_model ? ' <span class="tag">Used</span>' : ""),
-                    `<span class="val-est">${RR.peso(v)}</span>`,
-                    `<span class="${cls(v - f.previous_price)}">${RR.signedPeso(v - f.previous_price)}</span>`
-                ],
-            }))
-        ) : "";
+        const step = (num, title, body) => `<li><span class="num">${num}</span><div><b>${title}</b>${body}</div></li>`;
+        const calcHtml = `<ol class="calc-steps">` +
+            step(1, "Start with the latest PSA prices",
+                `<p>These are the official prices for ${esc(L.label)}, ${esc(cLabel())}, for the last ${last7.length} months.</p>` +
+                table([{ label: "Month & Year", left: true }, { label: "Actual Price" }, { label: "Change from Previous Month" }], recentRows)) +
+            (isML
+                ? step(2, "Measure how the price has been moving",
+                    `<p>The method does not guess the price directly. It looks at these numbers, worked out from the table above, and the time of year (${esc(FULL[+h1.date.slice(5, 7) - 1])}):</p>` +
+                    `<ul class="feat-list">${feat.map(([t, v]) => `<li><span>${esc(t)}</span><b class="${cls(r2(v))}">${RR.signedPeso(r2(v))}</b></li>`).join("")}</ul>`) +
+                  step(3, isRF ? "Ask 300 decision trees and average their answers" : "Apply the straight-line rule",
+                    isRF
+                        ? `<p>A <b>decision tree</b> is a list of yes-or-no questions learned from past months, for example: <i>"Did the price fall last month? Is it the start of the year?"</i> At the end of the questions, the tree gives the change that usually followed in similar past months.</p>` +
+                          `<p><b>Random Forest</b> builds 300 such trees, each from a different random sample of past months since January 2018. Like asking 300 people instead of one, each tree gives its own guess, and the forest uses the <b>average of all 300 guesses</b>. For ${esc(monthText(h1.date.slice(0, 7)))}, the average guess is a change of <b class="${cls(change1)}">${RR.signedPeso(change1)}</b>.</p>` +
+                          `<p class="meta">The example questions show the idea. The real trees choose their own questions from the numbers in step 2.</p>`
+                        : `<p>It uses one straight-line rule, learned from past months, that turns the numbers in step 2 into an expected change. For ${esc(monthText(h1.date.slice(0, 7)))}, the expected change is <b class="${cls(change1)}">${RR.signedPeso(change1)}</b>.</p>`)
+                : step(2, `How ${esc(methodName(f.selected_model))} works`,
+                    `<p>${esc(METHOD_HOW[f.selected_model] || "")} For ${esc(monthText(h1.date.slice(0, 7)))}, this gives a change of <b class="${cls(change1)}">${RR.signedPeso(change1)}</b>.</p>` +
+                    (f.beats_naive ? "" : `<p>It is used for ${esc(L.label)} because no other method was more accurate in testing.</p>`))) +
+            step(isML ? 4 : 3, "Add the change to the latest price",
+                `<p class="calc-eq"><span class="val-actual">${RR.peso(f.previous_price)}</span> <span>${change1 < 0 ? "−" : "+"}</span> <span class="${cls(change1)}">${RR.peso(Math.abs(change1))}</span> <span>=</span> <b class="val-est">${RR.peso(h1.forecast)}</b></p>` +
+                `<p>This is the estimate for ${esc(fullMonth(h1.date.slice(0, 7)))}.</p>`) +
+            step(isML ? 5 : 4, "Repeat for the next two months",
+                `<p>The ${esc(monthText(h1.date.slice(0, 7)))} estimate becomes the starting price for the next month, and so on.</p>` +
+                table([{ label: "Month", left: true }, { label: "Starting Price" }, { label: "Expected Change" }, { label: "Estimate" }], chainRows)) +
+            `</ol><p class="meta">Amounts are rounded to the nearest centavo.</p>`;
 
         return {
             html: head("Next 3 Months", "") +
                 `<div class="grid kpis forecast-kpis">${cards}</div>` +
-                `<section class="card"><div class="row"><h2>Price History and Estimates</h2><button class="btn" id="print" type="button">Print Report</button></div>` +
-                `<div class="chart"><canvas id="c-fc" role="img" aria-label="Last 24 months of prices with the estimates and their 80% range"></canvas></div></section>` +
-                how +
-                `<div class="split"><section class="card"><h2>About This Forecast</h2><dl class="details">` +
-                `<dt>Place</dt><dd>${esc(L.label)}</dd>` +
-                `<dt>Latest Actual Price</dt><dd><span class="val-actual">${RR.peso(f.previous_price)}</span> (${monthText(f.previous_month)})</dd>` +
-                `<dt>Method Used</dt><dd>${esc(methodName(f.selected_model))}</dd>` +
-                `<dt>Data Through</dt><dd>${monthText(S.data.forecasts.data_last_month)}</dd>` +
-                `</dl><p>${verdict}</p></section>` +
-                (m ? `<section class="card"><h2>What Each Method Expects Next Month</h2>${models}</section>` : "") +
-                `</div>`,
+                `<section class="card fc-chart-card"><div class="row"><h2>Price History and Estimates</h2><button class="btn" id="print" type="button">Print Report</button></div>` +
+                `<div class="chart"><canvas id="c-fc" role="img" aria-label="Last 24 months of prices with the estimates and their likely range"></canvas></div>` +
+                `</section>` +
+                `<section class="card explain-card"><h2>Understand These Numbers</h2>` +
+                `<details class="explain"><summary><span>What does the likely range mean?</span></summary><div class="explain-body">${rangeHtml}</div></details>` +
+                `<details class="explain"><summary><span>How was this estimate calculated? (step by step)</span></summary><div class="explain-body">${calcHtml}</div></details>` +
+                `</section>`,
             after() {
                 chart("c-fc", forecastChartConfig(P));
                 const printButton = $("#print");
@@ -1333,29 +1398,32 @@
             const info = mm.locations[l.id];
             const used = info.models.find((r) => r.model === info.selected_model) || info.models[0];
             const worst = Math.max(...info.models.map((r) => r.mae));
+            const fc = fcOf(l.id);
+            const next = fc && fc.all_models_next_month ? fc.all_models_next_month : {};
+            const nextMonth = fc ? monthText(fc.horizons[0].date.slice(0, 7)) : "";
 
             const bars = info.models.slice().sort((x, y) => x.mae - y.mae).map((r) => {
                 const on = r.model === info.selected_model;
                 return `<li class="${on ? "on" : ""}">` +
-                    `<span class="acc-name"><b>${esc(methodName(r.model))}</b>${on ? ' <span class="tag">Used</span>' : ""}<small>${esc(methodNote(r.model))}</small></span>` +
+                    `<span class="acc-name"><b>${esc(methodName(r.model))}</b>${on ? ' <span class="tag">Used</span>' : ""}` +
+                    `<span class="type-chip ${methodType(r.model) === "Machine learning" ? "ml" : ""}">${esc(methodType(r.model))}</span>` +
+                    `<small>${esc(methodNote(r.model))}</small></span>` +
                     `<span class="acc-bar" aria-hidden="true"><i style="width:${Math.max(4, (r.mae / worst) * 100).toFixed(1)}%"></i></span>` +
-                    `<span class="acc-val">${RR.peso(r.mae)}</span></li>`;
+                    `<span class="acc-val">${RR.peso(r.mae)}</span>` +
+                    `<span class="acc-next">${next[r.model] !== undefined ? `<span class="val-est">${RR.peso(next[r.model])}</span>` : "–"}</span></li>`;
             }).join("");
-
-            const headline = info.beats_naive
-                ? `<b>${esc(methodName(info.selected_model))}</b> made the best estimates for ${esc(l.label)}. It was ${info.improvement_vs_naive_pct}% more accurate than simply repeating last month's price.`
-                : `No method beat simply repeating last month's price for ${esc(l.label)}, so the estimate for ${esc(l.label)} is the latest price.`;
 
             return `<section class="card acc-card" style="--c:${esc(l.color)}">` +
                 `<div class="acc-top">` +
                 `<div><p class="kicker">${esc(l.label)} · ${esc(cLabel())}</p>` +
-                `<h2>Usually off by about <span class="acc-big">${RR.peso(used.mae)}</span> per kilo</h2>` +
-                `<p>${headline}</p></div>` +
+                `<h2>Usually off by about <span class="acc-big">${RR.peso(used.mae)}</span> per kilo</h2></div>` +
                 `<div class="acc-pills">` +
+                `<span class="acc-pill"><b>${esc(methodName(info.selected_model))}</b> method used</span>` +
                 `<span class="acc-pill"><b>${used.mape_pct.toFixed(1)}%</b> average miss</span>` +
-                `<span class="acc-pill"><b>${tests}</b> months checked</span>` +
+                `<span class="acc-pill"><b>${tests}</b> months tested</span>` +
                 `</div></div>` +
-                `<h3>How Each Method Did</h3><p class="meta">Average miss in pesos per kilo. A shorter bar is better.</p>` +
+                `<h3>How Each Method Did</h3>` +
+                `<div class="acc-head" aria-hidden="true"><span>Method</span><span>Shorter is better</span><span>Average Miss</span><span>${esc(nextMonth)} Estimate</span></div>` +
                 `<ul class="acc-bars">${bars}</ul>` +
                 `<details class="tech"><summary>Technical details</summary>` +
                 table([
@@ -1363,7 +1431,7 @@
                     { label: "MAE (PHP/kg)" },
                     { label: "RMSE (PHP/kg)" },
                     { label: "MAPE (%)" },
-                    { label: "RMSE vs Same as Last Month" }
+                    { label: "RMSE vs Last Month's Price" }
                 ], info.models.map((r) => ({
                     cls: r.model === info.selected_model ? "sel" : "",
                     cells: [
@@ -1375,18 +1443,37 @@
                 `</details></section>`;
         }).join("");
 
+        // Plain explanations, grouped: simple rules first, then machine learning.
+        const explain = {
+            "Naive (last price)": "The simplest guess: next month costs the same as this month. It is the benchmark, so any other method must beat it to be used.",
+            "Naive with drift": "Starts from the latest price and adds the usual monthly change, which is the average change from January 2018 to now.",
+            "Seasonal naive (same month last year)": "Copies the price from the same month a year earlier. It only works well when prices repeat every year.",
+            "Exponential smoothing (damped trend)": "Blends recent prices, giving the newest months the most weight, and follows their direction while slowly easing it.",
+            "Linear Regression": "Learns one straight-line formula from past months that links recent price changes and the time of year to next month's change.",
+            "Random Forest Regression": "Uses 300 decision trees. Each tree is a list of yes-or-no questions about recent price changes and the time of year, learned from past months. Each tree guesses next month's change, and the forest takes the average of the 300 guesses.",
+        };
+        const group = (type) => Object.keys(explain).filter((m) => methodType(m) === type).map((m) =>
+            `<div class="method${/Random Forest/.test(m) ? " method-rf" : ""}"><b>${esc(methodName(m))}</b>` +
+            `<small class="tech-name">${esc(m)}</small><p class="method-formula">${esc(methodNote(m))}</p><p>${esc(explain[m])}</p></div>`).join("");
+
         const steps = [
             ["Hide a past month", "We pretend we do not know the price of a month that already happened."],
-            ["Make an estimate", "Each method estimates that month using only the months before it."],
+            ["Estimate it", "Each method estimates that month using only the months before it, just like a real forecast."],
             ["Compare with the real price", `We measure how far off each estimate was, then repeat this for ${tests} months.`],
         ];
 
         return {
             html: head("Forecast Accuracy", "") +
                 blocks +
-                `<section class="card"><h2>How We Checked</h2><ol class="check-steps">` +
+                `<section class="card explain-card">` +
+                `<details class="explain"><summary><span>The Methods We Compared</span></summary><div class="explain-body">` +
+                `<h3 class="method-group">Simple Rules</h3><div class="method-grid">${group("Simple rule")}</div>` +
+                `<h3 class="method-group">Machine Learning</h3><div class="method-grid">${group("Machine learning")}</div>` +
+                `</div></details>` +
+                `<details class="explain"><summary><span>How We Tested</span></summary><div class="explain-body"><ol class="check-steps">` +
                 steps.map(([t, d], i) => `<li><span class="num">${i + 1}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("") +
-                `</ol><p class="meta">A method was used only if it beat simply repeating last month's price. Past accuracy does not guarantee future accuracy.</p></section>`,
+                `</ol><p class="meta">A method is used only if it beats repeating last month's price. Past accuracy does not guarantee future accuracy.</p></div></details>` +
+                `</section>`,
         };
     }
 
@@ -1402,7 +1489,7 @@
         ];
 
         return {
-            html: head("About RICECAST-PH", "") +
+            html: head("About", "") +
                 `<section class="about-hero">` +
                 `<img src="images/logo.png" alt="" width="56" height="56">` +
                 `<div><h2>Rice prices in the Philippines, made easy to read.</h2>` +
@@ -1417,39 +1504,31 @@
                 `<section class="card"><h2>What You Can Do</h2><div class="feature-grid">` +
                 features.map(([icon, t, d]) => `<div class="feature-tile"><svg aria-hidden="true"><use href="#${icon}" /></svg><b>${esc(t)}</b><p>${d}</p></div>`).join("") +
                 `</div></section>` +
-                `<div class="split">` +
                 `<section class="card callout"><h2>Good to Know</h2><ul class="clean-list">` +
                 `<li>Prices are monthly averages from PSA surveys, not live store prices.</li>` +
                 `<li>Estimates use past prices only. Sudden events such as storms or new policies can change prices quickly.</li>` +
                 `<li>RICECAST-PH is independent and is not an official PSA website.</li>` +
                 `</ul></section>` +
-                `<section class="card"><h2>Who Made It</h2><p>Developed by <b>Kyla May Mangubat</b> and <b>Alien Rey Largo</b>.</p>` +
-                `<div class="about-chips tech-chips"><span>HTML, CSS, JavaScript</span><span>Chart.js</span><span>Supabase</span><span>Python</span><span>scikit-learn</span></div>` +
-                `<p><a class="btn" href="#help">Send Feedback</a></p></section>` +
-                `</div>`,
+                ``,
         };
     }
 
     function viewHelp() {
-        const steps = [
-            ["Choose the Kind of Rice", "Use the leaf box in the top bar: regular-milled, well-milled or special."],
-            ["Choose a Place", "Use the pin box for the main place. Use Compare to add another place."],
-            ["Read the Colours", "Green numbers are actual prices, purple numbers are estimates. Red ▲ means the price went up, blue ▼ means it went down."],
-            ["Save or Print", "Download CSV for the numbers, or Print Report for a paper or PDF copy. On Price History, View Full Records lists every month."],
-        ];
         const faqs = [
+            ["What do the colours mean?", "Green numbers are actual prices and purple numbers are estimates. Red ▲ means the price went up; blue ▼ means it went down."],
+            ["How do I save or print the numbers?", "Use Download CSV for a spreadsheet, or Print Report for a paper or PDF copy. On Price History, View Full Records lists every month and can be printed."],
             ["Where do the prices come from?", "From the Philippine Statistics Authority (PSA) OpenSTAT. They are the official monthly average retail prices."],
             ["Are these the prices in my local store?", "Not exactly. They are averages from stores that PSA surveys each month. Your store's price may be higher or lower."],
             ["How often is the data updated?", "Once a month, after PSA publishes the newest month."],
-            ["How is the forecast made?", "Several methods estimate next month's price from past prices. The one that did best in testing is used. See Forecast Accuracy for details."],
+            ["How is the forecast made?", "Six methods were tested on past prices and the most accurate one is used. On Next 3 Months, press \"How was this estimate calculated?\" to see every step with the real numbers."],
             ["Why is a year marked \"Partial\"?", "That year has fewer than 12 months of data, usually because the year is not over yet."],
             ["How do I see every month in a date range?", "Set the dates in the top bar, open Price History, then press View Full Records. You can print it there."],
         ];
         const terms = [
             ["Actual price", "The official PSA average price for a month that has already happened."],
             ["Estimate (forecast)", "The expected price for a coming month. It is not a guaranteed price."],
-            ["80% range", "The price is expected to land inside this range about 8 times in 10."],
-            ["Same as last month", "The simplest guess: next month's price equals this month's. A method is used only if it beats this."],
+            ["Likely range (80% range)", "There is about an 8 in 10 chance the real price lands inside this range, like a weather forecast's \"80% chance of rain.\""],
+            ["Last month's price (benchmark)", "The simplest guess: next month's price equals this month's. A method is used only if it beats this."],
             ["Average miss (MAE)", "On average, how many pesos per kilo an estimate was off in testing."],
             ["RMSE", "Like the average miss, but big misses count more. Lower is better."],
             ["MAPE", "The average miss in percent of the price."],
@@ -1457,7 +1536,7 @@
             ["Year-to-year", "The change from the same month one year earlier."],
             ["Three-month trend", "Increasing or Decreasing if the price moved more than 1% in three months. Otherwise Relatively Stable."],
             ["Partial year", "A year with fewer than 12 months of data."],
-            ["Regular-milled, well-milled, special rice", "The three kinds of rice PSA tracks. They differ in milling and quality, so their prices differ."],
+            ["Regular-Milled, Well-Milled, Special Rice", "The three kinds of rice PSA tracks. They differ in milling and quality, so their prices differ."],
         ];
         return {
             html: head("Help and Glossary", "") +
@@ -1467,15 +1546,13 @@
                 `<label class="help-search"><svg aria-hidden="true"><use href="#i-search" /></svg><input id="helpSearch" type="search" placeholder="Search, for example: estimate, gap, print" aria-label="Search help"></label>` +
                 `<button class="btn pri" id="startTour" type="button">Take the Tour</button></div></section>` +
                 `<p class="note" id="helpEmpty" hidden>No matches. Try another word, or send us your question below.</p>` +
-                `<section class="card help-block"><h2>Quick Start</h2><ol class="help-steps">` +
-                steps.map(([t, d], i) => `<li class="help-item"><span class="num">${i + 1}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("") +
-                `</ol></section>` +
                 `<section class="card help-block"><h2>Common Questions</h2><div class="faq-list">` +
                 faqs.map(([q, a]) => `<details class="help-item" name="helpfaq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("") +
                 `</div></section>` +
-                `<section class="card help-block"><h2>Glossary</h2><dl class="terms">` +
+                `<section class="card help-block"><details class="explain" id="glossary"><summary><span>Glossary: what the words on this website mean</span></summary>` +
+                `<div class="explain-body"><dl class="terms">` +
                 terms.map(([t, d]) => `<div class="help-item"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("") +
-                `</dl></section>` +
+                `</dl></div></details></section>` +
                 `<section class="card"><h2>Send Feedback</h2>` +
                 `<p class="meta">Report a wrong number, a page that does not work, or an idea. Do not include passwords or other private information.</p>` +
                 `<form class="feedback-form" id="feedbackForm">` +
@@ -1529,6 +1606,8 @@
             document.querySelectorAll(".help-block").forEach((block) => {
                 block.hidden = !block.querySelector(".help-item:not([hidden])");
             });
+            const glossary = $("#glossary");
+            if (glossary && words.length) glossary.open = !!glossary.querySelector(".help-item:not([hidden])");
             const empty = $("#helpEmpty");
             if (empty) empty.hidden = shown > 0;
         };
@@ -1663,7 +1742,7 @@
     /* ---------- guided tour: dims the page, highlights one part at a time ---------- */
     const TOUR = [
         { sel: "#locationSelect", up: ".filter", title: "Choose a place", text: "Start with the Philippines (national average) or pick another place. Every card, chart and table follows this choice." },
-        { sel: "#commoditySelect", up: ".filter", title: "Choose the kind of rice", text: "Switch between regular-milled, well-milled and special rice." },
+        { sel: "#commoditySelect", up: ".filter", title: "Choose the kind of rice", text: "Switch between Regular-Milled, Well-Milled and Special Rice." },
         { sel: "#dateBtn", title: "Set the dates", text: "Pick a start and end month. Charts and records show only this period." },
         { sel: "#compareBtn", title: "Compare two places", text: "Add another place to see both lines on the chart and the price gap between them." },
         { sel: "#view .grid.kpis", title: "Read the cards", text: "Green cards are actual PSA prices. Purple cards are estimates. Press the small \"i\" for a short explanation." },
@@ -1690,7 +1769,6 @@
         document.removeEventListener("keydown", tourKeys, true);
         window.removeEventListener("resize", tourPlace);
         window.removeEventListener("scroll", tourPlace, true);
-        try { localStorage.setItem(TIP_KEY, "1"); } catch (e) { /* storage blocked */ }
     }
 
     let tourStep = -1;
@@ -1729,6 +1807,11 @@
             right: r.right + pad + gap + pw < vw,
         };
         const step = TOUR[tourStep] || {};
+        // Keep the card off the sidebar (unless the highlighted part is in the sidebar).
+        const sideEl = document.getElementById("side");
+        const sr = sideEl ? sideEl.getBoundingClientRect() : null;
+        const inSide = sideEl && sideEl.contains(tourEl);
+        const minLeft = sr && sr.width > 0 && sr.right < vw / 2 && !inSide ? sr.right + 12 : 12;
         const side = step.side === "right" && fits.right ? "right" : fits.bottom ? "bottom" : fits.top ? "top" : fits.right ? "right" : "inside";
         const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
         let left, top;
@@ -1738,7 +1821,7 @@
             top = clamp(r.top + r.height / 2 - ph / 2, 12, vh - ph - 12);
             pop.style.setProperty("--ay", clamp(r.top + r.height / 2 - top, 18, ph - 18) + "px");
         } else {
-            left = clamp(r.left + r.width / 2 - pw / 2, 12, vw - pw - 12);
+            left = clamp(r.left + r.width / 2 - pw / 2, minLeft, vw - pw - 12);
             top = side === "bottom" ? r.bottom + pad + gap : side === "top" ? r.top - pad - gap - ph : vh - ph - 16;
             pop.style.setProperty("--ax", clamp(r.left + r.width / 2 - left, 18, pw - 18) + "px");
         }
@@ -1941,7 +2024,7 @@
                 S.reference = e.target.value;
 
                 try {
-                    localStorage.setItem(REF_KEY, S.reference);
+                    visit.setItem(REF_KEY, S.reference);
                 } catch (err) {
                     /* storage blocked */
                 }
@@ -1969,7 +2052,7 @@
             S.data = await RR.load(savedCommodity || undefined);
         } catch (e) {
             if (viewEl) {
-                viewEl.innerHTML = `<div class="note err"><b>Data could not be loaded.</b><br>${esc(e.message)}</div>`;
+                viewEl.innerHTML = `<div class="note err" data-state="error"><b>Data could not be loaded.</b><br>${esc(e.message)}</div>`;
             }
             return;
         }
@@ -1988,10 +2071,13 @@
 
         render();
 
-        // First visit: offer the tour (it never opens again once closed).
-        let toured = false;
-        try { toured = localStorage.getItem(TIP_KEY) === "1"; } catch (e) { toured = true; }
-        if (!toured) setTimeout(() => startTour(true), 700);
+        // Ask once per visit whether the visitor wants the guide (the home page starts a new visit).
+        let asked = false;
+        try { asked = visit.getItem(TOUR_KEY) === "1"; } catch (e) { asked = false; }
+        if (!asked && (location.hash || "#dashboard") === "#dashboard") {
+            try { visit.setItem(TOUR_KEY, "1"); } catch (e) { /* storage blocked */ }
+            setTimeout(() => startTour(true), 700);
+        }
     }
 
     // Used by js/topbar.js: the date range shown on the dashboard chart (month keys "YYYY-MM").
@@ -2006,4 +2092,4 @@
     };
 
     init();
-})();
+})();

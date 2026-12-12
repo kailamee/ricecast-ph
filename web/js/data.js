@@ -10,7 +10,10 @@
     let savedPromise = null;
 
     // Used when the exported files have no "commodities" section (older export): regular-milled only.
-    const FALLBACK_COMMODITY = { key: "regular", label: "Regular-milled rice, 1 kg", name: "Rice, Regular-Milled, 1 KG" };
+    /* Kind-of-rice names in title case: "Regular-milled rice, 1 kg" -> "Regular-Milled Rice, 1 kg". */
+    const titleLabel = (s) => String(s).replace(/(^|[\s-])([a-z])/g, (m, p, c) => p + c.toUpperCase()).replace(/\b1 Kg\b/, "1 kg");
+    RR.titleLabel = titleLabel;
+    const FALLBACK_COMMODITY = { key: "regular", label: "Regular-Milled Rice, 1 kg", name: "Rice, Regular-Milled, 1 KG" };
 
     // Supabase holds one row per place, kind of rice and month. Ask for one kind at a time,
     // so different kinds of rice can never be mixed into one line.
@@ -95,7 +98,7 @@
     function commodityList(pricesFile) {
         if (pricesFile && pricesFile.commodities) {
             return Object.entries(pricesFile.commodities).map(([key, c]) => ({
-                key, label: c.label || key, name: c.commodity || c.psa_name || key,
+                key, label: titleLabel(c.label || key), name: c.commodity || c.psa_name || key,
             }));
         }
         return [FALLBACK_COMMODITY];
@@ -162,4 +165,4 @@
         })();
         return cache[k];
     };
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : globalThis);

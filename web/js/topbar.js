@@ -7,7 +7,7 @@
     const $ = (sel) => document.querySelector(sel);
     const RR = window.RR;
     const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support" };
-    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About RICECAST-PH", help: "Help and Glossary", privacy: "Privacy and Terms" };
+    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About", help: "Help and Glossary", privacy: "Privacy and Terms" };
 
     /* 1. Breadcrumb follows the page */
     function setCrumb() {
@@ -104,7 +104,10 @@
             if (!sel) return;
             [...sel.options].forEach((o) => { if (o.value && !seen.has(o.value)) seen.set(o.value, o.textContent); });
         });
-        const items = [...seen.entries()].sort((a, b) => a[1].localeCompare(b[1]));
+        // The Philippines (reference) first, then the other places A to Z.
+        const refId = (window.CONFIG && window.CONFIG.REFERENCE_LOCATION) || "Philippines";
+        const items = [...seen.entries()].sort((a, b) =>
+            (a[0] === refId ? -1 : b[0] === refId ? 1 : a[1].localeCompare(b[1])));
         const current = currentId() || (items[0] ? items[0][0] : "");
         loc.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
         loc.value = current;
@@ -267,9 +270,9 @@
     const badge = $("#dataBadge"), view = $("#view");
     function setBadge() {
         if (!badge || !view) return;
-        const text = view.textContent || "";
-        if (/could not be loaded/.test(text)) badge.textContent = "Unavailable";
-        else if (/Saved copy in use/.test(text)) badge.textContent = "Saved copy";
+        // app.js marks its notices with data-state, so this works in every language.
+        if (view.querySelector('[data-state="error"]')) badge.textContent = "Unavailable";
+        else if (view.querySelector('[data-state="saved"]')) badge.textContent = "Saved copy";
         else badge.textContent = "Live data";
     }
     if (view) new MutationObserver(setBadge).observe(view, { childList: true, subtree: true, characterData: true });

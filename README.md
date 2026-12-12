@@ -15,11 +15,17 @@ RICECAST-PH is a web application that turns official Philippine Statistics Autho
 |---|---|
 | Overview (`index.html`) | Introduces the system and shows the latest regular-milled prices with a price chart |
 | Dashboard (`app.html`) | Latest price, next-month estimate, three-month trend, year-to-year change, latest prices side by side with the price difference when comparing, price chart (actual prices in the place colour, estimates in purple), Download CSV, Print Report. A short guided tour is offered on the first visit |
-| Price History | Price chart for the date range; highest, lowest and average price; yearly records (click a row to see that year's months); View Full Records (every month in the date range, grouped by year with each year's average, printable); CSV download |
-| Price Changes | Three-month direction for each selected place and the average price by year. Partial years are flagged |
-| Next 3 Months | One card per forecast month with its 80% range, a step-by-step explanation of how each estimate was calculated, and what every method expects next month. Print Report |
-| Forecast Accuracy | How far off each method usually was, in plain language, with the technical scores (MAE, RMSE, MAPE) under "Technical details" |
-| Help and Support | Help and Glossary (search, quick start, common questions, glossary, Take the Tour, feedback), About RICECAST-PH, Privacy and Terms |
+| Price History | Highest, lowest and average price, then the price chart for the date range; yearly records (click a row to see that year's months); View Full Records (every month in the date range, grouped by year with each year's average, printable); CSV download |
+| Price Changes | Three-month direction for each selected place and the average price By Year or By Month. Partial years are flagged |
+| Next 3 Months | One card per forecast month with its likely range (80%), the chart, and two closed-by-default explanations: what the likely range means, and how the estimate was calculated step by step with the real numbers. Print Report |
+| Forecast Accuracy | How far off each method usually was, with a one-line "Guess =" rule for each method and its next-month estimate; dropdowns for The Methods We Compared (simple rules and machine learning) and How We Tested; and the technical scores (MAE, RMSE, MAPE) under "Technical details" |
+| Help and Support | Help and Glossary (search, common questions, glossary dropdown, Take the Tour, feedback), About, Privacy and Terms |
+
+### Language
+
+The language menu (English / Filipino) on the home page and in the dashboard top bar changes every page to Filipino. The choice is shared, so a visitor who picks Filipino on the home page also gets the dashboard in Filipino.
+
+Each visit from the home page starts the dashboard on the Philippines and asks once whether the visitor wants the guided tour. Dashboard translations are in `web/js/lang.js`; home page translations are in `web/js/overview.js`.
 
 ### Top bar controls
 
@@ -178,4 +184,4 @@ See `GUIDE.md` for updating the data, configuring the database, and deploying.
 
 ## Acknowledgment
 
-Source data: Philippine Statistics Authority (PSA) OpenSTAT. All figures in the application are traceable to the file `data/2M4ARN01.csv` through `scripts/prepare_data.py`, `scripts/train.py`, and `scripts/export_web_data.py`.
+Source data: Philippine Statistics Authority (PSA) OpenSTAT. All figures in the application are traceable to the file `data/2M4ARN01.csv` through `scripts/prepare_data.py`, `scripts/train.py`, and `scripts/export_web_data.py`.

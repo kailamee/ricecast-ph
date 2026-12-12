@@ -527,6 +527,7 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
     assert.ok(h.includes('id="fullRecords"') && h.includes("View Full Records") && h.includes('id="recordsDialog"') && h.includes('id="recordsPrint"'),
         "View Full Records, its pop-up and its Print button must exist");
     assert.ok(!h.includes('id="recordsCsv"'), "the records pop-up must not repeat Download CSV");
+    assert.ok(h.indexOf("history-stats-grid") < h.indexOf("history-chart-card"), "Highest / Lowest / Average must come before the chart");
     assert.ok(h.includes('class="val-high"') && h.includes('class="val-low"'), "highest and lowest must have their own colours");
 
     // The date range in the top bar applies to the whole page.
@@ -570,34 +571,27 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
     h = viewHtml();
 
     if (PREFS) {
-        assert.ok(
-            h.includes("Naive (last price)"),
-            "Cebu selected model must be the last-price baseline"
-        );
+        assert.ok(h.includes("How Last Month&#39;s Price works"), "the steps must explain the method actually used (Last Month's Price)");
     } else {
-        assert.ok(
-            h.includes("₱49.87"),
-            "Philippines estimate must be ₱49.87"
-        );
-
-        assert.ok(
-            h.includes("Random Forest Regression"),
-            "Philippines selected model must be named"
-        );
+        assert.ok(h.includes("₱49.87"), "Philippines estimate must be ₱49.87");
+        assert.ok(h.includes("<b>Random Forest</b>"), "Philippines method must be named");
+        // the worked example uses the real numbers: ₱49.80 + ₱0.07 = ₱49.87, and the 300 trees
+        assert.ok(h.includes("Ask 300 decision trees") && h.includes("₱0.07"), "the calculation must show the real change");
+        assert.ok(/Change last month \(\w{3} \d{4} to \w{3} \d{4}\)/.test(h), "the inputs the method used must be listed");
     }
 
-    assert.ok(h.includes("How These Estimates Were Made") && h.includes("Starting Price") && h.includes("Expected Change"),
-        "the forecast page must explain the calculation step by step");
-
-    assert.ok(
-        h.includes("80% range") || h.includes("80% Range"),
-        "80% range must be shown"
-    );
+    assert.ok(h.includes("What does the likely range mean?") && h.includes("How was this estimate calculated?"),
+        "the two explanations must be available as buttons");
+    assert.ok((h.match(/<details class="explain">/g) || []).length === 2 && !h.includes('<details class="explain" open'),
+        "the explanations must be closed until the visitor opens them");
+    assert.ok(h.includes("8 in 10 chance"), "the likely range must be explained in plain words");
+    assert.ok(!h.includes("What Each Method Expects"), "method comparison belongs on Forecast Accuracy, not here");
+    assert.ok(!h.includes("fc-strip") && !h.includes("How accurate is this?"), "the method summary under the chart must be gone");
 
     ["Dec 2026", "Jan 2027", "Feb 2027"].forEach((m) =>
         assert.ok(h.includes(`: ${m}</span>`), `a forecast card for ${m} must be shown`));
 
-    console.log("  ok  forecast values and model name");
+    console.log("  ok  forecast values, likely range and step-by-step calculation");
 
     // Model page checks
     go("#model");
@@ -611,23 +605,31 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 
     // The model page shows the selected places: Philippines by default, Cebu once it is added.
     if (PREFS) {
-        assert.ok(
-            h.includes("No method beat simply repeating last month's price for Cebu"),
-            "Cebu baseline statement must be shown when Cebu is selected"
-        );
+        assert.ok(h.includes("Cebu · ") && h.includes("Last Month&#39;s Price</b> method used"), "Cebu must be shown with the method used");
     } else {
-        assert.ok(
-            h.includes("made the best estimates for Philippines") && !h.includes("Cebu"),
-            "only the Philippines must be shown by default"
-        );
+        assert.ok(h.includes("Philippines · ") && !h.includes("Cebu") && h.includes("<b>Random Forest</b> method used"),
+            "only the Philippines must be shown by default, with its method");
     }
+    assert.ok(!h.includes("No method beat") && !h.includes("made the best estimates") && !h.includes("A shorter bar is better"),
+        "the long descriptions must be gone");
+    assert.ok((h.match(/<details class="explain">/g) || []).length === 2, "The Methods We Compared and How We Tested must be closed dropdowns");
+    assert.ok(h.includes("Simple Rules") && h.includes("Machine Learning") && h.includes("Guess = the latest price"),
+        "methods must be grouped and say how they guess");
 
     assert.ok(
-        h.includes("Selected"),
-        "selected model must be marked"
+        h.includes("Selected") && h.includes("The Methods We Compared") && h.includes("300 decision trees"),
+        "selected model must be marked and the methods explained"
     );
+    assert.ok(h.includes("Random Forest Regression") && h.includes("Naive (last price)"), "technical names must still be listed");
 
     console.log("  ok  model page is honest and free of unsupported metrics");
+
+    go("#help");
+    h = viewHtml();
+    assert.ok(!h.includes("Quick Start") && h.includes('<details class="explain" id="glossary">'), "Quick Start removed; glossary is a dropdown");
+    go("#about");
+    h = viewHtml();
+    assert.ok(!h.includes("Who Made It") && !h.includes("scikit-learn") && h.includes("<h1>About</h1>"), "About must be titled About, without the team and tools box");
 
     // Kind of rice (commodity) selector
     const prices = JSON.parse(fs.readFileSync(path.join(WEB, "data", "prices.json"), "utf8"));
@@ -641,7 +643,8 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 
     for (const k of kinds.slice().reverse()) {
         const c = prices.commodities ? prices.commodities[k] : prices;
-        const label = c.label || "Regular-milled rice, 1 kg";
+        // Labels are shown in title case: "Regular-Milled Rice, 1 kg"
+        const label = String(c.label || "Regular-milled rice, 1 kg").replace(/(^|[\s-])([a-z])/g, (m, p, x) => p + x.toUpperCase()).replace(/\b1 Kg\b/, "1 kg");
         sel.value = k;
         (sel._ls.change || []).forEach((f) => f({ target: sel }));
         await settle();
@@ -653,7 +656,7 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 
         go("#dashboard");
         h = viewHtml();
-        assert.ok(h.includes(label.charAt(0).toLowerCase() + label.slice(1)), `dashboard must name ${label}`);
+        assert.ok(h.includes(label), `dashboard must name ${label}`);
         const latest = c.locations.Philippines[c.locations.Philippines.length - 1].price;
         assert.ok(h.includes(RR_peso(latest)), `dashboard must show the latest ${k} price ${RR_peso(latest)}`);
 

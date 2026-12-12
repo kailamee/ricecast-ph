@@ -71,7 +71,7 @@
             noEstimate: "No estimate", savedCopy: "Showing the saved copy of the same PSA records. The live database could not be reached.",
             unavailable: "Prices are temporarily unavailable. Please try again later.",
             chartFail: "The chart could not load. Check your internet connection.",
-            kinds: { regular: "Regular-milled", "well-milled": "Well-milled", special: "Special" },
+            kinds: { regular: "Regular-Milled", "well-milled": "Well-Milled", special: "Special" },
         },
         fil: {
             skip: "Lumaktaw sa pangunahing nilalaman",
@@ -117,9 +117,14 @@
             noEstimate: "Walang pagtataya", savedCopy: "Ipinapakita ang naka-save na kopya ng parehong tala ng PSA. Hindi maabot ang live na database.",
             unavailable: "Pansamantalang hindi makuha ang mga presyo. Pakisubukang muli mamaya.",
             chartFail: "Hindi ma-load ang tsart. Suriin ang iyong koneksyon sa internet.",
-            kinds: { regular: "Regular-milled", "well-milled": "Well-milled", special: "Special" },
+            kinds: { regular: "Regular-Milled", "well-milled": "Well-Milled", special: "Special" },
         },
     };
+
+    // Coming from the home page starts a new dashboard visit: Philippines first, and the guide is offered once.
+    try {
+        ["ricecast.places", "ricecast.reference", "ricecast.tourAsked"].forEach((k) => window.sessionStorage.removeItem(k));
+    } catch (e) { /* storage blocked or unavailable */ }
 
     let lang = "en";
     try { lang = localStorage.getItem(LANG_KEY) === "fil" ? "fil" : "en"; } catch (e) { lang = "en"; }

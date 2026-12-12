@@ -2611,3 +2611,436 @@ body.app .history-stat-grid b.val-actual,
 body.app .year-summary b.val-actual {
     color: var(--actual);
 }
+
+/* Segmented switch (Price Changes: By Year / By Month) */
+body.app .seg {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--surface-soft);
+}
+
+    body.app .seg button {
+        min-height: 30px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: var(--muted);
+        font: 650 12px var(--font);
+        cursor: pointer;
+    }
+
+        body.app .seg button[aria-pressed="true"] {
+            background: #fff;
+            color: var(--green);
+            box-shadow: 0 1px 3px rgba(20, 33, 27, .12);
+        }
+
+body.app .crumb-home {
+    color: inherit;
+    text-decoration: none;
+}
+
+    body.app .crumb-home:hover {
+        color: var(--green);
+        text-decoration: underline;
+    }
+
+/* =====================================================================
+   Update 8: Next 3 Months explanations, Forecast Accuracy methods, print
+   ===================================================================== */
+body.app .fc-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 28px;
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+    body.app .fc-strip span {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+    }
+
+    body.app .fc-strip small {
+        color: var(--muted);
+        font-size: 10.5px;
+    }
+
+    body.app .fc-strip b {
+        color: var(--ink);
+        font-size: 13px;
+    }
+
+    body.app .fc-strip .btn {
+        margin-left: auto;
+    }
+
+/* closed-by-default explanation panels */
+body.app details.explain {
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #fff;
+}
+
+    body.app details.explain > summary {
+        display: flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 0 16px;
+        color: var(--ink);
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        list-style: none;
+    }
+
+        body.app details.explain > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        body.app details.explain > summary::after {
+            flex: none;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: var(--green-tint);
+            color: var(--green);
+            content: "Show";
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+    body.app details.explain[open] > summary {
+        border-bottom: 1px solid var(--border);
+    }
+
+        body.app details.explain[open] > summary::after {
+            content: "Hide";
+        }
+
+body.app .explain-body {
+    padding: 6px 18px 16px;
+}
+
+    body.app .explain-body p {
+        max-width: 860px;
+        font-size: 13px;
+        line-height: 1.65;
+    }
+
+/* likely range picture */
+body.app .range-viz {
+    max-width: 640px;
+    margin: 16px 0 10px;
+}
+
+body.app .range-bar {
+    display: grid;
+    grid-template-columns: 1fr 2.4fr 1fr;
+    align-items: center;
+    height: 34px;
+    overflow: hidden;
+    border-radius: 8px;
+    font-size: 10.5px;
+}
+
+body.app .range-tail {
+    display: grid;
+    height: 100%;
+    place-items: center;
+    background: #F1F3F2;
+    color: var(--muted);
+    text-align: center;
+}
+
+body.app .range-mid {
+    position: relative;
+    height: 100%;
+    background: rgba(109, 74, 224, .22);
+}
+
+    body.app .range-mid i {
+        position: absolute;
+        top: 4px;
+        bottom: 4px;
+        width: 4px;
+        margin-left: -2px;
+        border-radius: 2px;
+        background: var(--purple);
+    }
+
+body.app .range-labels {
+    display: grid;
+    grid-template-columns: 1fr 2.4fr 1fr;
+    margin-top: 5px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+    body.app .range-labels span:first-child {
+        text-align: right;
+        padding-right: 4px;
+    }
+
+    body.app .range-labels span:nth-child(2) {
+        text-align: center;
+    }
+
+/* step-by-step calculation */
+body.app .calc-steps {
+    display: grid;
+    gap: 12px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+    body.app .calc-steps > li {
+        display: flex;
+        gap: 14px;
+        padding: 14px;
+        border: 1px solid var(--border);
+        border-radius: 11px;
+        background: #FBFDFC;
+    }
+
+        body.app .calc-steps > li > div {
+            min-width: 0;
+            flex: 1;
+        }
+
+    body.app .calc-steps .num {
+        flex: none;
+        margin: 0;
+    }
+
+    body.app .calc-steps b {
+        color: var(--ink);
+    }
+
+    body.app .calc-steps .tbl {
+        max-width: 640px;
+    }
+
+body.app .feat-list {
+    display: grid;
+    max-width: 640px;
+    gap: 4px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+    body.app .feat-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        background: #fff;
+        border: 1px solid var(--border);
+        font-size: 12.5px;
+    }
+
+body.app .calc-eq {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px;
+    margin: 8px 0 !important;
+    font-size: 22px !important;
+    font-weight: 700;
+}
+
+/* Forecast Accuracy: four columns (name, bar, average miss, next-month estimate) */
+body.app .acc-head,
+body.app .acc-bars li {
+    grid-template-columns: minmax(180px, 1.2fr) minmax(100px, 1.6fr) 90px 110px;
+}
+
+body.app .acc-head {
+    display: grid;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 0 10px;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-align: right;
+}
+
+    body.app .acc-head span:first-child {
+        text-align: left;
+    }
+
+body.app .acc-next {
+    text-align: right;
+}
+
+body.app .method-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+body.app .method {
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background: #FBFDFC;
+}
+
+    body.app .method b {
+        color: var(--ink);
+        font-size: 13px;
+    }
+
+    body.app .method p {
+        margin: 6px 0 0;
+        font-size: 12.5px;
+        line-height: 1.55;
+    }
+
+    body.app .method.method-rf {
+        border-color: #BFDCCB;
+        background: var(--green-tint);
+    }
+
+@media (max-width: 1000px) {
+    body.app .method-grid {
+        grid-template-columns: 1fr;
+    }
+
+    body.app .acc-head {
+        display: none;
+    }
+
+    body.app .acc-bars li {
+        grid-template-columns: 1fr 80px 90px;
+    }
+
+    body.app .acc-bar {
+        grid-column: 1 / -1;
+        grid-row: 2;
+    }
+}
+
+/* Print: cards side by side and a shorter chart, so they fit on the first page */
+@media print {
+    body.app .grid.kpis {
+        grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+        gap: 6px !important;
+    }
+
+    body.app .grid.kpis.forecast-kpis {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+
+    body.app .card.kpi {
+        min-height: 0 !important;
+        padding: 8px 10px !important;
+    }
+
+    body.app .card.kpi .big {
+        font-size: 17pt !important;
+    }
+
+    body.app .chart,
+    body.app .fc-chart-card .chart {
+        height: 230px !important;
+    }
+
+    body.app .fc-strip .btn,
+    body.app details.explain > summary::after {
+        display: none !important;
+    }
+
+    body.app .explain-card:not(:has(details[open])),
+    body.app details.explain:not([open]) {
+        display: none !important;
+    }
+
+    body.app .val-actual,
+    body.app .val-est,
+    body.app .up,
+    body.app .down {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+    }
+}
+
+html[lang="fil"] body.app details.explain > summary::after { content: "Ipakita"; }
+html[lang="fil"] body.app details.explain[open] > summary::after { content: "Itago"; }
+
+/* numbers inside the step-by-step keep their colours */
+body.app .calc-steps b.val-est,
+body.app .calc-steps .val-est { color: var(--purple); }
+body.app .calc-steps b.val-actual { color: var(--actual); }
+body.app .calc-steps b.up, body.app .feat-list b.up { color: var(--red); }
+body.app .calc-steps b.down, body.app .feat-list b.down { color: var(--fall); }
+
+/* Forecast Accuracy: method type and "Guess =" line */
+body.app .type-chip {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: #EEF2EF;
+    color: var(--muted);
+    font-size: 9.5px;
+    font-weight: 700;
+    vertical-align: 1px;
+}
+
+    body.app .type-chip.ml {
+        background: var(--purple-bg);
+        color: var(--purple);
+    }
+
+body.app .acc-name small {
+    margin-top: 2px;
+}
+
+body.app .method-group {
+    margin: 14px 0 8px;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+    body.app .method-group:first-child {
+        margin-top: 4px;
+    }
+
+body.app .method-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+body.app .method p.method-formula {
+    margin-top: 6px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+body.app .explain-card details.explain:first-child {
+    margin-top: 0;
+}
+
+@media (max-width: 760px) {
+    body.app .method-grid {
+        grid-template-columns: 1fr;
+    }
+}
