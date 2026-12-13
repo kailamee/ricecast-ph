@@ -1,4 +1,4 @@
-/* RICECAST-PH public home page (index.html).
+a/* RICECAST-PH public home page (index.html).
    - Latest prices and a small chart for each kind of rice: Supabase first, saved copy (data/prices.json) if it fails.
    - Next-month estimates and the accuracy figure come from data/forecasts.json and data/model_metrics.json.
    - English / Filipino language switch, mobile menu, and a CSV download of every price shown. */

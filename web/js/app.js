@@ -646,6 +646,22 @@
             out.push(`<div class="note err" data-state="nochart"><b>Charts did not load.</b> Check your internet connection and refresh the page.</div>`);
         }
 
+        if (S.data.exportedAt) {
+    const exportedDate = new Date(S.data.exportedAt);
+
+    const exportedText = Number.isNaN(exportedDate.getTime())
+        ? "Unavailable"
+        : exportedDate.toLocaleString("en-PH", {
+            dateStyle: "medium",
+            timeStyle: "short",
+            timeZone: "Asia/Manila"
+        });
+
+        out.push(
+            `<div class="note"><b>Website data snapshot exported:</b> ${esc(exportedText)} PHT. Latest PSA month: ${esc(S.data.savedDate ? monthText(S.data.savedDate) : "Unavailable")}.</div>`
+            );
+        }
+
         if (S.data.source === "saved") {
             out.push(`<div class="note" data-state="saved"><b>Saved copy in use.</b> The live database did not return ${esc(cText())} records, so this page shows the saved copy of the same PSA records (latest month: ${esc(monthText(S.data.savedDate))}).</div>`);
         }
@@ -1291,7 +1307,7 @@
             ],
         }));
         const rangeHtml =
-            `<p>Think of a weather forecast that says <b>"80% chance of rain."</b> The likely range works the same way: there is about an <b>8 in 10 chance</b> that the real price will land inside it.</p>` +
+            `<p>The 80% likely range is based on the model's past forecast errors. In testing, this range is designed to cover about 8 out of 10 actual prices. It is an estimate, not a guarantee, and actual prices may fall outside it.</p>` +
             `<div class="range-viz" aria-hidden="true">` +
             `<div class="range-bar"><span class="range-tail">1 in 10 chance lower</span><span class="range-mid"><i style="left:${markPct.toFixed(1)}%"></i></span><span class="range-tail">1 in 10 chance higher</span></div>` +
             `<div class="range-labels"><span>${RR.peso(h1.lower)}</span><span class="val-est">Estimate ${RR.peso(h1.forecast)}</span><span>${RR.peso(h1.upper)}</span></div></div>` +

@@ -168,7 +168,8 @@
             "Random Forest Regression": 49.73
           }
         }
-      }
+      },
+      "exported_at_utc": "2026-12-12T17:08:50Z"
     },
     "well-milled": {
       "label": "Well-milled rice, 1 kg",
@@ -254,7 +255,8 @@
             "Random Forest Regression": 57.25
           }
         }
-      }
+      },
+      "exported_at_utc": "2026-12-12T17:08:50Z"
     },
     "special": {
       "label": "Special rice, 1 kg",
@@ -340,7 +342,9 @@
             "Random Forest Regression": 89.93
           }
         }
-      }
+      },
+      "exported_at_utc": "2026-12-12T17:08:50Z"
     }
-  }
+  },
+  "exported_at_utc": "2026-12-12T17:08:50Z"
 }

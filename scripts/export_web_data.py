@@ -19,6 +19,7 @@ Usage:
 """
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -182,6 +183,20 @@ def main():
     metrics_json = dict(built[main_key]["metrics"])
     metrics_json["default_commodity"] = main_key
     metrics_json["commodities"] = section("metrics", ["generated_at_utc", "locations"])
+
+    # Record the actual date and time these website files are exported.
+    exported_at_utc = (
+        datetime.now(timezone.utc)
+        .isoformat(timespec="seconds")
+        .replace("+00:00", "Z")
+    )
+
+    # Add export metadata to all three JSON files.
+    for obj in (prices_json, forecasts_json, metrics_json):
+        obj["exported_at_utc"] = exported_at_utc
+
+        for commodity in obj["commodities"].values():
+            commodity["exported_at_utc"] = exported_at_utc
 
     WEB_DATA.mkdir(parents=True, exist_ok=True)
     for name, obj in (("prices.json", prices_json),

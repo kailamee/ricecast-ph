@@ -1,3 +1,4 @@
+
 /* Data loader. Reads historical prices from Supabase, and falls back to the saved copy
    (web/data/prices.json, exported from the same PSA records) if the database cannot be reached.
    Forecasts and model results always come from the exported files, so the website matches
@@ -6,7 +7,7 @@
     "use strict";
     const RR = root.RR;
     const C = root.CONFIG;
-    const cache = {};                 // one loaded data set per kind of rice
+    const cache = {};
     let savedPromise = null;
 
     // Used when the exported files have no "commodities" section (older export): regular-milled only.
@@ -15,8 +16,6 @@
     RR.titleLabel = titleLabel;
     const FALLBACK_COMMODITY = { key: "regular", label: "Regular-Milled Rice, 1 kg", name: "Rice, Regular-Milled, 1 KG" };
 
-    // Supabase holds one row per place, kind of rice and month. Ask for one kind at a time,
-    // so different kinds of rice can never be mixed into one line.
     async function fetchLive(commodityName) {
         const key = C.SUPABASE_ANON_KEY;
         if (!key || key.startsWith("YOUR")) throw new Error("Supabase key is not set in js/config.js.");
@@ -49,7 +48,6 @@
         return rows;
     }
 
-    /* Build the place list: configured places first (reference first), then any other place found in the data. */
     function buildLocations(seriesIds) {
         const ref = C.REFERENCE_LOCATION;
         const configured = Object.keys(C.LOCATIONS || {});
@@ -69,8 +67,6 @@
         });
     }
 
-    /* The exported files keep regular-milled at the top level and every kind of rice under "commodities".
-       Returns the part for one kind, with top-level fields (method, notes) kept as defaults. */
     function partFor(obj, key, defaultKey) {
         if (!obj) return null;
         if (obj.commodities) {
@@ -94,7 +90,6 @@
         return savedPromise;
     }
 
-    /* The kinds of rice the website can show, from the exported prices file. */
     function commodityList(pricesFile) {
         if (pricesFile && pricesFile.commodities) {
             return Object.entries(pricesFile.commodities).map(([key, c]) => ({
@@ -104,9 +99,6 @@
         return [FALLBACK_COMMODITY];
     }
 
-    /* Returns one object used by every page:
-       { commodity, commodities, locations, series, forecasts, metrics, source, generated, savedDate, warnings }
-       key = kind of rice ("regular", "well-milled", "special"). Without a key, the default kind is loaded. */
     RR.load = function (key) {
         const k = key || "_default";
         if (cache[k]) return cache[k];
@@ -132,13 +124,21 @@
                 source = "saved";
             }
 
-            // Clean: keep numeric prices only, sort by date, drop duplicates.
             const seen = new Set();
             const clean = rows.filter((r) => Number.isFinite(r.p) && r.p > 0 && r.location && r.d)
-                .filter((r) => { const x = r.location + "|" + r.d; if (seen.has(x)) return false; seen.add(x); return true; });
+                .filter((r) => {
+                    const x = r.location + "|" + r.d;
+                    if (seen.has(x)) return false;
+                    seen.add(x);
+                    return true;
+                });
+
             const series = {};
-            clean.forEach((r) => { (series[r.location] = series[r.location] || []).push({ d: r.d, p: r.p }); });
+            clean.forEach((r) => {
+                (series[r.location] = series[r.location] || []).push({ d: r.d, p: r.p });
+            });
             Object.values(series).forEach((l) => l.sort((a, b) => (a.d < b.d ? -1 : 1)));
+
             const ids = Object.keys(series).filter((id) => series[id].length >= 12);
             if (!ids.length) throw new Error("No place has at least 12 monthly records.");
 
@@ -158,11 +158,13 @@
                 source,
                 generated: forecasts ? forecasts.generated_at_utc : null,
                 savedDate: saved ? saved.last_month : null,
+                exportedAt: saved ? saved.exported_at_utc : null,
                 warnings,
             };
+
             cache[commodity.key] = cache[k];
             return result;
         })();
         return cache[k];
     };
-})(typeof window !== "undefined" ? window : globalThis);
+})(typeof window !== "undefined" ? window : globalThis);
