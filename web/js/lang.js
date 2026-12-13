@@ -165,7 +165,6 @@
         "Last month's price (benchmark)": "Presyo noong nakaraang buwan (batayan)",
         "Send Feedback": "Magpadala ng Feedback", "Still need help?": "Kailangan pa ng tulong?",
         "Report a wrong number, a page that does not work, or share an idea.": "Iulat ang maling numero, pahinang hindi gumagana, o magbahagi ng ideya.",
-        "Tell us about a wrong number, a page that does not work, or an idea. We read every message.": "Sabihin sa amin ang maling numero, pahinang hindi gumagana, o isang ideya. Binabasa namin ang bawat mensahe.",
         "Question": "Tanong", "Your email (optional)": "Iyong email (hindi kailangan)", "Only if you want a reply": "Kung gusto mo lang ng sagot",
         "Your message is sent to the RICECAST-PH team by email through Web3Forms. Do not include passwords or other private information.": "Ipapadala ang iyong mensahe sa RICECAST-PH sa pamamagitan ng email gamit ang Web3Forms. Huwag isama ang password o ibang pribadong impormasyon.",
         "Sending…": "Ipinapadala…", "Thank you! Your feedback was sent.": "Salamat! Naipadala na ang iyong feedback.",
@@ -209,7 +208,7 @@
         "Choose date range": "Pumili ng saklaw ng petsa", "Date range": "Saklaw ng petsa", "From": "Mula", "To": "Hanggang",
         "Year": "Taon", "Month": "Buwan", "From year": "Mula sa taon", "From month": "Mula sa buwan", "To year": "Hanggang sa taon", "To month": "Hanggang sa buwan",
         "All dates": "Lahat ng petsa", "Loading dates…": "Kinukuha ang mga petsa…", "Dates unavailable": "Walang makuhang petsa",
-        "Live data": "Live na datos", "Saved copy": "Naka-save na kopya", "Unavailable": "Hindi makuha",
+        "Live Data": "Live na datos", "Saved copy": "Naka-save na kopya", "Unavailable": "Hindi makuha",
         "PSA data to": "Datos ng PSA hanggang", "· Saved copy": "· Naka-save na kopya", "· Live": "· Live",
         // ---- common words and tags
         "Actual": "Aktwal", "Estimate": "Pagtataya", "Trend": "Takbo", "Used": "Ginamit", "Selected": "Napili",

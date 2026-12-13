@@ -2,10 +2,11 @@
 
 **Rice Price Analysis and Forecasting for the Philippines and Cebu**
 
-RICECAST-PH is a web application that turns official Philippine Statistics Authority (PSA) monthly retail prices of rice into charts, place comparisons, trend labels, and a one-month-ahead estimate. It covers three kinds of rice from the same PSA table: **regular-milled, well-milled, and special rice (1 kg)**. Each estimate comes from a model that was tested against past data. The project uses no generative AI and no external AI API.
+RICECAST-PH is a web application that turns official Philippine Statistics Authority (PSA) monthly retail prices of rice into charts, place comparisons, trend labels, and estimates for the next 3 months. It covers three kinds of rice from the same PSA table: **regular-milled, well-milled, and special rice (1 kg)**. Each estimate comes from a model that was tested against past data. The project uses no generative AI and no external AI API.
 
 - **Team:** Kyla May Mangubat and Alien Rey Largo, BSIT 3-B
 - **Track:** Web Development Application with AI (machine-learning prediction model)
+- **Development:** first experiment with Linear Regression in Google Colab; the final pipeline is in `scripts/` and `ricecast/`
 - **Live application:** add the URL here after deployment
 - **Repository:** https://github.com/kailamee/ricecast-ph
 
@@ -149,9 +150,20 @@ Expected test results: `pytest` reports 14 passed, and each smoke test ends with
 
 The website reads historical prices from the Supabase table `rice_historical_prices`, one kind of rice at a time (`commodity` column). Forecasts and model results come from the exported files in `web/data/`, so the website always matches the verified pipeline output.
 
-1. `scripts/export_web_data.py` writes `results/supabase_update.sql`, which updates the regular-milled forecast rows.
-2. `scripts/export_supabase_commodities.py` writes `results/supabase_new_commodities.sql`, which adds the well-milled and special monthly prices and forecasts. It skips rows that already exist and stops without changes if the database is not set up as expected.
-3. Run the SQL in the Supabase SQL Editor as the project owner. Public users can only read these tables.
+When PSA publishes a new month:
+
+1. Download the new CSV from PSA OpenSTAT (same table and settings) and replace `data/2M4ARN01.csv`.
+2. Run the four scripts in order:
+   ```powershell
+   py scripts\prepare_data.py data\2M4ARN01.csv
+   py scripts\train.py
+   py scripts\export_web_data.py
+   py scripts\export_supabase_commodities.py
+   ```
+3. Open `results/supabase_new_commodities.sql`, paste it into the Supabase SQL Editor, and run it as the project owner. It adds new months for all three kinds of rice, corrects any price PSA revised, and refreshes the forecast rows. Running it twice does no harm, and it stops without changes if the database is not set up as expected.
+4. Commit and push to GitHub, then redeploy the website.
+
+Public users can only read these tables.
 
 If the database cannot be reached, or has no rows for a kind of rice, the website shows the saved copy of the same PSA records and says so.
 

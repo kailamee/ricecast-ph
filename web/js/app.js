@@ -1808,8 +1808,6 @@
         return {
             html: head("Send Feedback", "") +
                 `<section class="card feedback-card">` +
-                `<section class="card feedback-card">` +
-                `<form class="feedback-form" id="feedbackForm" novalidate>` +
                 `<form class="feedback-form" id="feedbackForm" novalidate>` +
                 `<label>Topic<select id="fbTopic"><option>Wrong or missing number</option><option>Page not working</option><option>Suggestion</option><option>Question</option><option>Other</option></select></label>` +
                 `<label>Message<textarea id="fbMessage" rows="6" maxlength="2000" required></textarea><small class="fb-count" id="fbCount">0 / 2000</small></label>` +

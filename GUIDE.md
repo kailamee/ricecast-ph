@@ -153,6 +153,8 @@ RICECAST-PH uses machine learning and statistical forecasting methods to estimat
 
 The system does not use a generative AI model or an external AI API. Its machine learning component is developed using Python and Scikit-learn.
 
+The first experiment was Linear Regression in Google Colab. It did not beat the last-price baseline for the Philippines, so the final pipeline (in `scripts/` and `ricecast/`) compares six methods with walk-forward testing. Every number on the website comes from this final pipeline.
+
 ### Forecasting Methods
 
 The following methods are compared:
@@ -338,9 +340,10 @@ pip install -r requirements.txt
 python scripts/prepare_data.py data/2M4ARN01.csv
 python scripts/train.py
 python scripts/export_web_data.py
+python scripts/export_supabase_commodities.py
 ```
 
-The scripts prepare the PSA data, train and evaluate the forecasting methods, and export the website data files.
+The scripts prepare the PSA data, train and evaluate the forecasting methods, export the website data files, and write the SQL that brings the Supabase database up to date.
 
 ### Run the Tests
 
@@ -379,8 +382,6 @@ To update the database:
 7. Test the website using the updated data.
 
 The website uses exported JSON files for forecasts and model performance information. Regenerate these files whenever the verified model results change.
-
-See `GUIDE.md` for the detailed setup, update, and deployment procedures.
 
 ## 11. Adding More Places
 

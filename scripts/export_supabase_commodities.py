@@ -40,8 +40,6 @@ def main():
 
     price_rows, fc_rows, counts = [], [], {}
     for key, c in prices["commodities"].items():
-        if key == config.DEFAULT_COMMODITY:
-            continue                      # regular-milled is already in Supabase
         name = c["commodity"]
         for place, rows in c["locations"].items():
             counts[(name, place)] = len(rows)
@@ -81,7 +79,8 @@ def main():
         "  select v.location, v.commodity, v.price_date, v.price from (values",
         "    " + ",\n    ".join(price_rows),
         "  ) as v(location, commodity, price_date, price)",
-        "  on conflict (location, commodity, price_date) do nothing;",
+                "  on conflict (location, commodity, price_date) do update set price = excluded.price",
+        "    where rice_historical_prices.price is distinct from excluded.price;",
         "  get diagnostics added_prices = row_count;",
         "",
         "  insert into public.rice_price_forecasts",
@@ -90,10 +89,12 @@ def main():
         "  from (values",
         "    " + ",\n    ".join(fc_rows),
         "  ) as v(location, commodity, forecast_month, previous_price, predicted_price, algorithm)",
-        "  on conflict (location, commodity, forecast_month) do nothing;",
+                "  on conflict (location, commodity, forecast_month) do update set",
+        "    previous_price = excluded.previous_price, predicted_price = excluded.predicted_price,",
+        "    algorithm = excluded.algorithm, generated_at = now();",
         "  get diagnostics added_forecasts = row_count;",
         "",
-        "  raise notice 'Added % price rows and % forecast rows.', added_prices, added_forecasts;",
+        "  raise notice 'New or changed price rows: %. Forecast rows added or refreshed: %.', added_prices, added_forecasts;",
         "end $$;",
         "",
     ]

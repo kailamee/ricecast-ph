@@ -1,21 +1,23 @@
-# Presentation outline (10 to 15 minutes)
+# Presentation Outline (10 to 15 minutes)
 
-1. **Motivation (1 min):** rice is a staple; PSA publishes prices but not in an easy-to-compare form for Cebu vs the nation.
-2. **Why we changed from our first project (30 sec):** now one local problem, one official source, our own trained models, no AI API.
-3. **Data (2 min):** PSA OpenSTAT table, Philippines and Cebu, Jan 2018 to latest, checks done (months, gaps, duplicates, Annual rows removed). Show Data and Method page.
-4. **Architecture (1.5 min):** PSA CSV -> prepare_data.py (validate) -> train.py (backtest, select, forecast) -> results files -> Streamlit app on GitHub + Streamlit Cloud.
-5. **ML method (3 min):** features, change-as-target, no leakage, walk-forward backtest, six models, MAE/RMSE, naive baseline, selection rule, interval.
-6. **Live demo (4 min):** Dashboard -> Trend Analysis (year by year, % change) -> Price Forecast (actual vs predicted, model table) -> Reports download.
-7. **Challenges (1.5 min):** very few data points; models rarely beat naive; Cebu noisier; preventing leakage; CSV layout differences.
-8. **Limits and next steps (1 min).**
+1. **Motivation (1 min):** rice is a staple food. PSA publishes monthly prices, but not in an easy-to-compare form for places, kinds of rice, and the months ahead.
+2. **Data (2 min):** PSA OpenSTAT table, Philippines and Cebu, three kinds of rice, January 2018 to November 2026 (107 months each, 642 records). Checks: missing months, duplicates, zero or negative prices, jumps above 15%.
+3. **Architecture (1.5 min):** PSA CSV -> `prepare_data.py` (clean and check) -> `train.py` (test 6 methods, select, forecast) -> `export_web_data.py` (website files) -> `export_supabase_commodities.py` (database SQL) -> Supabase (price history, read-only) and `web/data` (forecasts, accuracy, backup) -> website (HTML, CSS, JavaScript, Chart.js).
+4. **Machine learning method (3 min):** first experiment in Google Colab (Linear Regression), then the final pipeline. Seven features, the change in price as the target, no data leakage, walk-forward testing (70 tests), six methods, MAE/RMSE/MAPE, last-price baseline, selection rule, 80% likely range.
+5. **Live demo (4 min):** Home -> Dashboard -> Price History -> Compare Places / Compare Kinds of Rice -> Next 3 Months -> Forecast Accuracy -> Filipino language -> Send Feedback.
+6. **Challenges (1.5 min):** few data points (107 months), models rarely beat the baseline, Cebu is noisier, preventing data leakage, the 2023 price ceiling (EO 39).
+7. **Limits and next steps (1 min):** monthly survey averages only, no weather or policy data, manual monthly update. Future work: automatic updates from PSA, more provinces.
 
-## Questions to prepare for
-- **Why not just use ChatGPT/Gemini?** They are not trained or evaluated on this dataset; ours is reproducible and tested on held-out months.
-- **Why predict the change instead of the price?** Random Forest cannot predict outside prices it has seen; predicting changes avoids that.
-- **Why walk-forward and not a random split?** Shuffling lets the model see the future. Walk-forward mimics real use.
-- **Why did the naive baseline win (if it did)?** Monthly prices are very persistent; with ~100 points, complex models add little. We report it honestly.
-- **How do you know there is no data leakage?** Features use only earlier months; `tests/test_models.py` changes future values and checks the training data does not change.
-- **How is the interval computed?** From the selected model's own backtest errors at that horizon (10th to 90th percentile).
-- **Why Cebu is harder to forecast?** One province, fewer survey outlets, so more month-to-month noise.
-- **How would you update it?** Download the new month's CSV, rerun two scripts, push to GitHub.
-- **What are the limits?** Survey averages, not every store; cannot see policy or weather shocks.
+## Questions to Prepare For
+- **Why not just use ChatGPT/Gemini?** They are not trained or tested on this dataset. Our model is reproducible and tested on months it never saw.
+- **Where did you train the model?** The first experiment was Linear Regression in Google Colab. The final model is trained by the Python scripts in our project, and those scripts make every number on the website.
+- **Why not Linear Regression?** It lost to the simple last-price guess in testing, in Colab and in our final tests.
+- **Why predict the change instead of the price?** Random Forest cannot predict prices outside the range it has seen. Predicting changes avoids that.
+- **Why walk-forward and not a random split?** Shuffling lets the model see the future. Walk-forward copies real use.
+- **Why only 3 months ahead?** Errors grow every month. After 3 months the model no longer beats the last-price baseline, and the likely range becomes too wide to be useful.
+- **Why does Cebu use the last-price baseline?** No method beat it by the required margin, so we report that honestly.
+- **How do you know there is no data leakage?** Features use only earlier months. `tests/test_models.py` changes future values and checks that the training data does not change.
+- **How is the likely range computed?** From the selected model's own test errors at that horizon (10th to 90th percentile).
+- **Is the data live?** The database connection is live, but the prices are PSA monthly averages, not real-time store prices.
+- **How do you update it?** Download the new PSA CSV, run the 4 scripts, run the generated SQL in Supabase, then push to GitHub.
+- **What are the limits?** Survey averages, not every store. The model cannot see policy changes, typhoons or import decisions.

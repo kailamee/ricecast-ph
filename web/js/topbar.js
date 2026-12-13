@@ -372,8 +372,8 @@
         // app.js marks its notices with data-state, so this works in every language.
         if (view.querySelector('[data-state="error"]')) badge.textContent = "Unavailable";
         else if (view.querySelector('[data-state="saved"]')) badge.textContent = "Saved copy";
-        else badge.textContent = "Live data";
+        else badge.textContent = "Live Data";
     }
     if (view) new MutationObserver(setBadge).observe(view, { childList: true, subtree: true, characterData: true });
     setBadge();
-})();
+})();
