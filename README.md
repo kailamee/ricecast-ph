@@ -165,6 +165,19 @@ The pipeline analyses every place in the PSA file by default (`SERIES = None` in
 
 See `GUIDE.md` for updating the data, configuring the database, and deploying.
 
+## Send Feedback by Email
+
+The **Send Feedback** page (dashboard) and the **Send Feedback** pop-up (home page) email each message to the team. No server code is needed. Two free services are supported; the website uses the first one that is set up in `web/js/config.js`:
+
+| Service | Email look | Free limit | Settings in config.js |
+|---|---|---|---|
+| **EmailJS** (recommended) | Our own RICECAST-PH design (`docs/feedback-email-template.html`) | 200 messages a month | `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY` |
+| Web3Forms | Web3Forms' plain layout (custom design is a paid feature) | 250 messages a month | `FEEDBACK_ACCESS_KEY` |
+
+EmailJS setup, in short: create a free account at emailjs.com, add Gmail as an Email Service, create an Email Template (paste `docs/feedback-email-template.html` into the code editor; subject `RICECAST-PH feedback: {{topic}}`; To Email = the team's address; Reply To = `{{reply_email}}`), then copy the Service ID, Template ID and Public Key into `config.js`.
+
+These keys are public by design: they can only send messages to the team's own inbox and cannot read anything. Without any key, Send Feedback falls back to `FEEDBACK_EMAIL` (opens the visitor's email app) or a GitHub issue. The logo in the email loads from the live website, so it appears once the site is online.
+
 ## Configuration and Security
 
 - `web/js/config.js` holds the **publishable** Supabase key. It can read the public tables and cannot write. Never place a service-role or secret key in `web/`.
@@ -184,4 +197,4 @@ See `GUIDE.md` for updating the data, configuring the database, and deploying.
 
 ## Acknowledgment
 
-Source data: Philippine Statistics Authority (PSA) OpenSTAT. All figures in the application are traceable to the file `data/2M4ARN01.csv` through `scripts/prepare_data.py`, `scripts/train.py`, and `scripts/export_web_data.py`.
+Source data: Philippine Statistics Authority (PSA) OpenSTAT. All figures in the application are traceable to the file `data/2M4ARN01.csv` through `scripts/prepare_data.py`, `scripts/train.py`, and `scripts/export_web_data.py`.

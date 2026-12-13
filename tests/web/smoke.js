@@ -673,6 +673,32 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
         console.log(`  ok  ${label}: every page renders, latest ${RR_peso(latest)}, ${place} estimate ${RR_peso(est)}`);
     }
 
+    // Next 3 Months: the chart follows the top-bar date range.
+    go("#forecast");
+    sandbox.window.RICECAST.setRange("2024-01", "2024-12");
+    let fcChart = charts.filter((c) => c.canvas.id === "c-fc").pop();
+    assert.equal(fcChart.config.data.labels.length, 12, "Next 3 Months chart must show only the chosen months");
+    assert.equal(fcChart.config.data.datasets.length, 1, "no estimates when the range ends before the latest month");
+    assert.ok(viewHtml().includes('data-state="range-note"'), "the page must explain why the estimates are hidden");
+    sandbox.window.RICECAST.setRange("2025-01", null);
+    fcChart = charts.filter((c) => c.canvas.id === "c-fc").pop();
+    assert.equal(fcChart.config.data.labels[0], "Jan 2025", "the chart must start at the range start");
+    assert.equal(fcChart.config.data.datasets.length, 4, "estimates are shown when the range reaches the latest month");
+    sandbox.window.RICECAST.setRange(null, null);
+    console.log("  ok  Next 3 Months chart follows the date range");
+
+    // Send Feedback page and search.
+    go("#feedback");
+    let fh = viewHtml();
+    assert.ok(fh.includes('id="feedbackForm"') && fh.includes('id="fbEmail"') && fh.includes('name="botcheck"'), "the feedback page must have the form, optional email and spam trap");
+    go("#help");
+    assert.ok(viewHtml().includes('href="#feedback"') && !viewHtml().includes('id="feedbackForm"'), "Help links to the feedback page instead of holding the form");
+    const found = sandbox.window.RICECAST.searchItems();
+    const has = (type, label) => found.some((x) => x.type === type && x.label === label);
+    assert.ok(has("Page", "Send Feedback") && has("Place", "Cebu") && has("Glossary", "Actual price") && has("Action", "View Full Records"),
+        "search must find pages, places, glossary words and actions");
+    console.log("  ok  feedback page and search items");
+
     console.log("\nAll smoke checks passed.");
 })().catch((e) => {
     console.error("\nSMOKE TEST FAILED:", e.message);

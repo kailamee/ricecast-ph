@@ -28,7 +28,7 @@
     const T = {
         en: {
             skip: "Skip to main content",
-            utilNote: "Independent analysis of official Philippine Statistics Authority (PSA) data. Not an official government website.",
+            utilNote: "Independent Analysis of Official Philippine Statistics Authority (PSA) Data. Not an Official Government Website.",
             updated: "Data updated:", langAria: "Choose language", menuAria: "Open menu",
             navHome: "Home", navPrices: "Prices", navFeatures: "Features", navHow: "How It Works", navFaq: "FAQ",
             openDash: "Open Dashboard", badge: "Official PSA monthly prices",
@@ -57,12 +57,20 @@
             q4: "Do I need an account?", a4: "No. Everything is free to view and download. The website does not ask for or store personal information.",
             q5: "How often is it updated?", a5: "When PSA publishes a new month. The month of the latest data is always shown at the top of the page.",
             fbText: "Found a wrong number or have a suggestion?", fbBtn: "Send Feedback",
+            fbTitle: "Send Feedback", fbIntro: "Tell us about a wrong number, a page that does not work, or an idea. We read every message.",
+            fbTopic: "Topic", fbT1: "Wrong or missing number", fbT2: "Page not working", fbT3: "Suggestion", fbT4: "Question", fbT5: "Other",
+            fbMsg: "Message", fbEmail: "Your email (optional, only if you want a reply)",
+            fbNote: "Your message is sent to the RICECAST-PH team by email. Do not include passwords or other private information.",
+            fbSend: "Send", fbSending: "Sending…", fbOk: "Thank you! Your feedback was sent.",
+            fbDoneTitle: "Feedback Sent", fbDoneText: "Thank you! Your feedback was sent to the RICECAST-PH team.", fbOkBtn: "OK",
+            fbErr: "Sorry, your feedback could not be sent. Check your internet connection and try again.",
+            fbEmpty: "Please write a message first.", fbBadEmail: "Please check your email address, or leave it empty.",
             footAbout: "Rice price analysis and forecasting for the Philippines. Prices are PSA monthly averages, not live store prices. Estimates are not guaranteed.",
             footExplore: "Explore", lnkPrices: "Latest Prices", lnkFaq: "Common Questions",
             footAboutT: "About", lnkPrivacy: "Privacy Notice", lnkTerms: "Terms of Use", lnkA11y: "Accessibility",
             legalTitle: "Privacy, Terms and Accessibility", closeAria: "Close",
             privacy1: "This website needs no account and collects no personal information. Your choices, such as language and kind of rice, are saved only in your own browser. This notice follows the Data Privacy Act of 2012 (Republic Act No. 10173).",
-            privacy2: "The website is served by a web host, reads prices from a Supabase database, and loads fonts and the chart library from public networks. Like any website, these services may record technical data such as your IP address. Feedback goes through your email app or GitHub, and only what you write is received.",
+            privacy2: "The website is served by a web host, reads prices from a Supabase database, and loads fonts and the chart library from public networks. Like any website, these services may record technical data such as your IP address. Feedback is sent to us by email through a form service (EmailJS or Web3Forms), and only what you write is received.",
             terms1: "Prices come from PSA OpenSTAT and are monthly averages, not live store prices. Estimates use past prices only and are not guaranteed, so do not use them as the only basis for buying, selling or policy decisions. You may share the numbers with credit to PSA OpenSTAT. RICECAST-PH is independent and is not a PSA or government website.",
             a11y1: "We aim to meet WCAG 2.2 level AA. The pages work with a keyboard, buttons are large enough to tap, charts have text descriptions, and every price can be downloaded as a CSV file. If something is hard to use, please send us feedback.",
             version: "Version 1.0", footData: "Data: Philippine Statistics Authority (PSA) OpenSTAT", footCode: "Source code on GitHub",
@@ -104,12 +112,20 @@
             q4: "Kailangan ko ba ng account?", a4: "Hindi. Libre ang pagtingin at pag-download. Hindi humihingi o nagtatago ng personal na impormasyon ang website.",
             q5: "Gaano kadalas ito ina-update?", a5: "Kapag naglathala ang PSA ng bagong buwan. Laging nakasaad sa itaas ng pahina ang buwan ng pinakabagong datos.",
             fbText: "May nakitang maling numero o may mungkahi?", fbBtn: "Magpadala ng Feedback",
+            fbTitle: "Magpadala ng Feedback", fbIntro: "Sabihin sa amin ang maling numero, pahinang hindi gumagana, o isang ideya. Binabasa namin ang bawat mensahe.",
+            fbTopic: "Paksa", fbT1: "Mali o nawawalang numero", fbT2: "Hindi gumagana ang pahina", fbT3: "Mungkahi", fbT4: "Tanong", fbT5: "Iba pa",
+            fbMsg: "Mensahe", fbEmail: "Iyong email (hindi kailangan, kung gusto mo lang ng sagot)",
+            fbNote: "Ipapadala ang iyong mensahe sa RICECAST-PH sa pamamagitan ng email. Huwag isama ang password o ibang pribadong impormasyon.",
+            fbSend: "Ipadala", fbSending: "Ipinapadala…", fbOk: "Salamat! Naipadala na ang iyong feedback.",
+            fbDoneTitle: "Naipadala ang Feedback", fbDoneText: "Salamat! Naipadala na ang iyong feedback sa RICECAST-PH.", fbOkBtn: "OK",
+            fbErr: "Paumanhin, hindi naipadala ang iyong feedback. Suriin ang iyong internet at subukang muli.",
+            fbEmpty: "Pakisulat muna ang mensahe.", fbBadEmail: "Pakisuri ang iyong email, o iwanang blangko.",
             footAbout: "Pagsusuri at pagtataya ng presyo ng bigas para sa Pilipinas. Ang mga presyo ay buwanang average ng PSA, hindi live na presyo sa tindahan. Hindi garantisado ang mga pagtataya.",
             footExplore: "Tuklasin", lnkPrices: "Pinakabagong Presyo", lnkFaq: "Mga Karaniwang Tanong",
             footAboutT: "Tungkol", lnkPrivacy: "Abiso sa Privacy", lnkTerms: "Mga Tuntunin ng Paggamit", lnkA11y: "Accessibility",
             legalTitle: "Privacy, Mga Tuntunin at Accessibility", closeAria: "Isara",
             privacy1: "Hindi kailangan ng account ang website na ito at wala itong kinokolektang personal na impormasyon. Ang iyong mga pinili, gaya ng wika at uri ng bigas, ay naka-save lamang sa sarili mong browser. Sumusunod ang abisong ito sa Data Privacy Act of 2012 (Republic Act No. 10173).",
-            privacy2: "Ang website ay inihahain ng isang web host, kumukuha ng presyo mula sa isang Supabase database, at naglo-load ng mga font at chart library mula sa mga pampublikong network. Gaya ng anumang website, maaaring magtala ang mga serbisyong ito ng teknikal na datos tulad ng iyong IP address. Ang feedback ay dumadaan sa iyong email app o GitHub, at ang isinulat mo lamang ang natatanggap.",
+            privacy2: "Ang website ay inihahain ng isang web host, kumukuha ng presyo mula sa isang Supabase database, at naglo-load ng mga font at chart library mula sa mga pampublikong network. Gaya ng anumang website, maaaring magtala ang mga serbisyong ito ng teknikal na datos tulad ng iyong IP address. Ipinapadala sa amin ang feedback sa pamamagitan ng email gamit ang isang serbisyo ng form (EmailJS o Web3Forms), at ang isinulat mo lamang ang natatanggap.",
             terms1: "Ang mga presyo ay mula sa PSA OpenSTAT at mga buwanang average, hindi live na presyo sa tindahan. Ang mga pagtataya ay batay lamang sa mga nakaraang presyo at hindi garantisado, kaya huwag itong gawing tanging batayan sa pagbili, pagbebenta o paggawa ng patakaran. Maaari mong ibahagi ang mga numero basta banggitin ang PSA OpenSTAT. Ang RICECAST-PH ay malaya at hindi website ng PSA o ng pamahalaan.",
             a11y1: "Layunin naming sumunod sa WCAG 2.2 level AA. Gumagana ang mga pahina gamit ang keyboard, sapat ang laki ng mga button para pindutin, may paglalarawan sa teksto ang mga tsart, at maaaring i-download ang bawat presyo bilang CSV file. Kung may mahirap gamitin, mangyaring magpadala ng feedback.",
             version: "Bersyon 1.0", footData: "Datos: Philippine Statistics Authority (PSA) OpenSTAT", footCode: "Source code sa GitHub",
@@ -213,12 +229,92 @@
     }
 
     /* Send Feedback: email if config.js has FEEDBACK_EMAIL, otherwise a GitHub issue form. */
+    /* Send Feedback: a small form in a pop-up, sent straight to the team's email.
+       EmailJS (EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY in config.js) uses our
+       RICECAST-PH email design; otherwise Web3Forms (FEEDBACK_ACCESS_KEY). With neither, it opens
+       an email draft (FEEDBACK_EMAIL) or a GitHub issue. The keys are public by design. */
     function wireFeedback() {
-        const subject = "RICECAST-PH feedback";
-        const href = CONFIG.FEEDBACK_EMAIL
-            ? `mailto:${CONFIG.FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}`
-            : `https://github.com/kailamee/ricecast-ph/issues/new?title=${encodeURIComponent(subject)}`;
-        $$(".js-feedback").forEach((a) => { a.href = href; });
+        const dialog = $("#fbDialog"), form = $("#fbForm"), done = $("#fbDoneDialog");
+        if (!dialog || !form || typeof dialog.showModal !== "function") return;
+        const t = (k) => (T[lang] && T[lang][k]) || T.en[k];
+        const status = $("#fbStatusText"), send = $("#fbSendBtn");
+        const say = (key, kind) => { status.textContent = key ? t(key) : ""; status.className = "fb-status " + (kind || ""); };
+        const emailJs = !!(CONFIG.EMAILJS_SERVICE_ID && CONFIG.EMAILJS_TEMPLATE_ID && CONFIG.EMAILJS_PUBLIC_KEY);
+
+        $$(".js-feedback").forEach((b) => b.addEventListener("click", () => {
+            say("");
+            dialog.showModal();
+            $("#fbMsgBox").focus();
+        }));
+        $("#fbClose").addEventListener("click", () => dialog.close());
+        dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
+
+        async function deliver(topic, message, email) {
+            const sentAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" }) + " (PHT)";
+            const details = `Sent from the home page · Language: ${lang === "fil" ? "Filipino" : "English"}`;
+            if (emailJs) {
+                const res = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        service_id: CONFIG.EMAILJS_SERVICE_ID, template_id: CONFIG.EMAILJS_TEMPLATE_ID, user_id: CONFIG.EMAILJS_PUBLIC_KEY,
+                        template_params: {
+                            topic, message, reply_email: email || "", reply_text: email || "Not given", page: location.href, details, sent_at: sentAt,
+                            site_url: location.origin + location.pathname.replace(/[^/]*$/, ""),
+                            logo_url: new URL("images/logo.png", location.href).href,
+                        },
+                    }),
+                });
+                if (!res.ok) throw new Error("failed");
+                return;
+            }
+            const res = await fetch("https://api.web3forms.com/submit", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Accept: "application/json" },
+                body: JSON.stringify({
+                    access_key: CONFIG.FEEDBACK_ACCESS_KEY,
+                    subject: "RICECAST-PH feedback: " + topic,
+                    from_name: "RICECAST-PH website",
+                    topic, message, email: email || undefined,
+                    details: `${details}\nSent: ${sentAt}`,
+                }),
+            });
+            const out = await res.json().catch(() => ({}));
+            if (!res.ok || !out.success) throw new Error(out.message || "failed");
+        }
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const topic = $("#fbTopicSel").value;
+            const message = $("#fbMsgBox").value.trim();
+            const email = $("#fbEmailBox").value.trim();
+            if (!message) { say("fbEmpty", "err"); return; }
+            if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("fbBadEmail", "err"); return; }
+
+            if (!emailJs && !CONFIG.FEEDBACK_ACCESS_KEY) {
+                const subject = "RICECAST-PH feedback: " + topic;
+                window.open(CONFIG.FEEDBACK_EMAIL
+                    ? `mailto:${CONFIG.FEEDBACK_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`
+                    : `https://github.com/kailamee/ricecast-ph/issues/new?title=${encodeURIComponent(subject)}&body=${encodeURIComponent(message)}`,
+                    "_blank", "noopener");
+                return;
+            }
+
+            send.disabled = true;
+            say("fbSending");
+            try {
+                if (!$("#fbTrap").checked) await deliver(topic, message, email);   // a ticked trap means a spam robot
+                form.reset();
+                say("");
+                dialog.close();
+                if (done && typeof done.showModal === "function") { done.showModal(); $("#fbDoneOk").focus(); }
+                else say("fbOk", "ok");
+            } catch (err) {
+                say("fbErr", "err");
+            } finally {
+                send.disabled = false;
+            }
+        });
     }
 
     /* FAQ: only one answer open at a time (also done by name="faq" in browsers that support it). */

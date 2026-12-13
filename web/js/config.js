@@ -9,6 +9,12 @@
    3. Optional: add an entry to LOCATIONS below for a nicer label, note or colour.
    Any place found in the data appears automatically, so no other code needs to change. */
 window.CONFIG = {
+    // EmailJS: feedback emails in the RICECAST-PH design. Public by design (can only send to our inbox).
+    EMAILJS_SERVICE_ID: "service_y3ax9as",
+    EMAILJS_TEMPLATE_ID: "template_14qsdbe",
+    EMAILJS_PUBLIC_KEY: "IrUuAAgDSmLYvA0II",
+// Web3Forms access key: Send Feedback emails messages to the team. Public by design (it can only send to our inbox).
+  FEEDBACK_ACCESS_KEY: "3ceaeecb-62c6-471f-980e-ebfdbbab39a6",
   SUPABASE_URL: "https://kkjmqohowtkovwimezoj.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_lLqGxhrdpt7MUVM3dPngpw_Ib3mMKA1",
 

@@ -270,3 +270,28 @@ dialog.legal p { margin: 0 0 12px; font-size: 15px; color: var(--body); }
     summary .plus, .steps li, .feature { transition: none; }
     .steps li:hover, .feature:hover { transform: none; }
 }
+
+/* Send Feedback pop-up */
+dialog.fb-dialog { width: min(560px, calc(100vw - 32px)); }
+.fb-form { display: grid; gap: 14px; padding: 18px 24px 22px; }
+.fb-form p { margin: 0; color: var(--body); font-size: 15px; }
+.fb-form label { display: grid; gap: 6px; color: var(--ink); font-size: 14px; font-weight: 600; }
+.fb-form select, .fb-form textarea, .fb-form input[type="email"] { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; font-weight: 400; color: var(--ink); background: #fff; }
+.fb-form textarea { resize: vertical; min-height: 120px; }
+.fb-form select:focus, .fb-form textarea:focus, .fb-form input:focus { outline: 3px solid rgba(31,122,77,.25); border-color: var(--green, #1F7A4D); }
+.fb-form .fb-note { font-size: 13px; }
+.fb-trap { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.fb-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.fb-status { margin: 0; font-size: 14px; font-weight: 600; }
+.fb-status.ok { color: #1F7A4D; }
+.fb-status.err { color: #C0392B; }
+
+/* "Feedback Sent" pop-up: centred, closed with OK or × */
+dialog.done-dialog { width: min(380px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 16px; box-shadow: 0 24px 60px rgba(0,0,0,.3); text-align: center; color: var(--ink); }
+dialog.done-dialog::backdrop { background: rgba(15,31,23,.55); }
+dialog.done-dialog form { position: relative; padding: 30px 26px 24px; }
+dialog.done-dialog h2 { margin: 12px 0 6px; font-size: 20px; }
+dialog.done-dialog p { margin: 0 0 18px; color: var(--body); font-size: 15px; }
+.done-icon { display: grid; width: 56px; height: 56px; margin: 0 auto; place-items: center; border-radius: 50%; background: #E8F4EC; color: #1F7A4D; font-size: 28px; font-weight: 700; }
+.done-x { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 8px; background: transparent; color: var(--body); font-size: 24px; line-height: 1; cursor: pointer; }
+.done-x:hover { background: #F0F4F1; }

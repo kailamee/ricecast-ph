@@ -3064,62 +3064,286 @@ body.app .explain-card details.explain:first-child {
     }
 }
 
-/* RICE TYPE COMPARISON */
-body.app .rice-type-comparison .row {
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-body.app .rice-type-comparison .row label {
-    margin-left: auto;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--body);
-}
-
-body.app .rice-type-comparison .select {
-    min-width: 150px;
-}
-
-body.app .rice-type-summary {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 16px;
-}
-
-body.app .rice-type-item {
+/* Dashboard: Compare Kinds of Rice (filters for this chart only) */
+body.app .kc-filters {
     display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 13px;
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    background: var(--card);
+    flex-wrap: wrap;
+    gap: 10px 28px;
+    margin: 4px 0 2px;
 }
 
-body.app .rice-type-item span {
-    color: var(--body);
-    font-size: 13px;
+body.app .kc-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
 }
 
-body.app .rice-type-item strong {
-    color: var(--ink);
-    font-size: 18px;
-}
-
-body.app .rice-type-item small {
+body.app .kc-label {
     color: var(--muted);
     font-size: 11px;
+    font-weight: 700;
+    letter-spacing: .05em;
+    text-transform: uppercase;
 }
 
-@media (max-width: 650px) {
-    body.app .rice-type-summary {
+body.app .kc-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+body.app .chip-toggle {
+    display: inline-flex;
+    min-height: 34px;
+    align-items: center;
+    gap: 7px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--body);
+    font: 600 12.5px var(--font);
+    cursor: pointer;
+}
+
+    body.app .chip-toggle i,
+    body.app .kc-key i {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 3px;
+    }
+
+    body.app .chip-toggle[aria-pressed="false"] i {
+        opacity: .35;
+    }
+
+    body.app .chip-toggle[aria-pressed="true"] {
+        border-color: var(--green);
+        background: var(--green-tint);
+        color: var(--green);
+    }
+
+        body.app .chip-toggle[aria-pressed="true"]::before {
+            content: "✓";
+            font-size: 11px;
+        }
+
+    body.app .chip-toggle:focus-visible {
+        outline: 3px solid rgba(31, 122, 77, .35);
+        outline-offset: 2px;
+    }
+
+body.app .kc-charts {
+    display: grid;
+    gap: 14px;
+    margin-top: 6px;
+}
+
+    body.app .kc-charts.two {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+body.app .kc-panel {
+    min-width: 0;
+    margin: 0;
+}
+
+    body.app .kc-panel figcaption {
+        margin-bottom: 4px;
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 700;
+    }
+
+body.app .kc-chart {
+    height: 280px;
+}
+
+body.app .kc-key {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+}
+
+body.app #kcTable {
+    margin-top: 12px;
+}
+
+@media (max-width: 900px) {
+    body.app .kc-charts.two {
         grid-template-columns: 1fr;
     }
-
-    body.app .rice-type-comparison .row label {
-        margin-left: 0;
-    }
 }
+/* Send Feedback page */
+body.app .feedback-card {
+    max-width: 760px;
+}
+
+body.app .feedback-form input[type="email"] {
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    font: 400 13.5px var(--font);
+}
+
+body.app .fb-count {
+    align-self: flex-end;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+}
+
+body.app .fb-trap {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+body.app .fb-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+body.app .fb-status {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+    body.app .fb-status.ok {
+        color: var(--green);
+    }
+
+    body.app .fb-status.err {
+        color: var(--red);
+    }
+
+body.app .help-cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+    body.app .help-cta h2 {
+        margin-bottom: 2px;
+    }
+
+/* Help and Support dropdown on the dark green sidebar: same light text as the other menu items */
+body.app .side .nav-group {
+    border-top-color: rgba(255, 255, 255, .14);
+}
+
+body.app .side .nav-group-btn,
+body.app .side .nav-group-btn svg {
+    color: rgb(224, 234, 226);
+}
+
+    body.app .side .nav-group-btn:hover,
+    body.app .side .nav-group-btn.has-on {
+        background: rgba(255, 255, 255, .08);
+        color: #fff;
+    }
+
+        body.app .side .nav-group-btn:hover svg,
+        body.app .side .nav-group-btn.has-on svg {
+            color: #fff;
+        }
+
+body.app .side .nav-sub {
+    border-left-color: rgba(255, 255, 255, .18);
+}
+
+/* "Feedback Sent" pop-up: centred, closed with OK or × */
+body.app .done-dialog {
+    width: min(380px, calc(100vw - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: 16px;
+    box-shadow: 0 24px 60px rgba(10, 20, 15, .3);
+    text-align: center;
+}
+
+    body.app .done-dialog::backdrop {
+        background: rgba(12, 22, 17, .5);
+    }
+
+    body.app .done-dialog form {
+        position: relative;
+        padding: 30px 26px 24px;
+    }
+
+    body.app .done-dialog h2 {
+        margin: 12px 0 6px;
+        font-size: 19px;
+    }
+
+    body.app .done-dialog p {
+        margin: 0 0 18px;
+        color: var(--body);
+        font-size: 13.5px;
+        line-height: 1.55;
+    }
+
+body.app .done-icon {
+    display: grid;
+    width: 54px;
+    height: 54px;
+    margin: 0 auto;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--green-tint);
+    color: var(--green);
+    font-size: 26px;
+    font-weight: 700;
+}
+
+body.app .done-x {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    body.app .done-x:hover {
+        background: var(--surface-soft);
+        color: var(--ink);
+    }
+
+body.app .done-ok {
+    min-width: 120px;
+}
+
+body.app .kc-select {
+    min-width: 150px;
+    min-height: 36px;
+    padding: 0 30px 0 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background-color: #fff;
+    color: var(--ink);
+    font: 600 13px var(--font);
+    cursor: pointer;
+}
+
+    body.app .kc-select:focus-visible {
+        outline: 3px solid rgba(31, 122, 77, .3);
+        border-color: var(--green);
+    }

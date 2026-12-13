@@ -13,7 +13,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/overview.css">
+    <link rel="stylesheet" href="css/overview.css?v=13">
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 </head>
 <body id="top">
@@ -24,7 +24,7 @@
     <div class="site-top" id="siteTop">
     <div class="utility">
         <div class="wrap utility-inner">
-            <span data-i18n="utilNote">Independent analysis of official Philippine Statistics Authority (PSA) data. Not an official government website.</span>
+            <span data-i18n="utilNote">Independent Analysis of Official Philippine Statistics Authority (PSA) Data. Not an Official Government Website.</span>
             <div class="utility-right">
                 <span class="updated">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
@@ -192,7 +192,7 @@
                 </details>
                 <div class="feedback-strip">
                     <span data-i18n="fbText">Found a wrong number or have a suggestion?</span>
-                    <a class="btn btn-primary js-feedback" href="https://github.com/kailamee/ricecast-ph/issues/new" target="_blank" rel="noopener" data-i18n="fbBtn">Send Feedback</a>
+                    <button class="btn btn-primary js-feedback" type="button" aria-haspopup="dialog" data-i18n="fbBtn">Send Feedback</button>
                 </div>
             </div>
         </section>
@@ -220,7 +220,7 @@
                     <button class="link-btn" type="button" data-legal="privacy" data-i18n="lnkPrivacy">Privacy Notice</button>
                     <button class="link-btn" type="button" data-legal="terms" data-i18n="lnkTerms">Terms of Use</button>
                     <button class="link-btn" type="button" data-legal="a11y" data-i18n="lnkA11y">Accessibility</button>
-                    <a class="js-feedback" href="https://github.com/kailamee/ricecast-ph/issues/new" target="_blank" rel="noopener" data-i18n="fbBtn">Send Feedback</a>
+                    <button class="link-btn js-feedback" type="button" aria-haspopup="dialog" data-i18n="fbBtn">Send Feedback</button>
                 </nav>
             </div>
             <div class="footer-bottom">
@@ -238,7 +238,7 @@
         </div>
         <section id="legal-privacy">
             <p data-i18n="privacy1">This website needs no account and collects no personal information. Your choices, such as language and kind of rice, are saved only in your own browser. This notice follows the Data Privacy Act of 2012 (Republic Act No. 10173).</p>
-            <p data-i18n="privacy2">The website is served by a web host, reads prices from a Supabase database, and loads fonts and the chart library from public networks. Like any website, these services may record technical data such as your IP address. Feedback goes through your email app or GitHub, and only what you write is received.</p>
+            <p data-i18n="privacy2">The website is served by a web host, reads prices from a Supabase database, and loads fonts and the chart library from public networks. Like any website, these services may record technical data such as your IP address. Feedback is sent to us by email through a form service (EmailJS or Web3Forms), and only what you write is received.</p>
         </section>
         <section id="legal-terms">
             <p data-i18n="terms1">Prices come from PSA OpenSTAT and are monthly averages, not live store prices. Estimates use past prices only and are not guaranteed, so do not use them as the only basis for buying, selling or policy decisions. You may share the numbers with credit to PSA OpenSTAT. RICECAST-PH is independent and is not a PSA or government website.</p>
@@ -248,7 +248,53 @@
         </section>
     </dialog>
 
-    <script src="js/config.js"></script>
-    <script src="js/overview.js"></script>
+    <!-- Send Feedback: a short form, sent by email (Web3Forms) without leaving the home page -->
+    <dialog class="legal fb-dialog" id="fbDialog" aria-labelledby="fbTitle">
+        <div class="legal-head">
+            <h2 id="fbTitle" data-i18n="fbTitle">Send Feedback</h2>
+            <button class="close-btn" type="button" id="fbClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
+        </div>
+        <form class="fb-form" id="fbForm" novalidate>
+            <form class="fb-form" id="fbForm" novalidate>
+                    <label>
+                        <span data-i18n="fbTopic">Topic</span>
+                        <select id="fbTopicSel">
+                            <option value="Wrong or missing number" data-i18n="fbT1">Wrong or missing number</option>
+                            <option value="Page not working" data-i18n="fbT2">Page not working</option>
+                            <option value="Suggestion" data-i18n="fbT3">Suggestion</option>
+                            <option value="Question" data-i18n="fbT4">Question</option>
+                            <option value="Other" data-i18n="fbT5">Other</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n="fbMsg">Message</span>
+                        <textarea id="fbMsgBox" rows="5" maxlength="2000" required></textarea>
+                    </label>
+                    <label>
+                        <span data-i18n="fbEmail">Your email (optional, only if you want a reply)</span>
+                        <input id="fbEmailBox" type="email" autocomplete="email">
+                    </label>
+                    <input type="checkbox" id="fbTrap" class="fb-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <p class="fb-note" data-i18n="fbNote">Your message is sent to the RICECAST-PH team by email. Do not include passwords or other private information.</p>
+                    <div class="fb-actions">
+                        <button class="btn btn-primary" id="fbSendBtn" type="submit" data-i18n="fbSend">Send</button>
+                        <p class="fb-status" id="fbStatusText" role="status" aria-live="polite"></p>
+                    </div>
+            </form>
+</dialog>
+
+    <!-- Shown after feedback is sent: closed with OK or × -->
+    <dialog class="done-dialog" id="fbDoneDialog" aria-labelledby="fbDoneTitle" aria-describedby="fbDoneText">
+        <form method="dialog">
+            <button class="done-x" type="submit" data-i18n-aria="closeAria" aria-label="Close">×</button>
+            <div class="done-icon" aria-hidden="true">✓</div>
+            <h2 id="fbDoneTitle" data-i18n="fbDoneTitle">Feedback Sent</h2>
+            <p id="fbDoneText" data-i18n="fbDoneText">Thank you! Your feedback was sent to the RICECAST-PH team.</p>
+            <button class="btn btn-primary" id="fbDoneOk" type="submit" data-i18n="fbOkBtn">OK</button>
+        </form>
+    </dialog>
+
+    <script src="js/config.js?v=13"></script>
+    <script src="js/overview.js?v=13"></script>
 </body>
 </html>

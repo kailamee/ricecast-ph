@@ -27,6 +27,7 @@
         ["about", "About"],
         ["help", "Help and Glossary"],
         ["privacy", "Privacy and Terms"],
+        ["feedback", "Send Feedback"],
     ];
     // Actual prices use each place's own colour (green for the Philippines). Estimates use purple.
     const EST = "#6D4AE0";
@@ -458,99 +459,153 @@
         };
     }
 
+    /* ---------- Dashboard: Compare Kinds of Rice (this chart has its own filters) ----------
+       Places and kinds are chosen with the buttons on the card; the date range comes from the top bar.
+       One place: one chart, one line per kind. Two places: two charts side by side with the same
+       price scale, so they can be compared fairly without six lines on one chart. */
+    const KIND_COLORS = { regular: "#2F6DB5", "well-milled": "#D08A2E", special: "#0E8A8A" };
+    const KC_KEY = "ricecast.kindCompare";
+    const kindCharts = [];
+
+    function kindCompareState(kinds, places) {
+        let st = null;
+        try { st = JSON.parse(visit.getItem(KC_KEY)); } catch (e) { st = null; }
+        const okK = (st && Array.isArray(st.kinds) ? st.kinds : []).filter((k) => kinds.includes(k));
+        const okP = (st && Array.isArray(st.places) ? st.places : []).filter((p) => places.includes(p));
+        const ref = refLoc() ? refLoc().id : places[0];
+        return {
+            kinds: okK.length ? okK : kinds.slice(),
+            places: okP.length ? okP.slice(0, 2) : [places.includes(ref) ? ref : places[0]],
+        };
+    }
+
     async function renderRiceTypeComparison() {
-        const select = $("#riceTypeLocation");
-        const canvas = $("#c-rice-types");
-        const summary = $("#riceTypeSummary");
+        const box = $("#kindCompare");
+        if (!box) return;
+        const all = await RR.loadAllCommodities();
+        const sets = all.filter((d) => d && d.commodity && d.series);
+        if (!sets.length) throw new Error("no data");
 
-        if (!select || !canvas || !summary) return;
+        const kinds = sets.map((d) => d.commodity.key);
+        const kindLabel = Object.fromEntries(sets.map((d) => [d.commodity.key, d.commodity.label]));
+        const placeIds = sets[0].locations.map((l) => l.id);
+        const placeLabel = Object.fromEntries(sets[0].locations.map((l) => [l.id, l.label]));
+        const st = kindCompareState(kinds, placeIds);
+        const save = () => { try { visit.setItem(KC_KEY, JSON.stringify(st)); } catch (e) { /* blocked */ } };
+        const rowsFor = (key, place) => {
+            const d = sets.find((x) => x.commodity.key === key);
+            return ((d && d.series[place]) || []).filter((r) => inRange(r.d));
+        };
 
-        const commodities = await RR.loadAllCommodities();
-
-        const locationIds = commodities[0].locations.map((l) => l.id);
-
-        select.innerHTML = locationIds.map((id) => {
-            const location = commodities[0].locations.find((l) => l.id === id);
-            return `<option value="${esc(id)}">${esc(location.label)}</option>`;
-        }).join("");
-
-        let riceTypeChart = null;
+        const chip = (group, id, label, on, color) =>
+            `<button type="button" class="chip-toggle" data-group="${group}" data-id="${esc(id)}" aria-pressed="${on}">` +
+            (color ? `<i style="background:${color}"></i>` : "") + `${esc(label)}</button>`;
 
         const draw = () => {
-            const locationId = select.value;
+            kindCharts.splice(0).forEach((c) => { c.destroy(); S.charts = S.charts.filter((x) => x !== c); });
 
-        const typeColors = {
-            regular: "#568DBE",
-            "well-milled": "#D28B55",
-            special: "#8A78B8"
-        };
+            // Places: two dropdowns, the main place and an optional second place.
+            const opt = (id, sel) => `<option value="${esc(id)}"${sel ? " selected" : ""}>${esc(placeLabel[id])}</option>`;
+            $("#kcPlace1").innerHTML = placeIds.map((id) => opt(id, id === st.places[0])).join("");
+            $("#kcPlace2").innerHTML = `<option value="">Choose place</option>` +
+                placeIds.filter((id) => id !== st.places[0]).map((id) => opt(id, id === st.places[1])).join("");
+            $("#kcKinds").innerHTML = kinds.map((k) => chip("kind", k, kindLabel[k], st.kinds.includes(k), KIND_COLORS[k])).join("");
+            $("#kcHint").textContent = st.places.length === 2 ? "Two places are shown side by side with the same price scale." : "Choose a second place to compare, and 1 to 3 kinds of rice.";
 
-            const types = commodities.map((data) => {
-                const location = data.locations.find((l) => l.id === locationId);
-                const rows = data.series[locationId] || [];
+            // Same y-axis for every panel, so the two places are compared on the same scale.
+            const vals = [];
+            st.places.forEach((p) => st.kinds.forEach((k) => rowsFor(k, p).forEach((r) => vals.push(r.p))));
+            const lo = vals.length ? Math.floor(Math.min(...vals) - 1) : 0;
+            const hi = vals.length ? Math.ceil(Math.max(...vals) + 1) : 1;
 
-                return {
-                    key: data.commodity.key,
-                    label: data.commodity.label,
-                    color: typeColors[data.commodity.key] || "#568DBE",
-                    rows: rows.filter((r) =>
-                        (!S.range.from || r.d.slice(0, 7) >= (S.range.from.length === 4 ? S.range.from + "-01" : S.range.from)) &&
-                        (!S.range.to || r.d.slice(0, 7) <= (S.range.to.length === 4 ? S.range.to + "-12" : S.range.to))
-                    )
-                };
-            });
+            $("#kcCharts").className = "kc-charts" + (st.places.length === 2 ? " two" : "");
+            $("#kcCharts").innerHTML = st.places.map((p, i) =>
+                `<figure class="kc-panel"><figcaption>${esc(placeLabel[p])}</figcaption>` +
+                `<div class="chart kc-chart"><canvas id="c-kinds-${i}" role="img" aria-label="Monthly prices of the chosen kinds of rice in ${esc(placeLabel[p])}"></canvas></div></figure>`).join("");
 
-            const months = RR.unionMonths(types.map((t) => t.rows));
-            const datasets = types.map((t) => {
-                const map = RR.indexByMonth(t.rows);
-
-                return {
-                    label: t.label,
-                    data: months.map((m) => map.has(m) ? map.get(m) : null),
-                    borderColor: t.color,
-                    backgroundColor: t.color,
-                    borderWidth: 2.5,
-                    pointRadius: 0,
-                    pointHoverRadius: 4,
-                    spanGaps: false
-                };
-            });
-
-            if (riceTypeChart) {
-                riceTypeChart.destroy();
-                S.charts = S.charts.filter((c) => c !== riceTypeChart);
+            if (typeof Chart !== "undefined") {
+                st.places.forEach((p, i) => {
+                    const months = RR.unionMonths(st.kinds.map((k) => rowsFor(k, p)));
+                    const opts = lineOptions("PHP per kg", months);
+                    opts.scales.y.min = lo;
+                    opts.scales.y.max = hi;
+                    const c = new Chart(document.getElementById(`c-kinds-${i}`), {
+                        type: "line",
+                        data: {
+                            labels: months.map(monthText),
+                            datasets: st.kinds.map((k) => {
+                                const map = RR.indexByMonth(rowsFor(k, p));
+                                return {
+                                    label: LANG.tr(kindLabel[k]),
+                                    data: months.map((m) => (map.has(m) ? map.get(m) : null)),
+                                    borderColor: KIND_COLORS[k], backgroundColor: KIND_COLORS[k],
+                                    borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, spanGaps: false,
+                                };
+                            }),
+                        },
+                        options: opts,
+                    });
+                    kindCharts.push(c);
+                    S.charts.push(c);
+                });
             }
-            riceTypeChart = new Chart(canvas, {
-                type: "line",
-                data: {
-                    labels: months.map(monthText),
-                    datasets
-                },
-                options: lineOptions("PHP per kg", months)
+
+            // Latest price of each kind, and how much more it costs than Regular-Milled.
+            const base = kinds.includes("regular") ? "regular" : st.kinds[0];
+            const cols = [{ label: "Kind of Rice", left: true }];
+            st.places.forEach((p) => {
+                cols.push({ label: `${esc(placeLabel[p])}: Latest Price` });
+                cols.push({ label: `Difference from ${esc(kindLabel[base])}` });
             });
-
-            S.charts.push(riceTypeChart);
-
-            const latest = types.map((t) => ({
-                label: t.label,
-                price: t.rows.length ? t.rows[t.rows.length - 1].p : null,
-                month: t.rows.length ? RR.monthKey(t.rows[t.rows.length - 1].d) : null
-            })).filter((t) => t.price !== null);
-
-            latest.sort((a, b) => b.price - a.price);
-
-            summary.innerHTML = latest.map((t, i) =>
-                `<div class="rice-type-item">
-                    <span>${i + 1}. ${esc(t.label)}</span>
-                    <strong>${RR.peso(t.price)}</strong>
-                    <small>${monthText(t.month)}</small>
-                </div>`
-            ).join("");
+            const rows = st.kinds.map((k) => ({
+                cells: [`<span class="kc-key"><i style="background:${KIND_COLORS[k]}"></i>${esc(kindLabel[k])}</span>`]
+                    .concat(...st.places.map((p) => {
+                        const r = rowsFor(k, p), b = rowsFor(base, p);
+                        if (!r.length) return ["–", "–"];
+                        const last = r[r.length - 1];
+                        const bm = b.find((x) => x.d === last.d);
+                        const diff = k === base ? "Base" : bm
+                            ? `<span class="${cls(last.p - bm.p)}">${RR.signedPeso(last.p - bm.p)} (${RR.signedPct(RR.pctChange(last.p, bm.p))})</span>`
+                            : "–";
+                        return [`<span class="val-actual">${RR.peso(last.p)}</span><small class="cell-note">${esc(monthText(RR.monthKey(last.d)))}</small>`, diff];
+                    })),
+            }));
+            $("#kcTable").innerHTML = table(cols, rows);
         };
 
-        select.addEventListener("change", draw);
+        // Kind buttons: at least one kind stays on.
+        box.addEventListener("click", (e) => {
+            const b = e.target.closest(".chip-toggle");
+            if (!b) return;
+            const id = b.dataset.id;
+            const at = st.kinds.indexOf(id);
+            if (at >= 0) {
+                if (st.kinds.length === 1) return;
+                st.kinds.splice(at, 1);
+            } else {
+                st.kinds.push(id);
+                st.kinds.sort((x, y) => kinds.indexOf(x) - kinds.indexOf(y));
+            }
+            save();
+            draw();
+        });
+
+        // Place dropdowns.
+        $("#kcPlace1").addEventListener("change", (e) => {
+            const second = st.places[1] && st.places[1] !== e.target.value ? [st.places[1]] : [];
+            st.places = [e.target.value].concat(second);
+            save();
+            draw();
+        });
+        $("#kcPlace2").addEventListener("change", (e) => {
+            st.places = e.target.value ? [st.places[0], e.target.value] : [st.places[0]];
+            save();
+            draw();
+        });
+
         draw();
-    }   
+    }
+
 
     function yearBarConfig() {
         const per = S.places.map((id) => ({
@@ -624,17 +679,26 @@
         return cfg;
     }
 
+    /* Next 3 Months chart: actual prices for the date range in the top bar, then the estimates.
+       The estimates are drawn only when the range reaches the latest month (otherwise they would
+       sit right after an earlier month and look like a jump). */
+    function forecastShowsEstimates(P) {
+        const f = fcOf(P);
+        return !!f && (!S.range.to || S.range.to >= f.previous_month);
+    }
+
     function forecastChartConfig(P) {
         const f = fcOf(P);
         const L = locOf(P);
-        const hist = rowsOf(P).slice(-24);
-        const hz = f.horizons;
+        const showEst = forecastShowsEstimates(P);
+        const hist = rowsOf(P).filter((r) => inRange(r.d) && (!showEst || RR.monthKey(r.d) <= f.previous_month));
+        const hz = showEst ? f.horizons : [];
         const keys = [
             ...hist.map((r) => RR.monthKey(r.d)),
             ...hz.map((x) => x.date.slice(0, 7))
         ];
         const last = hist.length - 1;
-        const blank = (n) => Array(n).fill(null);
+        const blank = (n) => Array(Math.max(0, n)).fill(null);
         const actual = [...hist.map((r) => r.p), ...hz.map(() => null)];
         const lower = [...blank(last), f.previous_price, ...hz.map((x) => x.lower)];
         const upper = [...blank(last), f.previous_price, ...hz.map((x) => x.upper)];
@@ -644,7 +708,7 @@
 
         opts.plugins.legend.labels.filter = (item) => item.text !== "Likely Range Upper";
 
-        return {
+        const cfg = {
             type: "line",
             data: {
                 labels: keys.map(monthText),
@@ -696,6 +760,11 @@
             options: opts,
             plugins: [estimateZone(last)]
         };
+        if (!showEst) {
+            cfg.data.datasets = cfg.data.datasets.slice(0, 1);   // actual prices only
+            cfg.plugins = [];
+        }
+        return cfg;
     }
 
     /* ---------- building blocks ---------- */
@@ -885,13 +954,16 @@
                 `<button class="btn" id="dashCsv" type="button">Download CSV</button>` +
                 `<button class="btn" id="print" type="button">Print Report</button></div></div>` +
                 `<div class="chart dashboard-chart"><canvas id="c-dash" role="img" aria-label="Line chart of monthly rice prices for the selected places, with the next-month estimate"></canvas></div></section>` +
-                `<section class="card rice-type-comparison">` +
-                `<div class="row"><div><h2>Rice Type Price Comparison</h2>` +
-                `<p class="muted">Compare the monthly prices of all three rice types in one location.</p></div>` +
-                `<label for="riceTypeLocation">Location</label>` +
-                `<select id="riceTypeLocation" class="select"></select></div>` +
-                `<div class="chart dashboard-chart"><canvas id="c-rice-types" role="img" aria-label="Monthly price comparison of regular-milled, well-milled, and special rice"></canvas></div>` +
-                `<div id="riceTypeSummary" class="rice-type-summary" aria-live="polite"></div>` +
+                `<section class="card kind-compare" id="kindCompare">` +
+                `<div class="row"><div><h2>Compare Kinds of Rice</h2>` +
+                `<p class="meta">PHP per kg · ${esc(rangeText())} · These buttons change this chart only.</p></div></div>` +
+                `<div class="kc-filters">` +
+                `<div class="kc-group"><label class="kc-label" for="kcPlace1">Place</label><select class="kc-select" id="kcPlace1"></select>` +
+                `<label class="kc-label" for="kcPlace2">Compare with</label><select class="kc-select" id="kcPlace2"></select></div>` +
+                `<div class="kc-group"><span class="kc-label">Kinds of rice</span><div class="kc-chips" id="kcKinds" role="group" aria-label="Kinds of rice to compare"></div></div>` +
+                `</div><p class="meta" id="kcHint"></p>` +
+                `<div id="kcCharts" class="kc-charts"><p class="meta">Loading…</p></div>` +
+                `<div id="kcTable"></div>` +
                 `</section>` +
                 `<section class="card"><h2>Latest Prices${comparing ? " Side by Side" : ""}</h2>` +
                 table([
@@ -911,8 +983,8 @@
 
                 renderRiceTypeComparison().catch((error) => {
                     console.error("Rice type comparison error:", error);
-                    const summary = $("#riceTypeSummary");
-                    if (summary) summary.textContent = "Unable to load rice type comparison.";
+                    const charts = $("#kcCharts");
+                    if (charts) charts.innerHTML = `<p class="note err">The kinds of rice could not be loaded for this chart.</p>`;
                 });
 
                 const printButton = $("#print");
@@ -1489,8 +1561,12 @@
         return {
             html: head("Next 3 Months", "") +
                 `<div class="grid kpis forecast-kpis">${cards}</div>` +
-                `<section class="card fc-chart-card"><div class="row"><h2>Price History and Estimates</h2><button class="btn" id="print" type="button">Print Report</button></div>` +
-                `<div class="chart"><canvas id="c-fc" role="img" aria-label="Last 24 months of prices with the estimates and their likely range"></canvas></div>` +
+                `<section class="card fc-chart-card"><div class="row"><div><h2>Price History and Estimates</h2>` +
+                `<p class="meta">${esc(cLabel())} · PHP per kg · ${esc(rangeText())}</p></div>` +
+                `<button class="btn" id="print" type="button">Print Report</button></div>` +
+                (forecastShowsEstimates(P) ? "" :
+                    `<p class="note" data-state="range-note">The estimates start after ${esc(monthText(f.previous_month))}. Set the date range to end at ${esc(monthText(f.previous_month))} to see them on this chart.</p>`) +
+                `<div class="chart"><canvas id="c-fc" role="img" aria-label="Monthly prices for the chosen date range with the estimates and their likely range"></canvas></div>` +
                 `</section>` +
                 `<section class="card explain-card"><h2>Understand These Numbers</h2>` +
                 `<details class="explain"><summary><span>What does the likely range mean?</span></summary><div class="explain-body">${rangeHtml}</div></details>` +
@@ -1638,31 +1714,167 @@
         };
     }
 
+    /* Help questions and glossary words (Help page and the search in the top bar). */
+    const HELP_FAQS = [
+        ["What do the colours mean?", "Green numbers are actual prices and purple numbers are estimates. Red ▲ means the price went up; blue ▼ means it went down."],
+        ["How do I save or print the numbers?", "Use Download CSV for a spreadsheet, or Print Report for a paper or PDF copy. On Price History, View Full Records lists every month and can be printed."],
+        ["Where do the prices come from?", "From the Philippine Statistics Authority (PSA) OpenSTAT. They are the official monthly average retail prices."],
+        ["Are these the prices in my local store?", "Not exactly. They are averages from stores that PSA surveys each month. Your store's price may be higher or lower."],
+        ["How often is the data updated?", "Once a month, after PSA publishes the newest month."],
+        ["How is the forecast made?", "Six methods were tested on past prices and the most accurate one is used. On Next 3 Months, press \"How was this estimate calculated?\" to see every step with the real numbers."],
+        ["Why is a year marked \"Partial\"?", "That year has fewer than 12 months of data, usually because the year is not over yet."],
+        ["How do I see every month in a date range?", "Set the dates in the top bar, open Price History, then press View Full Records. You can print it there."],
+    ];
+    const HELP_TERMS = [
+        ["Actual price", "The official PSA average price for a month that has already happened."],
+        ["Estimate (forecast)", "The expected price for a coming month. It is not a guaranteed price."],
+        ["Likely range (80% range)", "There is about an 8 in 10 chance the real price lands inside this range, like a weather forecast's \"80% chance of rain.\""],
+        ["Last month's price (benchmark)", "The simplest guess: next month's price equals this month's. A method is used only if it beats this."],
+        ["Average miss (MAE)", "On average, how many pesos per kilo an estimate was off in testing."],
+        ["RMSE", "Like the average miss, but big misses count more. Lower is better."],
+        ["MAPE", "The average miss in percent of the price."],
+        ["Gap", "One place's price minus the other place's price in the same month."],
+        ["Year-to-year", "The change from the same month one year earlier."],
+        ["Three-month trend", "Increasing or Decreasing if the price moved more than 1% in three months. Otherwise Relatively Stable."],
+        ["Partial year", "A year with fewer than 12 months of data."],
+        ["Regular-Milled, Well-Milled, Special Rice", "The three kinds of rice PSA tracks. They differ in milling and quality, so their prices differ."],
+    ];
+
+    /* ---------- Send Feedback ----------
+       Messages go straight to the team's email, through one of two free services:
+         1. EmailJS  (CONFIG.EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, EMAILJS_PUBLIC_KEY):
+            uses our own RICECAST-PH email design (docs/feedback-email-template.html).
+         2. Web3Forms (CONFIG.FEEDBACK_ACCESS_KEY): plain Web3Forms email layout.
+       These keys are public by design: they can only send messages to our own inbox.
+       With neither, the button opens an email draft (CONFIG.FEEDBACK_EMAIL) or a GitHub issue. */
+    const WEB3FORMS_API = "https://api.web3forms.com/submit";
+    const EMAILJS_API = "https://api.emailjs.com/api/v1.0/email/send";
+    const useEmailJs = () => !!(C.EMAILJS_SERVICE_ID && C.EMAILJS_TEMPLATE_ID && C.EMAILJS_PUBLIC_KEY);
+    const canSendDirect = () => useEmailJs() || !!C.FEEDBACK_ACCESS_KEY;
+
+    async function sendFeedback(f) {
+        if (f.botcheck) return;                       // the hidden spam box was ticked: a robot, not a person
+        const sentAt = new Date().toLocaleString("en-PH", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Manila" }) + " (PHT)";
+        if (useEmailJs()) {
+            const res = await fetch(EMAILJS_API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    service_id: C.EMAILJS_SERVICE_ID,
+                    template_id: C.EMAILJS_TEMPLATE_ID,
+                    user_id: C.EMAILJS_PUBLIC_KEY,
+                    template_params: {
+                        topic: f.topic,
+                        message: f.message,
+                        reply_email: f.email || "",
+                        reply_text: f.email || "Not given",
+                        page: f.page,
+                        details: f.details,
+                        sent_at: sentAt,
+                        site_url: location.origin + location.pathname.replace(/[^/]*$/, ""),
+                        logo_url: new URL("images/logo.png", location.href).href,
+                    },
+                }),
+            });
+            if (!res.ok) throw new Error((await res.text()) || "Sending failed");
+            return;
+        }
+        const res = await fetch(WEB3FORMS_API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Accept: "application/json" },
+            body: JSON.stringify({
+                access_key: C.FEEDBACK_ACCESS_KEY,
+                subject: `RICECAST-PH feedback: ${f.topic}`,
+                from_name: "RICECAST-PH website",
+                topic: f.topic, message: f.message, email: f.email || undefined,
+                details: `Page: ${f.page}\n${f.details}\nSent: ${sentAt}`,
+            }),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (!res.ok || !out.success) throw new Error(out.message || "Sending failed");
+    }
+
+    /* "Thank you" pop-up in the middle of the screen, closed with OK or ×. */
+    function showSentDialog() {
+        const d = $("#fbDoneDialog");
+        if (!d || typeof d.showModal !== "function") return;
+        d.showModal();
+        const ok = $("#fbDoneOk");
+        if (ok) ok.focus();
+    }
+
+    function viewFeedback() {
+        const direct = canSendDirect();
+        return {
+            html: head("Send Feedback", "") +
+                `<section class="card feedback-card">` +
+                `<section class="card feedback-card">` +
+                `<form class="feedback-form" id="feedbackForm" novalidate>` +
+                `<form class="feedback-form" id="feedbackForm" novalidate>` +
+                `<label>Topic<select id="fbTopic"><option>Wrong or missing number</option><option>Page not working</option><option>Suggestion</option><option>Question</option><option>Other</option></select></label>` +
+                `<label>Message<textarea id="fbMessage" rows="6" maxlength="2000" required></textarea><small class="fb-count" id="fbCount">0 / 2000</small></label>` +
+                `<label>Your email (optional)<input id="fbEmail" type="email" autocomplete="email" placeholder="Only if you want a reply"></label>` +
+                // Hidden trap for spam robots: people never see or tick this box.
+                `<input type="checkbox" name="botcheck" id="fbBot" class="fb-trap" tabindex="-1" autocomplete="off" aria-hidden="true">` +
+                `<p class="meta">${direct
+                    ? "Your message is sent to the RICECAST-PH team by email. Do not include passwords or other private information."
+                    : C.FEEDBACK_EMAIL
+                        ? "Send Feedback opens your email app with this message."
+                        : "Send Feedback opens a GitHub feedback form in a new tab, filled in with this message. A free GitHub account is needed to submit it."}</p>` +
+                `<div class="fb-actions"><button class="btn pri" id="fbSend" type="submit">Send Feedback</button>` +
+                `<p class="fb-status" id="fbStatus" role="status" aria-live="polite"></p></div>` +
+                `</form></section>`,
+            after() {
+                const form = $("#feedbackForm");
+                if (!form) return;
+                const msg = $("#fbMessage"), count = $("#fbCount"), status = $("#fbStatus"), send = $("#fbSend");
+                const say = (text, kind) => { status.textContent = text; status.className = "fb-status " + (kind || ""); };
+                msg.oninput = () => { count.textContent = `${msg.value.length} / 2000`; };
+
+                form.onsubmit = async (e) => {
+                    e.preventDefault();
+                    const topic = $("#fbTopic").value;
+                    const message = msg.value.trim();
+                    const email = $("#fbEmail").value.trim();
+                    if (!message) { say("Please write a message first.", "err"); msg.focus(); return; }
+                    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { say("Please check your email address, or leave it empty.", "err"); return; }
+                    const context = `Page: ${location.href}\nKind of rice: ${cLabel()}\nPlaces: ${S.places.join(", ")}\nLanguage: ${LANG.get()}`;
+
+                    if (!canSendDirect()) {
+                        const body = `${message}\n\n${context}`;
+                        const url = C.FEEDBACK_EMAIL
+                            ? `mailto:${C.FEEDBACK_EMAIL}?subject=${encodeURIComponent("RICECAST-PH: " + topic)}&body=${encodeURIComponent(body)}`
+                            : `${FEEDBACK_URL}?title=${encodeURIComponent(topic)}&body=${encodeURIComponent(body)}`;
+                        window.open(url, "_blank", "noopener");
+                        return;
+                    }
+
+                    send.disabled = true;
+                    say("Sending…");
+                    try {
+                        await sendFeedback({
+                            topic, message, email,
+                            page: location.href,
+                            details: `Kind of rice: ${cLabel()} · Places: ${S.places.join(", ")} · Language: ${LANG.get() === "fil" ? "Filipino" : "English"}`,
+                            botcheck: $("#fbBot").checked,
+                        });
+                        form.reset();
+                        count.textContent = "0 / 2000";
+                        say("");
+                        showSentDialog();
+                    } catch (err) {
+                        say("Sorry, your feedback could not be sent. Check your internet connection and try again.", "err");
+                    } finally {
+                        send.disabled = false;
+                    }
+                };
+            },
+        };
+    }
+
     function viewHelp() {
-        const faqs = [
-            ["What do the colours mean?", "Green numbers are actual prices and purple numbers are estimates. Red ▲ means the price went up; blue ▼ means it went down."],
-            ["How do I save or print the numbers?", "Use Download CSV for a spreadsheet, or Print Report for a paper or PDF copy. On Price History, View Full Records lists every month and can be printed."],
-            ["Where do the prices come from?", "From the Philippine Statistics Authority (PSA) OpenSTAT. They are the official monthly average retail prices."],
-            ["Are these the prices in my local store?", "Not exactly. They are averages from stores that PSA surveys each month. Your store's price may be higher or lower."],
-            ["How often is the data updated?", "Once a month, after PSA publishes the newest month."],
-            ["How is the forecast made?", "Six methods were tested on past prices and the most accurate one is used. On Next 3 Months, press \"How was this estimate calculated?\" to see every step with the real numbers."],
-            ["Why is a year marked \"Partial\"?", "That year has fewer than 12 months of data, usually because the year is not over yet."],
-            ["How do I see every month in a date range?", "Set the dates in the top bar, open Price History, then press View Full Records. You can print it there."],
-        ];
-        const terms = [
-            ["Actual price", "The official PSA average price for a month that has already happened."],
-            ["Estimate (forecast)", "The expected price for a coming month. It is not a guaranteed price."],
-            ["Likely range (80% range)", "There is about an 8 in 10 chance the real price lands inside this range, like a weather forecast's \"80% chance of rain.\""],
-            ["Last month's price (benchmark)", "The simplest guess: next month's price equals this month's. A method is used only if it beats this."],
-            ["Average miss (MAE)", "On average, how many pesos per kilo an estimate was off in testing."],
-            ["RMSE", "Like the average miss, but big misses count more. Lower is better."],
-            ["MAPE", "The average miss in percent of the price."],
-            ["Gap", "One place's price minus the other place's price in the same month."],
-            ["Year-to-year", "The change from the same month one year earlier."],
-            ["Three-month trend", "Increasing or Decreasing if the price moved more than 1% in three months. Otherwise Relatively Stable."],
-            ["Partial year", "A year with fewer than 12 months of data."],
-            ["Regular-Milled, Well-Milled, Special Rice", "The three kinds of rice PSA tracks. They differ in milling and quality, so their prices differ."],
-        ];
+        const faqs = HELP_FAQS;
+        const terms = HELP_TERMS;
         return {
             html: head("Help and Glossary", "") +
                 `<section class="help-hero">` +
@@ -1670,7 +1882,7 @@
                 `<div class="help-hero-actions">` +
                 `<label class="help-search"><svg aria-hidden="true"><use href="#i-search" /></svg><input id="helpSearch" type="search" placeholder="Search, for example: estimate, gap, print" aria-label="Search help"></label>` +
                 `<button class="btn pri" id="startTour" type="button">Take the Tour</button></div></section>` +
-                `<p class="note" id="helpEmpty" hidden>No matches. Try another word, or send us your question below.</p>` +
+                `<p class="note" id="helpEmpty" hidden>No matches. Try another word, or send us your question on the Send Feedback page.</p>` +
                 `<section class="card help-block"><h2>Common Questions</h2><div class="faq-list">` +
                 faqs.map(([q, a]) => `<details class="help-item" name="helpfaq"><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("") +
                 `</div></section>` +
@@ -1678,13 +1890,9 @@
                 `<div class="explain-body"><dl class="terms">` +
                 terms.map(([t, d]) => `<div class="help-item"><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join("") +
                 `</dl></div></details></section>` +
-                `<section class="card"><h2>Send Feedback</h2>` +
-                `<p class="meta">Report a wrong number, a page that does not work, or an idea. Do not include passwords or other private information.</p>` +
-                `<form class="feedback-form" id="feedbackForm">` +
-                `<label>Topic<select id="fbTopic"><option>Wrong or missing number</option><option>Page not working</option><option>Suggestion</option><option>Other</option></select></label>` +
-                `<label>Message<textarea id="fbMessage" rows="5" required></textarea></label>` +
-                `<p class="meta" id="fbNote">${C.FEEDBACK_EMAIL ? "Send Feedback opens your email app with this message." : "Send Feedback opens a GitHub feedback form in a new tab, filled in with this message. A free GitHub account is needed to submit it."}</p>` +
-                `<button class="btn pri" type="submit">Send Feedback</button></form></section>`,
+                `<section class="card help-cta"><div><h2>Still need help?</h2>` +
+                `<p class="meta">Report a wrong number, a page that does not work, or share an idea.</p></div>` +
+                `<a class="btn pri" href="#feedback">Send Feedback</a></section>`,
             after() {
                 const tourBtn = $("#startTour");
                 if (tourBtn) tourBtn.onclick = () => {
@@ -1692,24 +1900,12 @@
                     location.hash = "#dashboard";
                 };
                 wireHelpSearch();
-
-                const form = $("#feedbackForm");
-                if (!form) return;
-                form.onsubmit = (e) => {
-                    e.preventDefault();
-                    const topic = $("#fbTopic").value;
-                    const message = $("#fbMessage").value.trim();
-                    const note = $("#fbNote");
-                    if (!message) {
-                        if (note) note.textContent = "Please write a message first.";
-                        return;
-                    }
-                    const body = `${message}\n\nPage: ${location.href}\nKind of rice: ${cLabel()}\nPlaces: ${S.places.join(", ")}`;
-                    const url = C.FEEDBACK_EMAIL
-                        ? `mailto:${C.FEEDBACK_EMAIL}?subject=${encodeURIComponent("RICECAST-PH: " + topic)}&body=${encodeURIComponent(body)}`
-                        : `${FEEDBACK_URL}?title=${encodeURIComponent(topic)}&body=${encodeURIComponent(body)}`;
-                    window.open(url, "_blank", "noopener");
-                };
+                // Opened from the top-bar search: show the matching questions and words.
+                if (S.helpQuery) {
+                    const input = $("#helpSearch");
+                    if (input) { input.value = S.helpQuery; input.oninput(); }
+                    S.helpQuery = null;
+                }
             },
         };
     }
@@ -1745,14 +1941,14 @@
                 `<p>This notice follows the Data Privacy Act of 2012 (Republic Act No. 10173). Last updated: December 2026.</p>` +
                 `<p><b>What we collect.</b> Using this website needs no account and collects no personal information. The rice prices are public statistics from the Philippine Statistics Authority (PSA).</p>` +
                 `<p><b>Settings saved on your device.</b> Your choices, such as the kind of rice, places and language, are saved in your own browser so they stay on your next visit. They are not sent to us. You can remove them by clearing this website's data in your browser.</p>` +
-                `<p><b>Feedback.</b> If you send feedback, it goes through your email app or GitHub, and we receive only what you write. We use it only to fix and improve the website.</p>` +
+                `<p><b>Feedback.</b> The Send Feedback form sends your message to the RICECAST-PH team by email through a form service (EmailJS or Web3Forms). We receive the topic, your message, the page you were on, and your email address only if you type it. We use feedback only to fix and improve the website, and do not share it.</p>` +
                 `<p><b>Services we use.</b> The website is served by a web host, reads prices from a Supabase database, and loads fonts from Google Fonts and the chart library from a public content network. Like any website, these services may record technical data such as your IP address.</p></section>` +
                 `<section class="card legal"><h2>Terms of Use</h2>` +
                 `<p>Prices come from PSA OpenSTAT and are monthly averages from surveyed outlets, not live store prices. Estimates are based on past prices only and are not guaranteed. Do not use them as the only basis for buying, selling or policy decisions.</p>` +
                 `<p>You may use and share the numbers with credit to the Philippine Statistics Authority (PSA) OpenSTAT as the source. RICECAST-PH is independent and is not an official PSA or government website.</p></section>` +
                 `<section class="card legal"><h2>Accessibility</h2>` +
                 `<p>We aim to meet the Web Content Accessibility Guidelines (WCAG) 2.2, level AA. Pages work with a keyboard, buttons are at least 44 pixels where possible, charts have text descriptions, and every number shown is also available as a table or CSV download.</p>` +
-                `<p>If something is hard to use, please tell us through <a href="#help">Send Feedback</a>.</p></section>`,
+                `<p>If something is hard to use, please tell us through <a href="#feedback">Send Feedback</a>.</p></section>`,
         };
     }
 
@@ -1764,7 +1960,8 @@
         model: viewModel,
         about: viewAbout,
         help: viewHelp,
-        privacy: viewPrivacy
+        privacy: viewPrivacy,
+        feedback: viewFeedback
     };
 
     function reportTitle(view) {
@@ -1776,7 +1973,8 @@
             model: "Forecast Accuracy Report",
             about: "About RICECAST-PH",
             help: "RICECAST-PH Help and Glossary",
-            privacy: "Privacy, Terms and Accessibility"
+            privacy: "Privacy, Terms and Accessibility",
+            feedback: "Send Feedback"
         };
 
         return titles[view] || "Rice Price Analysis Report";
@@ -2043,7 +2241,7 @@
         const btn = $("#supportBtn");
         const list = $("#supportList");
         if (!btn || !list) return;
-        const inside = ["help", "about", "privacy"].includes(view);
+        const inside = ["help", "about", "privacy", "feedback"].includes(view);
         if (btn.classList) btn.classList.toggle("has-on", inside);
         if (inside) {
             list.hidden = false;
@@ -2213,6 +2411,45 @@
         },
         getRange() {
             return S.range;
+        },
+        // Everything the top-bar search can find. Each item: { type, label, hint, keys, go() }.
+        searchItems() {
+            const go = (hash, then) => () => {
+                if (location.hash !== hash) location.hash = hash;
+                else render();
+                if (then) setTimeout(then, 450);
+            };
+            const pick = (id, value) => () => {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.value = value;
+                el.dispatchEvent(new Event("change", { bubbles: true }));
+            };
+            const hints = {
+                dashboard: "Latest prices, estimate and chart",
+                history: "Past prices, yearly records, highest, lowest, average",
+                trends: "Price changes by year or by month",
+                forecast: "Forecast for the next 3 months and likely range",
+                model: "How accurate the forecasts were, methods, Random Forest",
+                about: "What RICECAST-PH is and where the data comes from",
+                help: "Questions, glossary and the guided tour",
+                privacy: "Privacy, terms and accessibility",
+                feedback: "Report a problem or share an idea",
+            };
+            const items = [];
+            NAV.forEach(([id, name]) => items.push({ type: "Page", label: name, hint: hints[id] || "", go: go("#" + id) }));
+            items.push(
+                { type: "Action", label: "Take the Tour", hint: "Guided tour of the dashboard", keys: "guide help new", go: () => { S.tourPending = true; go("#dashboard")(); } },
+                { type: "Action", label: "View Full Records", hint: "Every month in the date range, printable", keys: "table monthly print", go: go("#history", () => { const b = $("#fullRecords"); if (b) b.click(); }) },
+                { type: "Action", label: "Download CSV", hint: "Prices for the date range as a spreadsheet file", keys: "export excel save", go: () => downloadCsv() },
+                { type: "Action", label: "Compare Kinds of Rice", hint: "Dashboard chart with its own place and kind buttons", keys: "regular well-milled special types", go: go("#dashboard", () => { const c = $("#kindCompare"); if (c) c.scrollIntoView({ block: "start" }); }) },
+            );
+            (S.data ? S.data.locations : []).forEach((l) => items.push({ type: "Place", label: l.label, hint: l.note || "Show prices for this place", go: pick("locationSelect", l.id) }));
+            (S.data && S.data.commodities ? S.data.commodities : []).forEach((c) => items.push({ type: "Kind of Rice", label: c.label, hint: "Show this kind of rice", go: pick("commoditySelect", c.key) }));
+            const openHelp = (q) => () => { S.helpQuery = q; go("#help")(); };
+            HELP_FAQS.forEach(([q, a]) => items.push({ type: "Question", label: q, hint: a, go: openHelp(q) }));
+            HELP_TERMS.forEach(([t, d]) => items.push({ type: "Glossary", label: t, hint: d, go: openHelp(t) }));
+            return items;
         },
     };
 

@@ -1,0 +1,70 @@
+<!-- RICECAST-PH feedback email (EmailJS template).
+     Paste this whole file into EmailJS: Email Templates > your template > Content > Edit Content > Code Editor.
+     The {{...}} words are filled in by the website when a visitor presses Send. -->
+<div style="margin:0; padding:24px 12px; background:#EEF3EF; font-family:Arial, Helvetica, sans-serif;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; margin:0 auto; border-collapse:collapse;">
+    <!-- Header -->
+    <tr>
+      <td style="background:#1F6B35; padding:22px 28px; border-radius:12px 12px 0 0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
+          <tr>
+            <td style="padding-right:14px; vertical-align:middle;">
+              <img src="{{logo_url}}" width="52" height="52" alt="RICECAST-PH"
+                   style="display:block; width:52px; height:52px; border-radius:10px; background:#ffffff; padding:4px; color:#ffffff; font-size:11px;">
+            </td>
+            <td style="vertical-align:middle;">
+              <div style="color:#ffffff; font-size:22px; font-weight:bold; letter-spacing:.3px;">RICECAST-PH</div>
+              <div style="color:#CFE8D8; font-size:13px; margin-top:3px;">New feedback from the website</div>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+
+    <!-- Body -->
+    <tr>
+      <td style="background:#ffffff; padding:26px 28px 8px; color:#14211B; font-size:15px; line-height:1.6;">
+        <p style="margin:0 0 14px;">Hi RICECAST-PH team,</p>
+        <p style="margin:0 0 18px;">A visitor sent feedback from the website. Here are the details:</p>
+
+        <p style="margin:0 0 6px; color:#5B6B60; font-size:12px; font-weight:bold; letter-spacing:.6px; text-transform:uppercase;">Topic</p>
+        <p style="margin:0 0 18px;">
+          <span style="display:inline-block; padding:5px 12px; border-radius:999px; background:#E8F4EC; color:#1F6B35; font-size:14px; font-weight:bold;">{{topic}}</span>
+        </p>
+
+        <p style="margin:0 0 6px; color:#5B6B60; font-size:12px; font-weight:bold; letter-spacing:.6px; text-transform:uppercase;">Message</p>
+        <div style="margin:0 0 20px; padding:14px 16px; border-left:4px solid #1F6B35; border-radius:6px; background:#F6FAF7; white-space:pre-wrap;">{{message}}</div>
+
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse; font-size:14px;">
+          <tr>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6; color:#5B6B60; width:130px; vertical-align:top;">Visitor's email</td>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6;">{{reply_text}}</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6; color:#5B6B60; vertical-align:top;">Page</td>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6; word-break:break-all;">{{page}}</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6; color:#5B6B60; vertical-align:top;">Details</td>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6;">{{details}}</td>
+          </tr>
+          <tr>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6; border-bottom:1px solid #E3ECE6; color:#5B6B60; vertical-align:top;">Sent</td>
+            <td style="padding:9px 0; border-top:1px solid #E3ECE6; border-bottom:1px solid #E3ECE6;">{{sent_at}}</td>
+          </tr>
+        </table>
+
+        <p style="margin:18px 0 6px;">To answer the visitor, press <b>Reply</b>. This works when they left their email.</p>
+        <p style="margin:0 0 22px;">Thank you,<br>RICECAST-PH Website</p>
+      </td>
+    </tr>
+
+    <!-- Footer -->
+    <tr>
+      <td style="background:#244C3D; padding:16px 28px; border-radius:0 0 12px 12px; color:#CFE8D8; font-size:12px; line-height:1.5;">
+        Sent automatically from the RICECAST-PH website ({{site_url}}).<br>
+        Rice price data: Philippine Statistics Authority (PSA) OpenSTAT.
+      </td>
+    </tr>
+  </table>
+</div>

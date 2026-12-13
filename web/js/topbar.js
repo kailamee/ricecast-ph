@@ -6,8 +6,8 @@
 
     const $ = (sel) => document.querySelector(sel);
     const RR = window.RR;
-    const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support" };
-    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About", help: "Help and Glossary", privacy: "Privacy and Terms" };
+    const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support", feedback: "Help and Support" };
+    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About", help: "Help and Glossary", privacy: "Privacy and Terms", feedback: "Send Feedback" };
 
     /* 1. Breadcrumb follows the page */
     function setCrumb() {
@@ -263,8 +263,107 @@
     wireFilterBox($("#commoditySelect"));
 
     /* 5. Search button puts the cursor in the location picker */
-    const search = $("#searchBtn");
-    if (search && loc) search.addEventListener("click", () => loc.focus());
+    /* Search: pages, places, kinds of rice, actions, help questions and glossary words.
+       Opens with the search button, Ctrl + K (Cmd + K on Mac) or "/". */
+    const searchBtn = $("#searchBtn"), dlg = $("#searchDialog"), input = $("#searchInput"), list = $("#searchResults");
+    if (searchBtn && dlg && input && list && typeof dlg.showModal === "function") {
+        const ORDER = ["Page", "Action", "Place", "Kind of Rice", "Question", "Glossary"];
+        const GROUPS = { Page: "Pages", Action: "Actions", Place: "Places", "Kind of Rice": "Kinds of Rice", Question: "Questions", Glossary: "Glossary" };
+        const L = window.RCLANG || { tr: (x) => x };
+        const norm = (t) => String(t || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+        let items = [], shown = [], active = 0;
+
+        const score = (it, words) => {
+            const label = norm(it.label) + " " + norm(L.tr(it.label));
+            const all = label + " " + norm(it.hint) + " " + norm(L.tr(it.hint)) + " " + norm(it.keys) + " " + norm(it.type);
+            if (!words.every((w) => all.includes(w))) return -1;
+            const q = words.join(" ");
+            return label.startsWith(q) ? 3 : label.includes(q) ? 2 : words.every((w) => label.includes(w)) ? 1 : 0;
+        };
+
+        const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+        const paint = () => {
+            const words = norm(input.value).trim().split(/\s+/).filter(Boolean);
+            const found = words.length
+                ? items.map((it) => ({ it, sc: score(it, words) })).filter((x) => x.sc >= 0)
+                : items.filter((it) => it.type === "Page" || it.type === "Action").map((it) => ({ it, sc: 0 }));
+            shown = [];
+            let html = "";
+            // Groups with the best match come first (an exact name match beats a match in the description).
+            const best = (type) => Math.max(-1, ...found.filter((x) => x.it.type === type).map((x) => x.sc));
+            const order = ORDER.slice().sort((a, b) => best(b) - best(a) || ORDER.indexOf(a) - ORDER.indexOf(b));
+            order.forEach((type) => {
+                const group = found.filter((x) => x.it.type === type).sort((a, b) => b.sc - a.sc).slice(0, words.length ? 5 : 12);
+                if (!group.length) return;
+                html += `<li class="search-group" role="presentation">${esc(GROUPS[type])}</li>`;
+                group.forEach(({ it }) => {
+                    const i = shown.push(it) - 1;
+                    html += `<li class="search-item" role="option" id="sr-${i}" data-i="${i}" aria-selected="false">` +
+                        `<b>${esc(it.label)}</b>${it.hint ? `<small>${esc(it.hint)}</small>` : ""}</li>`;
+                });
+            });
+            list.innerHTML = html || `<li class="search-empty" role="presentation">No results for "${esc(input.value.trim())}". Try another word, such as price, Cebu, special or estimate.</li>`;
+            active = 0;
+            mark();
+        };
+
+        const mark = () => {
+            list.querySelectorAll(".search-item").forEach((li) => {
+                const on = +li.dataset.i === active;
+                li.setAttribute("aria-selected", String(on));
+                if (on) { li.scrollIntoView({ block: "nearest" }); input.setAttribute("aria-activedescendant", li.id); }
+            });
+        };
+
+        const choose = (i) => {
+            const it = shown[i];
+            if (!it) return;
+            dlg.close();
+            it.go();
+        };
+
+        // The search box opens right under the search button (top right), not in the middle of the screen.
+        const place = () => {
+            const r = searchBtn.getBoundingClientRect();
+            const vw = document.documentElement.clientWidth;
+            dlg.style.top = Math.round(r.bottom + 8) + "px";
+            dlg.style.right = Math.max(8, Math.round(vw - r.right)) + "px";
+        };
+
+        const open = () => {
+            items = window.RICECAST && window.RICECAST.searchItems ? window.RICECAST.searchItems() : [];
+            input.value = "";
+            paint();
+            place();
+            dlg.showModal();
+            input.focus();
+        };
+        window.addEventListener("resize", () => { if (dlg.open) place(); });
+
+        searchBtn.addEventListener("click", open);
+        input.addEventListener("input", paint);
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "ArrowDown") { e.preventDefault(); active = Math.min(active + 1, shown.length - 1); mark(); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); active = Math.max(active - 1, 0); mark(); }
+            else if (e.key === "Enter") { e.preventDefault(); choose(active); }
+            else if (e.key === "Escape") { e.preventDefault(); dlg.close(); searchBtn.focus(); }
+        });
+        list.addEventListener("click", (e) => {
+            const li = e.target.closest(".search-item");
+            if (li) choose(+li.dataset.i);
+        });
+        list.addEventListener("mousemove", (e) => {
+            const li = e.target.closest(".search-item");
+            if (li && +li.dataset.i !== active) { active = +li.dataset.i; mark(); }
+        });
+        dlg.addEventListener("click", (e) => { if (e.target === dlg) dlg.close(); });
+        document.addEventListener("keydown", (e) => {
+            const typing = /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || "");
+            if ((e.key === "k" || e.key === "K") && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!dlg.open) open(); }
+            else if (e.key === "/" && !typing && !dlg.open && !document.getElementById("tour")) { e.preventDefault(); open(); }
+        });
+    }
 
     /* 6. Badge shows where the numbers come from */
     const badge = $("#dataBadge"), view = $("#view");
