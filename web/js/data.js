@@ -167,4 +167,10 @@
         })();
         return cache[k];
     };
+        RR.loadAllCommodities = async function () {
+        const keys = ["regular", "well-milled", "special"];
+        const results = await Promise.all(keys.map((key) => RR.load(key)));
+
+        return results;
+    };
 })(typeof window !== "undefined" ? window : globalThis);

@@ -458,6 +458,100 @@
         };
     }
 
+    async function renderRiceTypeComparison() {
+        const select = $("#riceTypeLocation");
+        const canvas = $("#c-rice-types");
+        const summary = $("#riceTypeSummary");
+
+        if (!select || !canvas || !summary) return;
+
+        const commodities = await RR.loadAllCommodities();
+
+        const locationIds = commodities[0].locations.map((l) => l.id);
+
+        select.innerHTML = locationIds.map((id) => {
+            const location = commodities[0].locations.find((l) => l.id === id);
+            return `<option value="${esc(id)}">${esc(location.label)}</option>`;
+        }).join("");
+
+        let riceTypeChart = null;
+
+        const draw = () => {
+            const locationId = select.value;
+
+        const typeColors = {
+            regular: "#568DBE",
+            "well-milled": "#D28B55",
+            special: "#8A78B8"
+        };
+
+            const types = commodities.map((data) => {
+                const location = data.locations.find((l) => l.id === locationId);
+                const rows = data.series[locationId] || [];
+
+                return {
+                    key: data.commodity.key,
+                    label: data.commodity.label,
+                    color: typeColors[data.commodity.key] || "#568DBE",
+                    rows: rows.filter((r) =>
+                        (!S.range.from || r.d.slice(0, 7) >= (S.range.from.length === 4 ? S.range.from + "-01" : S.range.from)) &&
+                        (!S.range.to || r.d.slice(0, 7) <= (S.range.to.length === 4 ? S.range.to + "-12" : S.range.to))
+                    )
+                };
+            });
+
+            const months = RR.unionMonths(types.map((t) => t.rows));
+            const datasets = types.map((t) => {
+                const map = RR.indexByMonth(t.rows);
+
+                return {
+                    label: t.label,
+                    data: months.map((m) => map.has(m) ? map.get(m) : null),
+                    borderColor: t.color,
+                    backgroundColor: t.color,
+                    borderWidth: 2.5,
+                    pointRadius: 0,
+                    pointHoverRadius: 4,
+                    spanGaps: false
+                };
+            });
+
+            if (riceTypeChart) {
+                riceTypeChart.destroy();
+                S.charts = S.charts.filter((c) => c !== riceTypeChart);
+            }
+            riceTypeChart = new Chart(canvas, {
+                type: "line",
+                data: {
+                    labels: months.map(monthText),
+                    datasets
+                },
+                options: lineOptions("PHP per kg", months)
+            });
+
+            S.charts.push(riceTypeChart);
+
+            const latest = types.map((t) => ({
+                label: t.label,
+                price: t.rows.length ? t.rows[t.rows.length - 1].p : null,
+                month: t.rows.length ? RR.monthKey(t.rows[t.rows.length - 1].d) : null
+            })).filter((t) => t.price !== null);
+
+            latest.sort((a, b) => b.price - a.price);
+
+            summary.innerHTML = latest.map((t, i) =>
+                `<div class="rice-type-item">
+                    <span>${i + 1}. ${esc(t.label)}</span>
+                    <strong>${RR.peso(t.price)}</strong>
+                    <small>${monthText(t.month)}</small>
+                </div>`
+            ).join("");
+        };
+
+        select.addEventListener("change", draw);
+        draw();
+    }   
+
     function yearBarConfig() {
         const per = S.places.map((id) => ({
             id,
@@ -791,6 +885,14 @@
                 `<button class="btn" id="dashCsv" type="button">Download CSV</button>` +
                 `<button class="btn" id="print" type="button">Print Report</button></div></div>` +
                 `<div class="chart dashboard-chart"><canvas id="c-dash" role="img" aria-label="Line chart of monthly rice prices for the selected places, with the next-month estimate"></canvas></div></section>` +
+                `<section class="card rice-type-comparison">` +
+                `<div class="row"><div><h2>Rice Type Price Comparison</h2>` +
+                `<p class="muted">Compare the monthly prices of all three rice types in one location.</p></div>` +
+                `<label for="riceTypeLocation">Location</label>` +
+                `<select id="riceTypeLocation" class="select"></select></div>` +
+                `<div class="chart dashboard-chart"><canvas id="c-rice-types" role="img" aria-label="Monthly price comparison of regular-milled, well-milled, and special rice"></canvas></div>` +
+                `<div id="riceTypeSummary" class="rice-type-summary" aria-live="polite"></div>` +
+                `</section>` +
                 `<section class="card"><h2>Latest Prices${comparing ? " Side by Side" : ""}</h2>` +
                 table([
                     { label: "Place", left: true },
@@ -800,11 +902,18 @@
                     { label: "Year-to-Year" },
                     { label: "Three-Month Trend" },
                     { label: "Next-Month Estimate" },
+                
                     ...(comparing ? [{ label: "Price Difference" }] : [])
                 ], rows) +
                 `</section>`,
             after() {
                 chart("c-dash", priceChartConfig(S.places, { forecast: true, from: S.range.from, to: S.range.to }));
+
+                renderRiceTypeComparison().catch((error) => {
+                    console.error("Rice type comparison error:", error);
+                    const summary = $("#riceTypeSummary");
+                    if (summary) summary.textContent = "Unable to load rice type comparison.";
+                });
 
                 const printButton = $("#print");
                 if (printButton) printButton.onclick = printReport;
