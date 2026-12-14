@@ -28,15 +28,27 @@ historical = (
 print("\nHistorical data: CONNECTION SUCCESSFUL")
 print("Sample records retrieved:", len(historical.data))
 
-# 2. Count historical records by location
-for location in ["Cebu", "Philippines"]:
+# 2. Count historical records by location and kind of rice
+total = 0
+for location in ["Philippines", "Bohol", "Cebu"]:
     result = (
         supabase.table("rice_historical_prices")
         .select("id", count="exact")
         .eq("location", location)
         .execute()
     )
+    total += result.count or 0
     print(f"{location}: {result.count} records")
+    for commodity in ["Rice, Regular-Milled, 1 KG", "Rice, Well-Milled, 1 KG", "Rice, Special, 1 KG"]:
+        part = (
+            supabase.table("rice_historical_prices")
+            .select("id", count="exact")
+            .eq("location", location)
+            .eq("commodity", commodity)
+            .execute()
+        )
+        print(f"    {commodity}: {part.count}")
+print(f"Total: {total} records (expected 963)")
 
 # 3. Test forecast retrieval
 forecasts = (
