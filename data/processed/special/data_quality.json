@@ -9,6 +9,7 @@
   "expected_months": 107,
   "series": [
     "Philippines",
+    "Bohol",
     "Cebu"
   ],
   "duplicates_removed": 0,
@@ -22,10 +23,12 @@
   },
   "min_price": {
     "Philippines": 52.21,
+    "Bohol": 45.83,
     "Cebu": 86.47
   },
   "max_price": {
     "Philippines": 65.45,
+    "Bohol": 61.02,
     "Cebu": 124.5
   },
   "passed": true,

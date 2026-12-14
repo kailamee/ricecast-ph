@@ -7,6 +7,7 @@
     const esc = RR.esc;
 
     const PREF_KEY = "ricecast.places";
+    const MAX_PLACES = 3;               // places shown on the chart at the same time
     const REF_KEY = "ricecast.reference";
     const SIDE_KEY = "ricecast.sidebarCollapsed";
     const COMMODITY_KEY = "ricecast.commodity";
@@ -106,12 +107,12 @@
         }
 
         if (!list.length && ids.length) list = [ids[0]];
-        S.places = list;
+        S.places = list.slice(0, MAX_PLACES);
     }
 
     function setPlaces(list) {
         const available = new Set(S.data.locations.map((place) => place.id));
-        const clean = [...new Set(list.filter((id) => available.has(id)))];
+        const clean = [...new Set(list.filter((id) => available.has(id)))].slice(0, MAX_PLACES);
         if (!clean.length) return;
 
         S.places = clean;
@@ -475,7 +476,7 @@
         const ref = refLoc() ? refLoc().id : places[0];
         return {
             kinds: okK.length ? okK : kinds.slice(),
-            places: okP.length ? okP.slice(0, 2) : [places.includes(ref) ? ref : places[0]],
+            places: okP.length ? okP.slice(0, MAX_PLACES) : [places.includes(ref) ? ref : places[0]],
         };
     }
 
@@ -488,8 +489,13 @@
 
         const kinds = sets.map((d) => d.commodity.key);
         const kindLabel = Object.fromEntries(sets.map((d) => [d.commodity.key, d.commodity.label]));
-        const placeIds = sets[0].locations.map((l) => l.id);
-        const placeLabel = Object.fromEntries(sets[0].locations.map((l) => [l.id, l.label]));
+        // The Philippines (reference) first, then the other places A to Z.
+        const refId = C.REFERENCE_LOCATION || "Philippines";
+        const placeList = sets[0].locations.slice().sort((a, b) =>
+            (a.id === refId ? -1 : b.id === refId ? 1 : a.label.localeCompare(b.label)));
+        const placeIds = placeList.map((l) => l.id);
+        const placeLabel = Object.fromEntries(placeList.map((l) => [l.id, l.label]));
+        const placeColor = Object.fromEntries(placeList.map((l) => [l.id, l.color]));
         const st = kindCompareState(kinds, placeIds);
         const save = () => { try { visit.setItem(KC_KEY, JSON.stringify(st)); } catch (e) { /* blocked */ } };
         const rowsFor = (key, place) => {
@@ -497,28 +503,32 @@
             return ((d && d.series[place]) || []).filter((r) => inRange(r.d));
         };
 
-        const chip = (group, id, label, on, color) =>
-            `<button type="button" class="chip-toggle" data-group="${group}" data-id="${esc(id)}" aria-pressed="${on}">` +
-            (color ? `<i style="background:${color}"></i>` : "") + `${esc(label)}</button>`;
+        const chip = (group, id, label, on, color, disabled) =>
+            `<button type="button" class="chip-toggle" data-group="${group}" data-id="${esc(id)}" aria-pressed="${on}"` +
+            (disabled ? ` disabled title="Up to 3 places"` : "") + `>` +
+            (color ? `<i style="background:${esc(color)}"></i>` : "") + `${esc(label)}</button>`;
 
         const draw = () => {
             kindCharts.splice(0).forEach((c) => { c.destroy(); S.charts = S.charts.filter((x) => x !== c); });
 
-            // Places: two dropdowns, the main place and an optional second place.
-            const opt = (id, sel) => `<option value="${esc(id)}"${sel ? " selected" : ""}>${esc(placeLabel[id])}</option>`;
-            $("#kcPlace1").innerHTML = placeIds.map((id) => opt(id, id === st.places[0])).join("");
-            $("#kcPlace2").innerHTML = `<option value="">Choose place</option>` +
-                placeIds.filter((id) => id !== st.places[0]).map((id) => opt(id, id === st.places[1])).join("");
+            // Places: buttons, 1 to 3 places. Kinds: buttons, 1 to 3 kinds.
+            const full = st.places.length >= MAX_PLACES;
+            $("#kcPlaces").innerHTML = placeIds.map((id) => {
+                const on = st.places.includes(id);
+                return chip("place", id, placeLabel[id], on, placeColor[id], full && !on);
+            }).join("");
             $("#kcKinds").innerHTML = kinds.map((k) => chip("kind", k, kindLabel[k], st.kinds.includes(k), KIND_COLORS[k])).join("");
-            $("#kcHint").textContent = st.places.length === 2 ? "Two places are shown side by side with the same price scale." : "Choose a second place to compare, and 1 to 3 kinds of rice.";
+            $("#kcHint").textContent = st.places.length === 3 ? "Three places are shown side by side with the same price scale."
+                : st.places.length === 2 ? "Two places are shown side by side with the same price scale."
+                : "Choose up to 2 more places to compare, and 1 to 3 kinds of rice.";
 
-            // Same y-axis for every panel, so the two places are compared on the same scale.
+            // Same y-axis for every panel, so the places are compared on the same scale.
             const vals = [];
             st.places.forEach((p) => st.kinds.forEach((k) => rowsFor(k, p).forEach((r) => vals.push(r.p))));
             const lo = vals.length ? Math.floor(Math.min(...vals) - 1) : 0;
             const hi = vals.length ? Math.ceil(Math.max(...vals) + 1) : 1;
 
-            $("#kcCharts").className = "kc-charts" + (st.places.length === 2 ? " two" : "");
+            $("#kcCharts").className = "kc-charts" + (st.places.length === 3 ? " three" : st.places.length === 2 ? " two" : "");
             $("#kcCharts").innerHTML = st.places.map((p, i) =>
                 `<figure class="kc-panel"><figcaption>${esc(placeLabel[p])}</figcaption>` +
                 `<div class="chart kc-chart"><canvas id="c-kinds-${i}" role="img" aria-label="Monthly prices of the chosen kinds of rice in ${esc(placeLabel[p])}"></canvas></div></figure>`).join("");
@@ -552,53 +562,44 @@
 
             // Latest price of each kind, and how much more it costs than Regular-Milled.
             const base = kinds.includes("regular") ? "regular" : st.kinds[0];
-            const cols = [{ label: "Kind of Rice", left: true }];
-            st.places.forEach((p) => {
-                cols.push({ label: `${esc(placeLabel[p])}: Latest Price` });
-                cols.push({ label: `Difference from ${esc(kindLabel[base])}` });
-            });
+            // One column per place: the latest price, and under it the difference from the base kind.
+            const cols = [{ label: "Kind of Rice", left: true }]
+                .concat(st.places.map((p) => ({ label: `${esc(placeLabel[p])}: Latest Price` })));
             const rows = st.kinds.map((k) => ({
                 cells: [`<span class="kc-key"><i style="background:${KIND_COLORS[k]}"></i>${esc(kindLabel[k])}</span>`]
-                    .concat(...st.places.map((p) => {
+                    .concat(st.places.map((p) => {
                         const r = rowsFor(k, p), b = rowsFor(base, p);
-                        if (!r.length) return ["–", "–"];
+                        if (!r.length) return "–";
                         const last = r[r.length - 1];
                         const bm = b.find((x) => x.d === last.d);
                         const diff = k === base ? "Base" : bm
                             ? `<span class="${cls(last.p - bm.p)}">${RR.signedPeso(last.p - bm.p)} (${RR.signedPct(RR.pctChange(last.p, bm.p))})</span>`
                             : "–";
-                        return [`<span class="val-actual">${RR.peso(last.p)}</span><small class="cell-note">${esc(monthText(RR.monthKey(last.d)))}</small>`, diff];
+                        return `<span class="val-actual">${RR.peso(last.p)}</span>` +
+                            `<small class="cell-note">${esc(monthText(RR.monthKey(last.d)))} · ${diff}</small>`;
                     })),
             }));
-            $("#kcTable").innerHTML = table(cols, rows);
+            $("#kcTable").innerHTML = `<p class="meta kc-table-note">Each cell shows the latest price and, under it, the difference from ${esc(kindLabel[base])}.</p>` +
+                table(cols, rows);
         };
 
-        // Kind buttons: at least one kind stays on.
+        // Place and kind buttons: at least one of each stays on, and up to 3 places.
         box.addEventListener("click", (e) => {
             const b = e.target.closest(".chip-toggle");
-            if (!b) return;
+            if (!b || b.disabled) return;
             const id = b.dataset.id;
-            const at = st.kinds.indexOf(id);
+            const isPlace = b.dataset.group === "place";
+            const list = isPlace ? st.places : st.kinds;
+            const order = isPlace ? placeIds : kinds;
+            const at = list.indexOf(id);
             if (at >= 0) {
-                if (st.kinds.length === 1) return;
-                st.kinds.splice(at, 1);
+                if (list.length === 1) return;
+                list.splice(at, 1);
             } else {
-                st.kinds.push(id);
-                st.kinds.sort((x, y) => kinds.indexOf(x) - kinds.indexOf(y));
+                if (isPlace && list.length >= MAX_PLACES) return;
+                list.push(id);
+                list.sort((x, y) => order.indexOf(x) - order.indexOf(y));
             }
-            save();
-            draw();
-        });
-
-        // Place dropdowns.
-        $("#kcPlace1").addEventListener("change", (e) => {
-            const second = st.places[1] && st.places[1] !== e.target.value ? [st.places[1]] : [];
-            st.places = [e.target.value].concat(second);
-            save();
-            draw();
-        });
-        $("#kcPlace2").addEventListener("change", (e) => {
-            st.places = e.target.value ? [st.places[0], e.target.value] : [st.places[0]];
             save();
             draw();
         });
@@ -958,8 +959,7 @@
                 `<div class="row"><div><h2>Compare Kinds of Rice</h2>` +
                 `<p class="meta">PHP per kg · ${esc(rangeText())} · These buttons change this chart only.</p></div></div>` +
                 `<div class="kc-filters">` +
-                `<div class="kc-group"><label class="kc-label" for="kcPlace1">Place</label><select class="kc-select" id="kcPlace1"></select>` +
-                `<label class="kc-label" for="kcPlace2">Compare with</label><select class="kc-select" id="kcPlace2"></select></div>` +
+                `<div class="kc-group"><span class="kc-label">Places</span><div class="kc-chips" id="kcPlaces" role="group" aria-label="Places to compare"></div></div>` +
                 `<div class="kc-group"><span class="kc-label">Kinds of rice</span><div class="kc-chips" id="kcKinds" role="group" aria-label="Kinds of rice to compare"></div></div>` +
                 `</div><p class="meta" id="kcHint"></p>` +
                 `<div id="kcCharts" class="kc-charts"><p class="meta">Loading…</p></div>` +
@@ -2065,7 +2065,7 @@
         { sel: "#locationSelect", up: ".filter", title: "Choose a place", text: "Start with the Philippines (national average) or pick another place. Every card, chart and table follows this choice." },
         { sel: "#commoditySelect", up: ".filter", title: "Choose the kind of rice", text: "Switch between Regular-Milled, Well-Milled and Special Rice." },
         { sel: "#dateBtn", title: "Set the dates", text: "Pick a start and end month. Charts and records show only this period." },
-        { sel: "#compareBtn", title: "Compare two places", text: "Add another place to see both lines on the chart and the price gap between them." },
+        { sel: "#compareBtn", title: "Compare Places", text: "Add up to 2 more places to see their lines on the chart and the price gaps between them." },
         { sel: "#view .grid.kpis", title: "Read the cards", text: "Green cards are actual PSA prices. Purple cards are estimates. Press the small \"i\" for a short explanation." },
         { sel: "#c-dash", up: ".card", title: "Read the chart", text: "The solid line is the actual price. The purple dashed part is the estimate. Point at the chart to see any month." },
         { sel: "#supportBtn", alt: "#navBtn", side: "right", title: "Need help later?", text: "Open Help and Support to replay this tour, read the glossary or send feedback." },
@@ -2380,7 +2380,7 @@
 
         loadPlaces();
         const linkPlaces = (params.get("place") || "").split(",").filter((id) => S.data.locations.some((l) => l.id === id));
-        if (linkPlaces.length) S.places = linkPlaces;
+        if (linkPlaces.length) S.places = [...new Set(linkPlaces)].slice(0, MAX_PLACES);
         renderCommodityControl();
         renderPlaceControls();
         renderSideData();
@@ -2409,6 +2409,23 @@
         },
         getRange() {
             return S.range;
+        },
+        // Used by the Location and Compare controls in js/topbar.js.
+        // The first place is the current location. Gaps are measured against the Philippines
+        // when it is on the chart, otherwise against the current location.
+        setPlaces(list) {
+            const ids = [...new Set(list || [])].slice(0, MAX_PLACES);
+            if (!ids.length) return;
+            const refId = C.REFERENCE_LOCATION || "Philippines";
+            S.reference = ids.includes(refId) ? refId : ids[0];
+            try { visit.setItem(REF_KEY, S.reference); } catch (e) { /* storage blocked */ }
+            setPlaces(ids);
+        },
+        getPlaces() {
+            return S.places ? S.places.slice() : [];
+        },
+        getAllPlaces() {
+            return S.data ? S.data.locations.map((l) => ({ id: l.id, label: l.label })) : [];
         },
         // Everything the top-bar search can find. Each item: { type, label, hint, keys, go() }.
         searchItems() {

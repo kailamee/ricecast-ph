@@ -1,5 +1,5 @@
 {
-  "trained_at_utc": "2026-12-11T18:28:18+00:00",
+  "trained_at_utc": "2026-12-14T10:05:10+00:00",
   "commodity": "Rice, Special, 1 KG",
   "data_first_month": "2018-01",
   "data_last_month": "2026-11",
@@ -330,6 +330,331 @@
           64.15,
           64.43,
           64.6
+        ]
+      }
+    },
+    "Bohol": {
+      "best": {
+        "model": "Naive (last price)",
+        "RMSE": 1.111896706405,
+        "MAE": 0.6474285714285717,
+        "naive_RMSE": 1.111896706405,
+        "improvement_vs_naive_pct": 0.0,
+        "beats_naive": false
+      },
+      "best_ml": "Random Forest Regression",
+      "metrics_h1_all": [
+        {
+          "model": "Naive (last price)",
+          "kind": "Baseline",
+          "MAE": 0.6474,
+          "RMSE": 1.1119,
+          "MAPE_%": 1.2038,
+          "n_tests": 70.0,
+          "RMSE_vs_naive": 1.0
+        },
+        {
+          "model": "Naive with drift",
+          "kind": "Baseline",
+          "MAE": 0.6602,
+          "RMSE": 1.1168,
+          "MAPE_%": 1.227,
+          "n_tests": 70.0,
+          "RMSE_vs_naive": 1.0044
+        },
+        {
+          "model": "Random Forest Regression",
+          "kind": "Machine learning",
+          "MAE": 0.7433,
+          "RMSE": 1.1815,
+          "MAPE_%": 1.3726,
+          "n_tests": 70.0,
+          "RMSE_vs_naive": 1.0626
+        },
+        {
+          "model": "Exponential smoothing (damped trend)",
+          "kind": "Statistical",
+          "MAE": 0.7049,
+          "RMSE": 1.2371,
+          "MAPE_%": 1.3053,
+          "n_tests": 70.0,
+          "RMSE_vs_naive": 1.1126
+        },
+        {
+          "model": "Linear Regression",
+          "kind": "Machine learning",
+          "MAE": 0.8382,
+          "RMSE": 1.3106,
+          "MAPE_%": 1.5597,
+          "n_tests": 70.0,
+          "RMSE_vs_naive": 1.1787
+        },
+        {
+          "model": "Seasonal naive (same month last year)",
+          "kind": "Baseline",
+          "MAE": 3.6901,
+          "RMSE": 4.9303,
+          "MAPE_%": 6.6738,
+          "n_tests": 70.0,
+          "RMSE_vs_naive": 4.4341
+        }
+      ],
+      "metrics_h1_last12": [
+        {
+          "model": "Naive with drift",
+          "kind": "Baseline",
+          "MAE": 1.0021,
+          "RMSE": 1.3854,
+          "MAPE_%": 1.6926,
+          "n_tests": 12.0,
+          "RMSE_vs_naive": 0.9915
+        },
+        {
+          "model": "Naive (last price)",
+          "kind": "Baseline",
+          "MAE": 0.9942,
+          "RMSE": 1.3973,
+          "MAPE_%": 1.6789,
+          "n_tests": 12.0,
+          "RMSE_vs_naive": 1.0
+        },
+        {
+          "model": "Exponential smoothing (damped trend)",
+          "kind": "Statistical",
+          "MAE": 1.0321,
+          "RMSE": 1.4222,
+          "MAPE_%": 1.7429,
+          "n_tests": 12.0,
+          "RMSE_vs_naive": 1.0178
+        },
+        {
+          "model": "Linear Regression",
+          "kind": "Machine learning",
+          "MAE": 1.1775,
+          "RMSE": 1.6743,
+          "MAPE_%": 1.9856,
+          "n_tests": 12.0,
+          "RMSE_vs_naive": 1.1982
+        },
+        {
+          "model": "Random Forest Regression",
+          "kind": "Machine learning",
+          "MAE": 1.264,
+          "RMSE": 1.7113,
+          "MAPE_%": 2.1368,
+          "n_tests": 12.0,
+          "RMSE_vs_naive": 1.2247
+        },
+        {
+          "model": "Seasonal naive (same month last year)",
+          "kind": "Baseline",
+          "MAE": 3.0792,
+          "RMSE": 3.4174,
+          "MAPE_%": 5.2043,
+          "n_tests": 12.0,
+          "RMSE_vs_naive": 2.4456
+        }
+      ],
+      "metrics_by_horizon": {
+        "1": [
+          {
+            "model": "Naive (last price)",
+            "kind": "Baseline",
+            "MAE": 0.6474,
+            "RMSE": 1.1119,
+            "MAPE_%": 1.2038,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.0
+          },
+          {
+            "model": "Naive with drift",
+            "kind": "Baseline",
+            "MAE": 0.6602,
+            "RMSE": 1.1168,
+            "MAPE_%": 1.227,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.0044
+          },
+          {
+            "model": "Random Forest Regression",
+            "kind": "Machine learning",
+            "MAE": 0.7433,
+            "RMSE": 1.1815,
+            "MAPE_%": 1.3726,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.0626
+          },
+          {
+            "model": "Exponential smoothing (damped trend)",
+            "kind": "Statistical",
+            "MAE": 0.7049,
+            "RMSE": 1.2371,
+            "MAPE_%": 1.3053,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.1126
+          },
+          {
+            "model": "Linear Regression",
+            "kind": "Machine learning",
+            "MAE": 0.8382,
+            "RMSE": 1.3106,
+            "MAPE_%": 1.5597,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.1787
+          },
+          {
+            "model": "Seasonal naive (same month last year)",
+            "kind": "Baseline",
+            "MAE": 3.6901,
+            "RMSE": 4.9303,
+            "MAPE_%": 6.6738,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 4.4341
+          }
+        ],
+        "2": [
+          {
+            "model": "Naive (last price)",
+            "kind": "Baseline",
+            "MAE": 0.9623,
+            "RMSE": 1.5651,
+            "MAPE_%": 1.7771,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.0
+          },
+          {
+            "model": "Naive with drift",
+            "kind": "Baseline",
+            "MAE": 0.9668,
+            "RMSE": 1.5789,
+            "MAPE_%": 1.7875,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.0088
+          },
+          {
+            "model": "Random Forest Regression",
+            "kind": "Machine learning",
+            "MAE": 1.0967,
+            "RMSE": 1.6047,
+            "MAPE_%": 2.0209,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.0253
+          },
+          {
+            "model": "Exponential smoothing (damped trend)",
+            "kind": "Statistical",
+            "MAE": 1.0429,
+            "RMSE": 1.7851,
+            "MAPE_%": 1.9184,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.1406
+          },
+          {
+            "model": "Linear Regression",
+            "kind": "Machine learning",
+            "MAE": 1.2566,
+            "RMSE": 1.9028,
+            "MAPE_%": 2.3256,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 1.2158
+          },
+          {
+            "model": "Seasonal naive (same month last year)",
+            "kind": "Baseline",
+            "MAE": 3.713,
+            "RMSE": 4.951,
+            "MAPE_%": 6.6851,
+            "n_tests": 70.0,
+            "RMSE_vs_naive": 3.1634
+          }
+        ],
+        "3": [
+          {
+            "model": "Naive (last price)",
+            "kind": "Baseline",
+            "MAE": 1.2322,
+            "RMSE": 1.9581,
+            "MAPE_%": 2.2466,
+            "n_tests": 69.0,
+            "RMSE_vs_naive": 1.0
+          },
+          {
+            "model": "Naive with drift",
+            "kind": "Baseline",
+            "MAE": 1.2827,
+            "RMSE": 1.9865,
+            "MAPE_%": 2.3481,
+            "n_tests": 69.0,
+            "RMSE_vs_naive": 1.0145
+          },
+          {
+            "model": "Random Forest Regression",
+            "kind": "Machine learning",
+            "MAE": 1.4661,
+            "RMSE": 2.0404,
+            "MAPE_%": 2.69,
+            "n_tests": 69.0,
+            "RMSE_vs_naive": 1.042
+          },
+          {
+            "model": "Exponential smoothing (damped trend)",
+            "kind": "Statistical",
+            "MAE": 1.3052,
+            "RMSE": 2.2017,
+            "MAPE_%": 2.3713,
+            "n_tests": 69.0,
+            "RMSE_vs_naive": 1.1244
+          },
+          {
+            "model": "Linear Regression",
+            "kind": "Machine learning",
+            "MAE": 1.7029,
+            "RMSE": 2.3781,
+            "MAPE_%": 3.14,
+            "n_tests": 69.0,
+            "RMSE_vs_naive": 1.2144
+          },
+          {
+            "model": "Seasonal naive (same month last year)",
+            "kind": "Baseline",
+            "MAE": 3.7126,
+            "RMSE": 4.9664,
+            "MAPE_%": 6.6648,
+            "n_tests": 69.0,
+            "RMSE_vs_naive": 2.5363
+          }
+        ]
+      },
+      "all_model_forecasts": {
+        "Naive (last price)": [
+          60.81,
+          60.81,
+          60.81
+        ],
+        "Naive with drift": [
+          60.91,
+          61.0,
+          61.1
+        ],
+        "Seasonal naive (same month last year)": [
+          56.45,
+          57.43,
+          58.35
+        ],
+        "Exponential smoothing (damped trend)": [
+          60.87,
+          60.92,
+          60.96
+        ],
+        "Linear Regression": [
+          60.77,
+          60.62,
+          60.58
+        ],
+        "Random Forest Regression": [
+          60.73,
+          60.91,
+          61.14
         ]
       }
     },

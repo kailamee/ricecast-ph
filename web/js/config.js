@@ -27,7 +27,8 @@ window.CONFIG = {
   // Optional display settings. The key must equal the location name used in the data.
   LOCATIONS: {
     "Philippines": { label: "Philippines", note: "National average", color: "#1F6B35" },
-    "Cebu": { label: "Cebu", note: "Province", color: "#D99A00" }
+      "Cebu": { label: "Cebu", note: "Province", color: "#D99A00" },
+      "Bohol": { label: "Bohol", note: "Province", color: "#C0392B" }
   },
 
   // Colours for places that are not listed above (assigned in order).

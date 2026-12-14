@@ -3145,6 +3145,19 @@ body.app .kc-charts {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    body.app .kc-charts.three {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+        body.app .kc-charts.three .kc-chart {
+            height: 250px;
+        }
+
+    body.app .chip-toggle:disabled {
+        opacity: .45;
+        cursor: not-allowed;
+    }
+
 body.app .kc-panel {
     min-width: 0;
     margin: 0;
@@ -3170,6 +3183,12 @@ body.app .kc-key {
 
 body.app #kcTable {
     margin-top: 12px;
+}
+
+@media (max-width: 1180px) {
+    body.app .kc-charts.three {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 900px) {

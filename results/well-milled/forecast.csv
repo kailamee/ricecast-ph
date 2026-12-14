@@ -5,6 +5,12 @@ Philippines,selected,3,2027-02-01,Random Forest Regression,55.85,53.31,59.74
 Philippines,best_ml,1,2026-12-01,Random Forest Regression,55.71,55.18,56.86
 Philippines,best_ml,2,2027-01-01,Random Forest Regression,55.78,54.38,57.75
 Philippines,best_ml,3,2027-02-01,Random Forest Regression,55.85,53.31,59.74
+Bohol,selected,1,2026-12-01,Naive (last price),57.13,55.97,58.57
+Bohol,selected,2,2027-01-01,Naive (last price),57.13,55.96,59.71
+Bohol,selected,3,2027-02-01,Naive (last price),57.13,55.57,60.29
+Bohol,best_ml,1,2026-12-01,Random Forest Regression,56.86,55.39,58.42
+Bohol,best_ml,2,2027-01-01,Random Forest Regression,57.2,55.54,59.43
+Bohol,best_ml,3,2027-02-01,Random Forest Regression,57.67,55.27,60.73
 Cebu,selected,1,2026-12-01,Naive (last price),56.83,55.15,58.78
 Cebu,selected,2,2027-01-01,Naive (last price),56.83,54.3,60.39
 Cebu,selected,3,2027-02-01,Naive (last price),56.83,52.72,61.78

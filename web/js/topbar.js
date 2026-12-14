@@ -1,5 +1,5 @@
-/* Dashboard top bar: wiring only. Uses the controls app.js already renders (#headline, #addPlace,
-   #places, #refSel, #view) and window.RICECAST.setRange for the date range.
+/* Dashboard top bar: wiring only. Uses the controls app.js already renders (#places, #view)
+   and window.RICECAST for the places (setPlaces, getPlaces) and the date range (setRange).
    No calculation is done here. Load after app.js. */
 (function () {
     "use strict";
@@ -85,100 +85,68 @@
     });
     document.addEventListener("keydown", (e) => { if (e.key === "Escape") closePops(); });
 
-    /* 2. Location: the current location (headline). Choosing one keeps the compare choice. */
-    const loc = $("#locationSelect"), head = $("#headline"), addPlace = $("#addPlace"), refSel = $("#refSel");
-    const places = $("#places"), cmpSel = $("#compareSelect"), currentLoc = $("#currentLoc");
-    let compareTarget = "";
+    /* 2. Location and Compare.
+       "Current Location" shows one place. "Compare Against" adds more places to the chart,
+       up to 3 places in total. Each place under "Shown on the Chart" has an × to remove it.
+       The places are read and changed through window.RICECAST (js/app.js). */
+    const MAX_PLACES = 3;
+    const loc = $("#locationSelect"), places = $("#places"), cmpSel = $("#compareSelect"), currentLoc = $("#currentLoc");
+    const api = () => window.RICECAST || null;
+    const shownIds = () => (api() && api().getPlaces ? api().getPlaces() : []);
 
-    const currentId = () => (head && head.value) || "";
-    const selectedIds = () => places ? [...places.querySelectorAll(".chip")].map((b) => b.dataset.id) : [];
-    const labelOf = (id) => {
-        const o = loc ? [...loc.options].find((x) => x.value === id) : null;
-        return o ? o.textContent : id;
-    };
-
-    function syncLocations() {
-        if (!loc) return;
-        const seen = new Map();
-        [head, addPlace].forEach((sel) => {
-            if (!sel) return;
-            [...sel.options].forEach((o) => { if (o.value && !seen.has(o.value)) seen.set(o.value, o.textContent); });
-        });
-        // The Philippines (reference) first, then the other places A to Z.
+    /* Every place in the data: the Philippines (reference) first, then the other places A to Z. */
+    function allPlaces() {
+        const list = api() && api().getAllPlaces ? api().getAllPlaces() : [];
         const refId = (window.CONFIG && window.CONFIG.REFERENCE_LOCATION) || "Philippines";
-        const items = [...seen.entries()].sort((a, b) =>
-            (a[0] === refId ? -1 : b[0] === refId ? 1 : a[1].localeCompare(b[1])));
-        const current = currentId() || (items[0] ? items[0][0] : "");
-        loc.replaceChildren(...items.map(([v, t]) => new Option(t, v)));
+        return list.slice().sort((a, b) =>
+            (a.id === refId ? -1 : b.id === refId ? 1 : a.label.localeCompare(b.label)));
+    }
+    const labelOf = (id) => (allPlaces().find((p) => p.id === id) || { label: id }).label;
+
+    /* Keeps "Current Location" and the "Compare Against" list in step with the chart. */
+    function syncPlaces() {
+        const list = allPlaces();
+        if (!loc || !list.length) return;
+        const shown = shownIds();
+        const current = shown[0] || list[0].id;
+
+        loc.replaceChildren(...list.map((p) => new Option(p.label, p.id)));
         loc.value = current;
-        syncCompare();
-    }
+        if (currentLoc) currentLoc.textContent = labelOf(current);
 
-    /* Keeps "Current location" and the "Compare against" list in step with the page */
-    function syncCompare() {
-        const cur = currentId();
-        if (currentLoc) currentLoc.textContent = cur ? labelOf(cur) : "—";
-        if (!cmpSel || !loc) return;
-        const others = [...loc.options].filter((o) => o.value !== cur);
-        cmpSel.replaceChildren(new Option("No comparison", ""), ...others.map((o) => new Option(o.textContent, o.value)));
-        cmpSel.value = compareTarget && others.some((o) => o.value === compareTarget) ? compareTarget : "";
-    }
-
-    /* Shows exactly two places: the current one and the one chosen in "Compare against" */
-    function applyCompare(target) {
-        const cur = currentId();
-        let guard = 0;
-        while (guard++ < 200) {
-            const extra = selectedIds().find((id) => id !== cur);
-            if (!extra) break;
-            const chip = [...places.querySelectorAll(".chip")].find((b) => b.dataset.id === extra);
-            if (!chip) break;
-            chip.click();                                   // app.js removes the chip
+        if (cmpSel) {
+            const left = list.filter((p) => !shown.includes(p.id));
+            const full = shown.length >= MAX_PLACES;
+            const first = full ? "Up to 3 Places" : left.length ? "Add a Place…" : "No More Places";
+            cmpSel.replaceChildren(new Option(first, ""), ...(full ? [] : left.map((p) => new Option(p.label, p.id))));
+            cmpSel.value = "";
+            cmpSel.disabled = full || !left.length;
         }
-        const other = target && target !== cur ? target : "";
-        if (other && addPlace) {
-            addPlace.value = other;
-            addPlace.dispatchEvent(new Event("change"));    // app.js adds the place
-        }
-        const ref = other || cur;
-        if (refSel && ref && refSel.value !== ref) {
-            refSel.value = ref;
-            refSel.dispatchEvent(new Event("change"));      // app.js: gap reference
-        }
-        compareTarget = other;
-        syncCompare();
     }
 
     if (loc) {
+        // A new current location replaces the old one. Places added with "Compare Against" stay.
         loc.addEventListener("change", () => {
             const id = loc.value;
-            if (!head || !id) return;
-            if (compareTarget === id) compareTarget = "";
-            const inHeadline = [...head.options].some((o) => o.value === id);
-            if (!inHeadline && addPlace) {
-                addPlace.value = id;
-                addPlace.dispatchEvent(new Event("change"));
-            }
-            head.value = id;
-            head.dispatchEvent(new Event("change"));
-            if (compareTarget) applyCompare(compareTarget);
-            syncCompare();
+            if (!id || !api() || !api().setPlaces) return;
+            api().setPlaces([id, ...shownIds().slice(1).filter((p) => p !== id)]);
         });
-        ["#headline", "#addPlace"].forEach((sel) => {
-            const el = $(sel);
-            if (el) new MutationObserver(syncLocations).observe(el, { childList: true });
-        });
-        if (places) {
-            new MutationObserver(() => {
-                if (compareTarget && !selectedIds().includes(compareTarget)) compareTarget = "";
-                syncCompare();
-            }).observe(places, { childList: true });
-        }
-        syncLocations();
     }
     if (cmpSel) {
-        cmpSel.addEventListener("change", () => applyCompare(cmpSel.value));
+        // Adds the chosen place next to the ones already on the chart.
+        cmpSel.addEventListener("change", () => {
+            const id = cmpSel.value;
+            const shown = shownIds();
+            if (!id || !api() || !api().setPlaces || shown.includes(id) || shown.length >= MAX_PLACES) return;
+            api().setPlaces([...shown, id]);
+        });
     }
+    // app.js redraws the place buttons whenever the places change.
+    ["#places", "#addPlace"].forEach((sel) => {
+        const el = $(sel);
+        if (el) new MutationObserver(syncPlaces).observe(el, { childList: true });
+    });
+    syncPlaces();
 
     /* 3. Date range: a Year list and a Month list for "From" and for "To".
    Changes the dashboard chart through window.RICECAST. Month keys are "YYYY-MM". */

@@ -8,7 +8,7 @@
     <meta name="theme-color" content="#14532F">
     <meta property="og:title" content="RICECAST-PH | Rice Price Analysis and Forecasting">
     <meta property="og:description" content="Official PSA monthly rice prices for the Philippines, with a tested next-month estimate.">
-    <meta property="og:image" content="images/logo.png">
+    <meta property="og:image" content="https://ricecast-ph.netlify.app/images/logo.png">
     <link rel="icon" type="image/png" href="images/logo.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -255,32 +255,32 @@
             <button class="close-btn" type="button" id="fbClose" data-i18n-aria="closeAria" aria-label="Close">×</button>
         </div>
         <form class="fb-form" id="fbForm" novalidate>
-            <label>
-                <span data-i18n="fbTopic">Topic</span>
-                <select id="fbTopicSel">
-                    <option value="Wrong or missing number" data-i18n="fbT1">Wrong or missing number</option>
-                    <option value="Page not working" data-i18n="fbT2">Page not working</option>
-                    <option value="Suggestion" data-i18n="fbT3">Suggestion</option>
-                    <option value="Question" data-i18n="fbT4">Question</option>
-                    <option value="Other" data-i18n="fbT5">Other</option>
-                </select>
-            </label>
-            <label>
-                <span data-i18n="fbMsg">Message</span>
-                <textarea id="fbMsgBox" rows="5" maxlength="2000" required></textarea>
-            </label>
-            <label>
-                <span data-i18n="fbEmail">Your email (optional, only if you want a reply)</span>
-                <input id="fbEmailBox" type="email" autocomplete="email">
-            </label>
-            <input type="checkbox" id="fbTrap" class="fb-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
-            <p class="fb-note" data-i18n="fbNote">Your message is sent to the RICECAST-PH team by email. Do not include passwords or other private information.</p>
-            <div class="fb-actions">
-                <button class="btn btn-primary" id="fbSendBtn" type="submit" data-i18n="fbSend">Send</button>
-                <p class="fb-status" id="fbStatusText" role="status" aria-live="polite"></p>
-            </div>
-        </form>
-    </dialog>
+                    <label>
+                        <span data-i18n="fbTopic">Topic</span>
+                        <select id="fbTopicSel">
+                            <option value="Wrong or missing number" data-i18n="fbT1">Wrong or missing number</option>
+                            <option value="Page not working" data-i18n="fbT2">Page not working</option>
+                            <option value="Suggestion" data-i18n="fbT3">Suggestion</option>
+                            <option value="Question" data-i18n="fbT4">Question</option>
+                            <option value="Other" data-i18n="fbT5">Other</option>
+                        </select>
+                    </label>
+                    <label>
+                        <span data-i18n="fbMsg">Message</span>
+                        <textarea id="fbMsgBox" rows="5" maxlength="2000" required></textarea>
+                    </label>
+                    <label>
+                        <span data-i18n="fbEmail">Your email (optional, only if you want a reply)</span>
+                        <input id="fbEmailBox" type="email" autocomplete="email">
+                    </label>
+                    <input type="checkbox" id="fbTrap" class="fb-trap" tabindex="-1" autocomplete="off" aria-hidden="true">
+                    <p class="fb-note" data-i18n="fbNote">Your message is sent to the RICECAST-PH team by email. Do not include passwords or other private information.</p>
+                    <div class="fb-actions">
+                        <button class="btn btn-primary" id="fbSendBtn" type="submit" data-i18n="fbSend">Send</button>
+                        <p class="fb-status" id="fbStatusText" role="status" aria-live="polite"></p>
+                    </div>
+            </form>
+</dialog>
 
     <!-- Shown after feedback is sent: closed with OK or × -->
     <dialog class="done-dialog" id="fbDoneDialog" aria-labelledby="fbDoneTitle" aria-describedby="fbDoneText">
@@ -293,7 +293,7 @@
         </form>
     </dialog>
 
-    <script src="js/config.js?v=13"></script>
+    <script src="js/config.js?v=14"></script>
     <script src="js/overview.js?v=13"></script>
 </body>
 </html>

@@ -1,13 +1,13 @@
 # RICECAST-PH
 
-**Rice Price Analysis and Forecasting for the Philippines and Cebu**
+**Rice Price Analysis and Forecasting for the Philippines, Bohol and Cebu**
 
 RICECAST-PH is a web application that turns official Philippine Statistics Authority (PSA) monthly retail prices of rice into charts, place comparisons, trend labels, and estimates for the next 3 months. It covers three kinds of rice from the same PSA table: **regular-milled, well-milled, and special rice (1 kg)**. Each estimate comes from a model that was tested against past data. The project uses no generative AI and no external AI API.
 
 - **Team:** Kyla May Mangubat and Alien Rey Largo, BSIT 3-B
 - **Track:** Web Development Application with AI (machine-learning prediction model)
 - **Development:** first experiment with Linear Regression in Google Colab; the final pipeline is in `scripts/` and `ricecast/`
-- **Live application:** add the URL here after deployment
+- **Live application:** https://ricecast-ph.netlify.app
 - **Repository:** https://github.com/kailamee/ricecast-ph
 
 ## What the Project Does
@@ -30,29 +30,33 @@ Each visit from the home page starts the dashboard on the Philippines and asks o
 
 ### Top bar controls
 
-- **Location** sets the headline place that the dashboard numbers describe.
+- **Location** sets the one place that the dashboard numbers describe (the current location). Choosing another place replaces it.
 - **Commodity** (leaf icon) chooses the kind of rice: regular-milled, well-milled, or special. Every page, the CSV download and the printed report follow this choice. The choice is remembered on the next visit.
 - **Date range** sets the period shown on the dashboard chart, with a separate Year and Month for *From* and *To*. The headline values always use the newest month.
-- **Compare** shows the current location next to a second place chosen in *Compare against*. The gap column measures the difference against the reference place (the Philippines national average by default).
-- The badge on the right shows **Live data** when prices come from the database, or **Saved copy** when the website uses the exported copy of the same PSA records.
+- **Compare** adds up to 2 more places to the current location with *Compare Against* (3 places at most). Each place under *Shown on the Chart* has an × to remove it. The gap column measures the difference against the Philippines when it is shown, otherwise against the current location.
+- **Compare Kinds of Rice** (dashboard) has its own place buttons (1 to 3 places) and kind buttons. Each place gets its own small chart, all on the same price scale.
+- The badge on the right shows **Live Data** when prices come from the database, or **Saved copy** when the website uses the exported copy of the same PSA records.
 
 ## Method in Brief
 
-1. **Data:** PSA OpenSTAT, *Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period* (2018-based series). Three commodities: Rice, Regular-Milled, 1 KG; Rice, Well-Milled, 1 KG; Rice, Special, 1 KG. The current download covers the Philippines and Cebu, January 2018 to November 2026: 107 monthly records per place and kind of rice, **642 records in total**.
+1. **Data:** PSA OpenSTAT, *Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period* (2018-based series). Three commodities: Rice, Regular-Milled, 1 KG; Rice, Well-Milled, 1 KG; Rice, Special, 1 KG. The current download covers the Philippines and the two provinces of Central Visayas (Region VII), Bohol and Cebu, January 2018 to November 2026: 107 monthly records per place and kind of rice, **963 records in total**.
 2. **Checks:** missing months, duplicate rows, zero or negative prices, and month-to-month changes above 15% are checked by `scripts/prepare_data.py` for each kind of rice. PSA "Annual" columns and unpublished months (shown as `.`) are excluded. Large changes are flagged and kept, not removed.
 3. **Models:** Naive (last price), Naive with drift, Seasonal naive, damped-trend exponential smoothing, Linear Regression, and Random Forest Regression (scikit-learn). The machine-learning models predict the monthly price change from earlier changes, three- and six-month momentum, and the calendar month.
 4. **Testing:** walk-forward backtest for every place and kind of rice. Each model is trained only on months before each forecast. Testing starts after 36 months, giving 70 one-month test forecasts per series. Nothing is shuffled.
-5. **Selection:** for each place and kind of rice, the model with the lowest one-month RMSE is used. A machine-learning model is used only if it beats the last-price baseline. For Cebu, no model beat the baseline for any kind of rice, so the baseline is used.
+5. **Selection:** for each place and kind of rice, the model with the lowest one-month RMSE is used. A machine-learning model is used only if it beats the last-price baseline. For Bohol and Cebu, no model beat the baseline for any kind of rice, so the baseline is used.
 
 Verified results (`results/summary.json`, `results/well-milled/summary.json`, `results/special/summary.json`):
 
 | Rice | Place | Selected model | MAE | RMSE | MAPE | Baseline RMSE | Estimate for Dec 2026 |
 |---|---|---|---:|---:|---:|---:|---:|
 | Regular-milled | Philippines | Random Forest Regression | 0.537 | 0.932 | 1.17% | 1.050 | ₱49.87 |
+| Regular-milled | Bohol | Naive (last price) | 1.102 | 1.687 | 2.42% | 1.687 | ₱53.41 |
 | Regular-milled | Cebu | Naive (last price) | 1.008 | 1.558 | 2.17% | 1.558 | ₱49.37 |
 | Well-milled | Philippines | Random Forest Regression | 0.526 | 0.946 | 1.02% | 1.079 | ₱55.71 |
+| Well-milled | Bohol | Naive (last price) | 0.848 | 1.152 | 1.70% | 1.152 | ₱57.13 |
 | Well-milled | Cebu | Naive (last price) | 1.230 | 2.266 | 2.29% | 2.266 | ₱56.83 |
 | Special | Philippines | Random Forest Regression | 0.447 | 0.769 | 0.74% | 0.897 | ₱64.15 |
+| Special | Bohol | Naive (last price) | 0.647 | 1.112 | 1.20% | 1.112 | ₱60.81 |
 | Special | Cebu | Naive (last price) | 1.550 | 3.278 | 1.54% | 3.278 | ₱89.89 |
 
 For the national series, Random Forest Regression had 11% to 15% lower RMSE than the last-price baseline. These are estimates from past prices. They are not guaranteed market prices.
@@ -150,18 +154,18 @@ Expected test results: `pytest` reports 14 passed, and each smoke test ends with
 
 The website reads historical prices from the Supabase table `rice_historical_prices`, one kind of rice at a time (`commodity` column). Forecasts and model results come from the exported files in `web/data/`, so the website always matches the verified pipeline output.
 
-When PSA publishes a new month:
+When PSA publishes a new month (on Windows, use the project's own Python in `.venv`):
 
 1. Download the new CSV from PSA OpenSTAT (same table and settings) and replace `data/2M4ARN01.csv`.
 2. Run the four scripts in order:
    ```powershell
-   py scripts\prepare_data.py data\2M4ARN01.csv
-   py scripts\train.py
-   py scripts\export_web_data.py
-   py scripts\export_supabase_commodities.py
+   .\.venv\Scripts\python.exe scripts\prepare_data.py data\2M4ARN01.csv
+   .\.venv\Scripts\python.exe scripts\train.py
+   .\.venv\Scripts\python.exe scripts\export_web_data.py
+   .\.venv\Scripts\python.exe scripts\export_supabase_commodities.py
    ```
-3. Open `results/supabase_new_commodities.sql`, paste it into the Supabase SQL Editor, and run it as the project owner. It adds new months for all three kinds of rice, corrects any price PSA revised, and refreshes the forecast rows. Running it twice does no harm, and it stops without changes if the database is not set up as expected.
-4. Commit and push to GitHub, then redeploy the website.
+3. Open `results/supabase_new_commodities.sql`, paste it into the Supabase SQL Editor, and run it as the project owner **before** pushing. It adds new months for every place and kind of rice, corrects any price PSA revised, and refreshes the forecast rows. Running it twice does no harm, and it stops without changes if the database is not set up as expected.
+4. Run `py verify_supabase.py`, then commit and push to GitHub. Netlify redeploys the website.
 
 Public users can only read these tables.
 

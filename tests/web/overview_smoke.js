@@ -135,7 +135,8 @@ const est = (kind, place) => forecasts.commodities[kind].locations[place].horizo
     assert.ok(!rows.includes("Cebu"), "the home page shows the Philippines only; other places are compared in the dashboard");
     assert.ok(rows.includes(peso(est("regular", "Philippines"))), "regular-milled estimate must show");
     assert.equal(p.groups[".js-latest"][0].textContent, "Nov 2026", "latest month must show");
-    assert.equal(p.groups[".js-records"][0].textContent, "642", "record count must come from the data");
+    const recordCount = Object.values(prices.commodities).reduce((n, c) => n + Object.values(c.locations).reduce((m, rows) => m + rows.length, 0), 0);
+    assert.equal(p.groups[".js-records"][0].textContent, recordCount.toLocaleString("en-US"), "record count must come from the data");
     assert.equal(p.id("faqMae").textContent, "₱0.54", "accuracy figure must come from model_metrics.json");
     assert.equal(p.id("csvBtn").disabled, false, "CSV button must be enabled once data loads");
     assert.ok(p.id("sourceNote").hidden, "no saved-copy note when the database answers");
@@ -147,7 +148,7 @@ const est = (kind, place) => forecasts.commodities[kind].locations[place].horizo
         assert.ok(rows.includes(peso(last(kind, "Philippines"))) && !rows.includes("Cebu"), `${kind} national price must show, Philippines only`);
         assert.ok(rows.includes(peso(est(kind, "Philippines"))), `${kind} estimate must show`);
     }
-    console.log("ok  latest prices, estimates, 642 records, accuracy ₱0.54, kind switch for all 3 kinds of rice");
+    console.log("ok  latest prices, estimates, record count, accuracy ₱0.54, kind switch for all 3 kinds of rice");
 
     /* ---------- 4. language switch ---------- */
     p.id("langMenu")._fire("click", { target: p.langBtns[1] });

@@ -94,7 +94,7 @@ def test_commodities_section_matches_top_level():
         assert obj["commodities"]["regular"]["locations"] == obj["locations"], name
         for key, c in obj["commodities"].items():
             assert c["label"] == config.COMMODITIES[key]["label"]
-            assert set(c["locations"]) == {"Philippines", "Cebu"}, f"{name} {key}"
+            assert {"Philippines", "Cebu"} <= set(c["locations"]), f"{name} {key}"
 
 
 def test_every_kind_has_107_months():

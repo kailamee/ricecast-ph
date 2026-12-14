@@ -1,8 +1,8 @@
 # RICECAST-PH
 
-**Rice Price Analysis and Forecasting for the Philippines and Cebu**
+**Rice Price Analysis and Forecasting for the Philippines, Bohol and Cebu**
 
-RICECAST-PH is a web application that turns official Philippine Statistics Authority (PSA) monthly retail prices of rice into charts, place comparisons, trend labels, and one-month-ahead estimates. It covers three kinds of rice: **regular-milled, well-milled, and special rice (1 kg)**. Each estimate comes from a model tested against historical data.
+RICECAST-PH is a web application that turns official Philippine Statistics Authority (PSA) monthly retail prices of rice into charts, place comparisons, trend labels, and estimates for the next 3 months. It covers three kinds of rice: **regular-milled, well-milled, and special rice (1 kg)**. Each estimate comes from a model tested against historical data.
 
 The project uses machine learning and statistical forecasting methods. It does not use generative AI or an external AI API.
 
@@ -36,7 +36,7 @@ The project uses machine learning and statistical forecasting methods. It does n
 
 Rice is one of the Philippines' most important staple commodities. Changes in its retail price affect household expenses and food affordability.
 
-RICECAST-PH addresses the need for accessible rice price information by collecting and analyzing historical retail prices from PSA OpenSTAT. It provides users with an overview of rice price movements in the Philippines and Cebu and uses tested forecasting methods to estimate future prices.
+RICECAST-PH addresses the need for accessible rice price information by collecting and analyzing historical retail prices from PSA OpenSTAT. It provides users with an overview of rice price movements in the Philippines, Bohol and Cebu and uses tested forecasting methods to estimate future prices.
 
 The application combines data processing, statistical analysis, interactive visualization, and machine learning in one web-based platform.
 
@@ -83,9 +83,9 @@ The Dashboard includes:
 
 ### Location Comparison
 
-Users can compare the selected location with another available location.
+Users can add up to 2 more places to the selected location with **Compare Against**, for a maximum of 3 places.
 
-The comparison displays both locations on the price chart and shows their latest prices and price difference.
+Every place under **Shown on the Chart** appears on the price chart with its latest price and price difference. Each place has an × to remove it.
 
 ### Rice Type Price Comparison
 
@@ -94,7 +94,7 @@ The Dashboard also includes a separate **Rice Type Price Comparison** section.
 This feature allows users to:
 
 - Compare regular-milled, well-milled, and special rice in one chart.
-- Select either the Philippines or Cebu independently of the main location and commodity controls.
+- Select 1 to 3 places (Philippines, Bohol, Cebu) with place buttons, independently of the main location and commodity controls. Each place gets its own small chart on the same price scale.
 - View the monthly price history of all three rice types.
 - See the latest price of each rice type.
 - View the price ranking from most expensive to least expensive.
@@ -103,14 +103,14 @@ The comparison uses the same historical PSA data and date-range selection as the
 
 ### Top Bar Controls
 
-- **Location:** Selects the location represented by the Dashboard headline values.
+- **Location:** Selects the one location represented by the Dashboard headline values. Choosing another place replaces it.
 - **Commodity:** Selects regular-milled, well-milled, or special rice. The selection controls the main commodity displayed across the application.
 - **Date Range:** Filters the historical price chart.
-- **Compare:** Allows users to compare the selected location against another location.
+- **Compare:** Adds up to 2 more places to the selected location (3 places at most).
 - **Language:** Switches the application between English and Filipino.
 - **Data Status:** Indicates whether the application is using live database data or the saved copy.
 
-The Rice Type Price Comparison has its own location selector and does not change the main commodity selection.
+The Rice Type Price Comparison has its own place buttons and does not change the main commodity selection.
 
 ## 4. Data Source and Dataset
 
@@ -124,12 +124,12 @@ The Rice Type Price Comparison has its own location selector and does not change
 |---|---|
 | Commodities | Regular-Milled, Well-Milled, and Special Rice |
 | Unit | 1 kilogram |
-| Locations | Philippines and Cebu |
+| Locations | Philippines, Bohol and Cebu (the two provinces of Central Visayas, Region VII) |
 | Frequency | Monthly |
 | Price Unit | Philippine Peso (PHP) per kilogram |
 | Historical Coverage | January 2018 – November 2026 |
 | Records per Commodity and Location | 107 |
-| Total Historical Records | 642 |
+| Total Historical Records | 963 |
 
 The dataset contains 107 monthly observations for each commodity and location.
 
@@ -199,15 +199,18 @@ The following are the December 2026 forecast results generated by the current ve
 | Rice | Location | Selected Model | MAE | RMSE | MAPE | Baseline RMSE | December 2026 Estimate |
 |---|---|---|---:|---:|---:|---:|---:|
 | Regular-Milled | Philippines | Random Forest Regression | 0.537 | 0.932 | 1.17% | 1.050 | ₱49.87 |
+| Regular-Milled | Bohol | Naive (Last Price) | 1.102 | 1.687 | 2.42% | 1.687 | ₱53.41 |
 | Regular-Milled | Cebu | Naive (Last Price) | 1.008 | 1.558 | 2.17% | 1.558 | ₱49.37 |
 | Well-Milled | Philippines | Random Forest Regression | 0.526 | 0.946 | 1.02% | 1.079 | ₱55.71 |
+| Well-Milled | Bohol | Naive (Last Price) | 0.848 | 1.152 | 1.70% | 1.152 | ₱57.13 |
 | Well-Milled | Cebu | Naive (Last Price) | 1.230 | 2.266 | 2.29% | 2.266 | ₱56.83 |
 | Special | Philippines | Random Forest Regression | 0.447 | 0.769 | 0.74% | 0.897 | ₱64.15 |
+| Special | Bohol | Naive (Last Price) | 0.647 | 1.112 | 1.20% | 1.112 | ₱60.81 |
 | Special | Cebu | Naive (Last Price) | 1.550 | 3.278 | 1.54% | 3.278 | ₱89.89 |
 
 For the Philippines, Random Forest Regression achieved approximately 11% to 15% lower RMSE than the last-price baseline.
 
-For Cebu, the last-price baseline performed better than the tested machine learning models. The system therefore uses the baseline instead.
+For Bohol and Cebu, the last-price baseline performed better than the tested machine learning models. The system therefore uses the baseline instead.
 
 Forecasts are estimates based on historical observations and are not guaranteed future prices.
 
@@ -343,6 +346,8 @@ python scripts/export_web_data.py
 python scripts/export_supabase_commodities.py
 ```
 
+On Windows, use the project's own Python, for example `.\.venv\Scripts\python.exe scripts\train.py`.
+
 The scripts prepare the PSA data, train and evaluate the forecasting methods, export the website data files, and write the SQL that brings the Supabase database up to date.
 
 ### Run the Tests
@@ -389,12 +394,14 @@ The data pipeline can process additional locations available in the PSA dataset.
 
 To add another province:
 
-1. Obtain the corresponding monthly data from PSA OpenSTAT.
-2. Update the configuration in `ricecast/config.py` if necessary.
-3. Run the data preparation and forecasting scripts.
-4. Export the updated website data.
-5. Add the historical records to Supabase.
-6. Verify the new location in the website.
+1. Download the same PSA OpenSTAT table again with the new province ticked, and replace `data/2M4ARN01.csv`.
+2. Update `ricecast/config.py` only if the province must be skipped or renamed (`SERIES = None` processes every place in the file).
+3. Run the four scripts: `prepare_data.py`, `train.py`, `export_web_data.py`, and `export_supabase_commodities.py`.
+4. Run `results/supabase_new_commodities.sql` in the Supabase SQL Editor, then `py verify_supabase.py`.
+5. Optional: give the place a label, note, and colour under `LOCATIONS` in `web/js/config.js` (otherwise a colour is chosen automatically).
+6. Run the tests and check the new place in Location, Compare, and Compare Kinds of Rice.
+
+Bohol was added this way in December 2026. Bohol and Cebu are the two provinces of Central Visayas (Region VII) since Negros Oriental and Siquijor moved to the Negros Island Region in June 2024 (RA 12000). The website shows each province separately; it does not compute a regional average.
 
 ## 12. Configuration and Security
 
