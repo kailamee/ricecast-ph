@@ -571,10 +571,10 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
     h = viewHtml();
 
     if (PREFS) {
-        assert.ok(h.includes("How Last Month&#39;s Price works"), "the steps must explain the method actually used (Last Month's Price)");
+        assert.ok(h.includes("How Naive works"), "the steps must explain the method actually used (Naive)");
     } else {
         assert.ok(h.includes("₱49.87"), "Philippines estimate must be ₱49.87");
-        assert.ok(h.includes("<b>Random Forest</b>"), "Philippines method must be named");
+        assert.ok(h.includes("<b>Random Forest Regression</b> builds 300"), "Philippines method must be named");
         // the worked example uses the real numbers: ₱49.80 + ₱0.07 = ₱49.87, and the 300 trees
         assert.ok(h.includes("Ask 300 decision trees") && h.includes("₱0.07"), "the calculation must show the real change");
         assert.ok(/Change last month \(\w{3} \d{4} to \w{3} \d{4}\)/.test(h), "the inputs the method used must be listed");
@@ -605,9 +605,9 @@ const RR_peso = (v) => "₱" + Number(v).toFixed(2);
 
     // The model page shows the selected places: Philippines by default, Cebu once it is added.
     if (PREFS) {
-        assert.ok(h.includes("Cebu · ") && h.includes("Last Month&#39;s Price</b> method used"), "Cebu must be shown with the method used");
+        assert.ok(h.includes("Cebu · ") && h.includes("<b>Naive</b> method used"), "Cebu must be shown with the method used");
     } else {
-        assert.ok(h.includes("Philippines · ") && !h.includes("Cebu") && h.includes("<b>Random Forest</b> method used"),
+        assert.ok(h.includes("Philippines · ") && !h.includes("Cebu") && h.includes("<b>Random Forest Regression</b> method used"),
             "only the Philippines must be shown by default, with its method");
     }
     assert.ok(!h.includes("No method beat") && !h.includes("made the best estimates") && !h.includes("A shorter bar is better"),

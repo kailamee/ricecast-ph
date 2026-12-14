@@ -35,18 +35,29 @@
     const EST_BAND = "rgba(109, 74, 224, 0.16)";
     const EST_ZONE = "rgba(109, 74, 224, 0.07)";
 
-    /* Plain names for the forecasting methods: [short name, one-line meaning]. */
+    /* The forecasting methods: [method name, one-line meaning, type, plain name (simple rules only)].
+       Types: "Simple rule" (a fixed formula, nothing is learned), "Statistical" (a formula whose
+       settings are fitted to past prices), "Machine learning" (learns patterns from past months). */
     const METHOD = {
-        "Naive (last price)": ["Last Month's Price", "Guess = the latest price", "Simple rule"],
-        "Naive with drift": ["Last Month's Price + Usual Change", "Guess = latest price + the average monthly change since 2018", "Simple rule"],
-        "Seasonal naive (same month last year)": ["Same Month Last Year", "Guess = the price in the same month one year earlier", "Simple rule"],
-        "Exponential smoothing (damped trend)": ["Recent Trend", "Guess = recent prices, weighted most on the latest months, following their direction", "Simple rule"],
+        "Naive (last price)": ["Naive", "Guess = the latest price", "Simple rule", "Last month's price"],
+        "Naive with drift": ["Naive with Drift", "Guess = latest price + the average monthly change since 2018", "Simple rule", "Last month's price + the usual change"],
+        "Seasonal naive (same month last year)": ["Seasonal Naive", "Guess = the price in the same month one year earlier", "Simple rule", "Same month last year"],
+        "Exponential smoothing (damped trend)": ["Damped-Trend Exponential Smoothing", "Guess = recent prices, weighted most on the latest months, following their direction", "Statistical"],
         "Linear Regression": ["Linear Regression", "Guess = latest price + the change from one straight-line formula", "Machine learning"],
-        "Random Forest Regression": ["Random Forest", "Guess = latest price + the average change from 300 decision trees", "Machine learning"],
+        "Random Forest Regression": ["Random Forest Regression", "Guess = latest price + the average change from 300 decision trees", "Machine learning"],
     };
     const methodName = (m) => (METHOD[m] ? METHOD[m][0] : m);
     const methodNote = (m) => (METHOD[m] ? METHOD[m][1] : "");
     const methodType = (m) => (METHOD[m] ? METHOD[m][2] : "");
+    const methodPlain = (m) => (METHOD[m] && METHOD[m][3] ? METHOD[m][3] : "");
+    // Small grey line under a simple rule's name, e.g. "Simple rule: Last month's price".
+    const plainLine = (m) => (methodPlain(m) ? `<small class="plain-name">Simple rule: ${esc(methodPlain(m))}</small>` : "");
+    // Type tag after the name: none for simple rules (the line above says it).
+    const typeChip = (m) => {
+        const t = methodType(m);
+        if (!t || t === "Simple rule") return "";
+        return `<span class="type-chip ${t === "Machine learning" ? "ml" : "stat"}">${esc(t)}</span>`;
+    };
 
     /* How each method finds the change from one month to the next (Next 3 Months page). */
     const METHOD_HOW = {
@@ -325,6 +336,29 @@
         };
     }
 
+    /* Shorter date labels for the small charts in Compare Kinds of Rice, so they do not overlap.
+       Long ranges: the year only ("2018"), every `everyYears` years. Short ranges: a few month labels. */
+    function smallChartTicks(keys, everyYears, maxLabels) {
+        if (keys.length > 36) {
+            const first = +keys[0].slice(0, 4);
+            return {
+                autoSkip: false,
+                maxRotation: 0,
+                callback: (v, i) => {
+                    const k = keys[i];
+                    if (!k || k.slice(5, 7) !== "01") return null;
+                    return (+k.slice(0, 4) - first) % everyYears === 0 ? k.slice(0, 4) : null;
+                },
+            };
+        }
+        return {
+            autoSkip: true,
+            maxTicksLimit: maxLabels,
+            maxRotation: 0,
+            callback: (v, i) => (keys[i] ? monthText(keys[i]) : null),
+        };
+    }
+
     /* Light purple background behind the estimate months, labelled "Estimate". */
     function estimateZone(fromIndex) {
         return {
@@ -539,6 +573,8 @@
                     const opts = lineOptions("PHP per kg", months);
                     opts.scales.y.min = lo;
                     opts.scales.y.max = hi;
+                    // Narrow side-by-side charts: year-only labels (every 2 years when 3 places are shown).
+                    opts.scales.x.ticks = smallChartTicks(months, st.places.length === 3 ? 2 : 1, st.places.length === 3 ? 3 : 5);
                     const c = new Chart(document.getElementById(`c-kinds-${i}`), {
                         type: "line",
                         data: {
@@ -959,7 +995,7 @@
                 `<div class="row"><div><h2>Compare Kinds of Rice</h2>` +
                 `<p class="meta">PHP per kg · ${esc(rangeText())} · These buttons change this chart only.</p></div></div>` +
                 `<div class="kc-filters">` +
-                `<div class="kc-group"><span class="kc-label">Places</span><div class="kc-chips" id="kcPlaces" role="group" aria-label="Places to compare"></div></div>` +
+                `<div class="kc-group"><span class="kc-label">Places (up to 3)</span><div class="kc-chips" id="kcPlaces" role="group" aria-label="Places to compare"></div></div>` +
                 `<div class="kc-group"><span class="kc-label">Kinds of rice</span><div class="kc-chips" id="kcKinds" role="group" aria-label="Kinds of rice to compare"></div></div>` +
                 `</div><p class="meta" id="kcHint"></p>` +
                 `<div id="kcCharts" class="kc-charts"><p class="meta">Loading…</p></div>` +
@@ -1487,6 +1523,15 @@
                 `${pesoSigned(h.lower - h.forecast)} / ${pesoSigned(h.upper - h.forecast)}`,
             ],
         }));
+        // Small notes: why a "last price" place shows the same estimate for 3 months,
+        // and why the estimate is not always in the middle of the range.
+        const usesLastPrice = f.selected_model === "Naive (last price)";
+        const lopsided = Math.abs(lo1 + hi1) >= 0.05;
+        const rangeNotes = (usesLastPrice
+            ? `<p class="meta range-note">${esc(L.label)} uses the last real price (${esc(monthText(f.previous_month))}) as its estimate, because no method beat it in testing. That is why all 3 months show the same estimate, while the likely range gets wider.</p>`
+            : "") + (lopsided
+            ? `<p class="meta range-note">The estimate is not always in the middle of the range, because past misses were not the same size on both sides.</p>`
+            : "");
         const rangeHtml =
             `<p>The 80% likely range is based on the model's past forecast errors. In testing, this range is designed to cover about 8 out of 10 actual prices. It is an estimate, not a guarantee, and actual prices may fall outside it.</p>` +
             `<div class="range-viz" aria-hidden="true">` +
@@ -1495,6 +1540,7 @@
             `<p><b>For ${esc(fullMonth(h1.date.slice(0, 7)))}:</b> the estimate is <span class="val-est">${RR.peso(h1.forecast)}</span>. There is about an 8 in 10 chance the real price will be between <b>${RR.peso(h1.lower)}</b> and <b>${RR.peso(h1.upper)}</b>, a 1 in 10 chance it will be lower, and a 1 in 10 chance it will be higher.</p>` +
             `<p><b>Where the range comes from:</b> we tested the method on ${used ? used.tests : "past"} past months and noted how far off it was each time. Leaving out the biggest 1 in 10 misses on each side, the misses went from <b>${RR.signedPeso(lo1)}</b> to <b>${RR.signedPeso(hi1)}</b>. Adding these to the estimate gives the range: ${RR.peso(h1.forecast)} ${lo1 < 0 ? "−" : "+"} ${RR.peso(Math.abs(lo1))} = ${RR.peso(h1.lower)}, and ${RR.peso(h1.forecast)} + ${RR.peso(Math.abs(hi1))} = ${RR.peso(h1.upper)}.</p>` +
             `<p><b>Why later months have a wider range:</b> each month further ahead builds on an estimate instead of a real price, so small errors add up.</p>` +
+            rangeNotes +
             table([{ label: "Month", left: true }, { label: "Estimate" }, { label: "Likely Range" }, { label: "Past Misses Added" }], rangeRows);
 
         /* ---- "How was this estimate calculated?" ---- */
@@ -1544,7 +1590,7 @@
                   step(3, isRF ? "Ask 300 decision trees and average their answers" : "Apply the straight-line rule",
                     isRF
                         ? `<p>A <b>decision tree</b> is a list of yes-or-no questions learned from past months, for example: <i>"Did the price fall last month? Is it the start of the year?"</i> At the end of the questions, the tree gives the change that usually followed in similar past months.</p>` +
-                          `<p><b>Random Forest</b> builds 300 such trees, each from a different random sample of past months since January 2018. Like asking 300 people instead of one, each tree gives its own guess, and the forest uses the <b>average of all 300 guesses</b>. For ${esc(monthText(h1.date.slice(0, 7)))}, the average guess is a change of <b class="${cls(change1)}">${RR.signedPeso(change1)}</b>.</p>` +
+                          `<p><b>Random Forest Regression</b> builds 300 such trees, each from a different random sample of past months since January 2018. Like asking 300 people instead of one, each tree gives its own guess, and the forest uses the <b>average of all 300 guesses</b>. For ${esc(monthText(h1.date.slice(0, 7)))}, the average guess is a change of <b class="${cls(change1)}">${RR.signedPeso(change1)}</b>.</p>` +
                           `<p class="meta">The example questions show the idea. The real trees choose their own questions from the numbers in step 2.</p>`
                         : `<p>It uses one straight-line rule, learned from past months, that turns the numbers in step 2 into an expected change. For ${esc(monthText(h1.date.slice(0, 7)))}, the expected change is <b class="${cls(change1)}">${RR.signedPeso(change1)}</b>.</p>`)
                 : step(2, `How ${esc(methodName(f.selected_model))} works`,
@@ -1607,7 +1653,7 @@
                 const on = r.model === info.selected_model;
                 return `<li class="${on ? "on" : ""}">` +
                     `<span class="acc-name"><b>${esc(methodName(r.model))}</b>${on ? ' <span class="tag">Used</span>' : ""}` +
-                    `<span class="type-chip ${methodType(r.model) === "Machine learning" ? "ml" : ""}">${esc(methodType(r.model))}</span>` +
+                    typeChip(r.model) + plainLine(r.model) +
                     `<small>${esc(methodNote(r.model))}</small></span>` +
                     `<span class="acc-bar" aria-hidden="true"><i style="width:${Math.max(4, (r.mae / worst) * 100).toFixed(1)}%"></i></span>` +
                     `<span class="acc-val">${RR.peso(r.mae)}</span>` +
@@ -1632,7 +1678,7 @@
                     { label: "MAE (PHP/kg)" },
                     { label: "RMSE (PHP/kg)" },
                     { label: "MAPE (%)" },
-                    { label: "RMSE vs Last Month's Price" }
+                    { label: "RMSE vs Naive" }
                 ], info.models.map((r) => ({
                     cls: r.model === info.selected_model ? "sel" : "",
                     cells: [
@@ -1644,7 +1690,7 @@
                 `</details></section>`;
         }).join("");
 
-        // Plain explanations, grouped: simple rules first, then machine learning.
+        // Plain explanations, grouped: simple rules, then the statistical model, then machine learning.
         const explain = {
             "Naive (last price)": "The simplest guess: next month costs the same as this month. It is the benchmark, so any other method must beat it to be used.",
             "Naive with drift": "Starts from the latest price and adds the usual monthly change, which is the average change from January 2018 to now.",
@@ -1655,7 +1701,7 @@
         };
         const group = (type) => Object.keys(explain).filter((m) => methodType(m) === type).map((m) =>
             `<div class="method${/Random Forest/.test(m) ? " method-rf" : ""}"><b>${esc(methodName(m))}</b>` +
-            `<small class="tech-name">${esc(m)}</small><p class="method-formula">${esc(methodNote(m))}</p><p>${esc(explain[m])}</p></div>`).join("");
+            plainLine(m) + `<p class="method-formula">${esc(methodNote(m))}</p><p>${esc(explain[m])}</p></div>`).join("");
 
         const steps = [
             ["Hide a past month", "We pretend we do not know the price of a month that already happened."],
@@ -1668,8 +1714,9 @@
                 blocks +
                 `<section class="card explain-card">` +
                 `<details class="explain"><summary><span>The Methods We Compared</span></summary><div class="explain-body">` +
-                `<h3 class="method-group">Simple Rules</h3><div class="method-grid">${group("Simple rule")}</div>` +
-                `<h3 class="method-group">Machine Learning</h3><div class="method-grid">${group("Machine learning")}</div>` +
+                `<h3 class="method-group">Simple Rules</h3><p class="meta method-group-note">Fixed formulas. Nothing is learned from the data.</p><div class="method-grid">${group("Simple rule")}</div>` +
+                `<h3 class="method-group">Statistical Model</h3><p class="meta method-group-note">A formula whose settings are fitted to past prices, so it adjusts to the data without machine learning.</p><div class="method-grid">${group("Statistical")}</div>` +
+                `<h3 class="method-group">Machine Learning</h3><p class="meta method-group-note">Learns patterns from past months and uses them to estimate the next change.</p><div class="method-grid">${group("Machine learning")}</div>` +
                 `</div></details>` +
                 `<details class="explain"><summary><span>How We Tested</span></summary><div class="explain-body"><ol class="check-steps">` +
                 steps.map(([t, d], i) => `<li><span class="num">${i + 1}</span><b>${esc(t)}</b><p>${esc(d)}</p></li>`).join("") +

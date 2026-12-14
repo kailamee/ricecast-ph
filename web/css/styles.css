@@ -2515,6 +2515,11 @@ body.app .big.up { color: var(--red); }
 body.app .big.down { color: var(--fall); }
 body.app .big.flat { color: var(--ink); }
 
+body.app .explain-body .range-note {
+    margin: -4px 0 10px;
+    font-size: 12px;
+}
+
 body.app small.cell-note {
     display: block;
     margin-top: 2px;
@@ -3028,6 +3033,25 @@ body.app .type-chip {
 
 body.app .acc-name small {
     margin-top: 2px;
+}
+
+    body.app .type-chip.stat {
+        background: #E6F1F6;
+        color: #2B6A86;
+    }
+
+/* "Simple rule: Last month's price" under a simple rule's name */
+body.app small.plain-name {
+    display: block;
+    margin-top: 1px;
+    color: var(--muted);
+    font-size: 11px;
+    font-style: italic;
+}
+
+body.app .method-group-note {
+    margin: -4px 0 8px;
+    font-size: 12px;
 }
 
 body.app .method-group {
