@@ -1,6 +1,6 @@
 # Project Proposal
 
-**Project Title:** RICECAST-PH: Machine Learning Analysis and Forecasting of Rice Retail Prices in the Philippines, Bohol and Cebu
+**Project Title:** RICECAST-PH: Machine Learning Analysis and Forecasting of Rice Retail Prices in the Philippines and Cebu
 
 **Project Type:** Web Development Application with AI
 **Team:** Kyla May Mangubat and Alien Rey Largo, BSIT 3-B
@@ -33,11 +33,11 @@
 - **Purpose:** prediction. The system estimates the monthly average retail price of rice for the next 1 to 3 months, for each place and kind of rice.
 - **Features:** price changes over the last 1, 2 and 3 months, 3- and 6-month momentum, and the calendar month. The models predict the change in price, not the price itself.
 - **Evaluation:** walk-forward backtesting (70 one-month test forecasts per series), MAE, RMSE and MAPE, compared with the last-price baseline. A machine-learning model is used only if it beats the baseline.
-- **Results:** Random Forest Regression is selected for the Philippines (11% to 15% lower RMSE than the baseline). For Bohol and Cebu no method beat the baseline, so the last price is used.
+- **Results:** Random Forest Regression is selected for the Philippines (11% to 15% lower RMSE than the baseline). For Cebu no method beat the baseline, so the last price is used.
 - **Why up to 3 months only:** in testing, errors grew every month, and after 3 months the model no longer beat the last-price baseline.
 
 ## 4. Dataset
-PSA OpenSTAT, "Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period". Rice, Regular-Milled, 1 KG; Rice, Well-Milled, 1 KG; Rice, Special, 1 KG. Geolocation: Philippines (national average), Bohol and Cebu (the two provinces of Central Visayas, Region VII). Monthly retail prices, January 2018 to November 2026 (107 months per place and kind of rice, 963 records in total), PHP per kg. Checked for missing months, duplicates, zero or negative prices, and large jumps.
+PSA OpenSTAT, "Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period". Rice, Regular-Milled, 1 KG; Rice, Well-Milled, 1 KG; Rice, Special, 1 KG. Geolocation: Philippines (national average) and Cebu. Monthly retail prices, January 2018 to November 2026 (107 months per place and kind of rice, 642 records in total), PHP per kg. Checked for missing months, duplicates, zero or negative prices, and large jumps.
 
 ## 5. Deployment / Hosting Platform
 Netlify (free), deployed from the GitHub repository with `web` as the publish folder. Price history is read from Supabase. If the database cannot be reached, the website shows a saved copy of the same PSA records.
@@ -46,5 +46,5 @@ Netlify (free), deployed from the GitHub repository with `web` as the publish fo
 - **Streamlit was replaced by a static HTML/CSS/JavaScript website** with Chart.js. This allowed a custom design, faster pages, English and Filipino, and free hosting on Netlify.
 - **Supabase was added** as an online database for the price history, with read-only public access.
 - **Well-milled and special rice were added** from the same PSA table.
-- **Bohol was added**, so the system covers both provinces of Central Visayas (Region VII) next to the national average.
+- **Bohol was added, then removed in December 2026** so the system could focus on Cebu, including the "Where to Buy Cheaper" market prices.
 - **The first model was built in Google Colab** with Linear Regression. It did not beat the last-price baseline for the Philippines, so the final pipeline compares six methods with walk-forward testing.

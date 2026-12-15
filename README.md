@@ -1,6 +1,6 @@
 # RICECAST-PH
 
-**Rice Price Analysis and Forecasting for the Philippines, Bohol and Cebu**
+**Rice Price Analysis and Forecasting for the Philippines and Cebu**
 
 RICECAST-PH is a web application that turns official Philippine Statistics Authority (PSA) monthly retail prices of rice into charts, place comparisons, trend labels, and estimates for the next 3 months. It covers three kinds of rice from the same PSA table: **regular-milled, well-milled, and special rice (1 kg)**. Each estimate comes from a model that was tested against past data. The project uses no generative AI and no external AI API.
 
@@ -41,15 +41,15 @@ Each visit from the home page starts the dashboard on the Philippines and asks o
 
 - **Retail price:** the price at which retailers sell rice to consumers in the marketplace, per kilogram. This is not a farmgate price (paid to farmers for palay) or a wholesale price (paid by stores to traders).
 - **Monthly average:** PSA collects prices through its Retail Price Survey in selected markets and publishes a monthly average for each place.
-- **Places:** the Philippines (national average), and Bohol and Cebu, the two provinces of Central Visayas (Region VII) since Negros Oriental and Siquijor moved to the Negros Island Region in June 2024 (RA 12000). Each province is shown separately; the system does not compute a regional average.
+- **Places:** the Philippines (national average) and Cebu province. Bohol was included until December 2026 and was then removed so the system can focus on Cebu.
 
 ## Method in Brief
 
-1. **Data:** PSA OpenSTAT, *Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period* (2018-based series, table 2M4ARN01). Three commodities: Rice, Regular-Milled, 1 KG; Rice, Well-Milled, 1 KG; Rice, Special, 1 KG. The current download covers the Philippines, Bohol and Cebu, January 2018 to November 2026: 107 monthly records per place and kind of rice, **963 records in total**.
+1. **Data:** PSA OpenSTAT, *Cereals: Retail Prices of Agricultural Commodities by Geolocation, Commodity, Year and Period* (2018-based series, table 2M4ARN01). Three commodities: Rice, Regular-Milled, 1 KG; Rice, Well-Milled, 1 KG; Rice, Special, 1 KG. The current download covers the Philippines and Cebu (Bohol rows in the file are skipped), January 2018 to November 2026: 107 monthly records per place and kind of rice, **642 records in total**.
 2. **Checks:** missing months, duplicate rows, zero or negative prices, and month-to-month changes above 15% are checked by `scripts/prepare_data.py` for each kind of rice. PSA "Annual" columns and unpublished months (shown as `.`) are excluded. Large changes are flagged and kept, not removed.
 3. **Models:** three simple rules (Naive, Naive with drift, Seasonal naive), one statistical model (damped-trend exponential smoothing), and two machine-learning models (Linear Regression and Random Forest Regression, scikit-learn). The machine-learning models predict the monthly price change from earlier changes, three- and six-month momentum, and the calendar month.
 4. **Testing:** walk-forward backtest for every place and kind of rice. Each model is trained only on months before each forecast. Testing starts after 36 months, giving 70 one-month test forecasts per series. Nothing is shuffled.
-5. **Selection:** for each place and kind of rice, the model with the lowest one-month RMSE is used. A machine-learning model is used only if it beats the last-price baseline (Naive). For Bohol and Cebu, no model beat the baseline for any kind of rice, so the baseline is used.
+5. **Selection:** for each place and kind of rice, the model with the lowest one-month RMSE is used. A machine-learning model is used only if it beats the last-price baseline (Naive). For Cebu, no model beat the baseline for any kind of rice, so the baseline is used.
 6. **Likely range (80%):** the selected model's own test errors at each horizon, from the 10th to the 90th percentile, added to the estimate. The range can be wider on one side when past misses were larger in that direction.
 7. **Horizon:** estimates go up to 3 months ahead. In testing, errors grew every month, and beyond 3 months the model no longer beat the last-price baseline.
 
@@ -58,13 +58,10 @@ Verified results (`results/summary.json`, `results/well-milled/summary.json`, `r
 | Rice | Place | Selected model | MAE | RMSE | MAPE | Baseline RMSE | Estimate for Dec 2026 |
 |---|---|---|---:|---:|---:|---:|---:|
 | Regular-milled | Philippines | Random Forest Regression | 0.537 | 0.932 | 1.17% | 1.050 | ₱49.87 |
-| Regular-milled | Bohol | Naive (last price) | 1.102 | 1.687 | 2.42% | 1.687 | ₱53.41 |
 | Regular-milled | Cebu | Naive (last price) | 1.008 | 1.558 | 2.17% | 1.558 | ₱49.37 |
 | Well-milled | Philippines | Random Forest Regression | 0.526 | 0.946 | 1.02% | 1.079 | ₱55.71 |
-| Well-milled | Bohol | Naive (last price) | 0.848 | 1.152 | 1.70% | 1.152 | ₱57.13 |
 | Well-milled | Cebu | Naive (last price) | 1.230 | 2.266 | 2.29% | 2.266 | ₱56.83 |
 | Special | Philippines | Random Forest Regression | 0.447 | 0.769 | 0.74% | 0.897 | ₱64.15 |
-| Special | Bohol | Naive (last price) | 0.647 | 1.112 | 1.20% | 1.112 | ₱60.81 |
 | Special | Cebu | Naive (last price) | 1.550 | 3.278 | 1.54% | 3.278 | ₱89.89 |
 
 For the national series, Random Forest Regression had 11% to 15% lower RMSE than the last-price baseline. These are estimates from past prices. They are not guaranteed market prices.
@@ -157,7 +154,7 @@ On Windows PowerShell, use backslashes in paths and the project's own Python, fo
 .\.venv\Scripts\python.exe scripts\prepare_data.py data\2M4ARN01.csv
 ```
 
-`prepare_data.py` and `train.py` process all three kinds of rice by default. To process one kind only, add `--commodity regular`, `--commodity well-milled`, or `--commodity special`. Training takes about 12 to 15 seconds per series, so a full run of nine series (3 places × 3 kinds of rice) takes about 2 to 3 minutes. Run it from a terminal rather than an editor.
+`prepare_data.py` and `train.py` process all three kinds of rice by default. To process one kind only, add `--commodity regular`, `--commodity well-milled`, or `--commodity special`. Training takes about 12 to 15 seconds per series, so a full run of six series (2 places × 3 kinds of rice) takes about 1 to 2 minutes. Run it from a terminal rather than an editor.
 
 Expected test results: `pytest` reports 14 passed, and each smoke test ends with *All smoke checks passed* or *Landing page checks passed*.
 
@@ -184,7 +181,7 @@ If the database cannot be reached, or has no rows for a kind of rice, the websit
 
 ## Adding More Places
 
-The pipeline analyses every place in the PSA file by default (`SERIES = None` in `ricecast/config.py`). Bohol was added this way in December 2026. To add another province:
+The pipeline analyses every place in the PSA file by default (`SERIES = None` in `ricecast/config.py`). To leave a place out, add its name to `EXCLUDE` (Bohol is excluded this way since December 2026). To add another province:
 
 1. Download the same PSA OpenSTAT table again with the new province ticked, and replace `data/2M4ARN01.csv`.
 2. Run the four scripts: `prepare_data.py`, `train.py`, `export_web_data.py`, and `export_supabase_commodities.py`.
@@ -234,7 +231,7 @@ These keys are public by design: they can only send messages to the team's own i
 - The model comparison uses one test period. The selected model's advantage may not hold in future months.
 - Some Cebu prices change by more than 15% in one month in the PSA source: regular-milled (January 2022), well-milled (August and September 2021), and special (June 2025). The data-quality check flags these months. They were kept, not removed.
 - Cebu special rice is priced much higher than the national average (₱89.89 compared with ₱63.93 in November 2026), so its gaps and errors in pesos are larger. The system shows PSA's prices; it does not explain their causes.
-- Bohol and Cebu are shown as separate provinces. Before June 2024, Region VII also included Negros Oriental and Siquijor.
+- Only Cebu is shown at province level; the system does not compute a Central Visayas regional average.
 - Updating is manual (download, four scripts, SQL, push). Automatic monthly updates are future work.
 - The overview page shows regular-milled rice only. The other kinds are on the dashboard.
 - Print Report (Dashboard and Forecast pages) uses the browser's print view with a RICECAST-PH report header. A separate PDF generator is not built.

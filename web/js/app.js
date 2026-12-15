@@ -2124,7 +2124,36 @@
     const loadMarkets = () => marketsPromise || (marketsPromise = (typeof fetch === "function"
         ? fetch("data/cebu_markets.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
         : Promise.resolve(null)));
-    const MK = { kind: null, origin: "all" };
+    const MK = { kind: null, origin: "all", place: null, sort: "price", msg: "" };
+    // ---- "Where are you?": distance from the user's town (or phone location) to each market ----
+    const PLACE_KEY = "ricecast.place";
+    const CEBU_BOX = { latMin: 9.3, latMax: 11.4, lonMin: 123.2, lonMax: 124.7 };
+
+    // Straight-line distance in km (haversine formula).
+    function kmBetween(a, b) {
+        const R = 6371, rad = (d) => (d * Math.PI) / 180;
+        const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);
+        const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+        return 2 * R * Math.asin(Math.sqrt(h));
+    }
+
+    // "bantayan", "Toledo", "toledo city", "Lapu Lapu" -> the matching town object.
+    function findTown(towns, text) {
+        const norm = (t) => String(t || "").toLowerCase().replace(/\bcity\b/g, "").replace(/[^a-z]/g, "");
+        const q = norm(text);
+        if (!q) return null;
+        return towns.find((t) => norm(t.name) === q) || towns.find((t) => norm(t.name).startsWith(q)) || null;
+    }
+
+    function nearestTown(towns, lat, lon) {
+        let best = null, bestKm = Infinity;
+        towns.forEach((t) => {
+            const km = kmBetween({ lat, lon }, t);
+            if (km < bestKm) { best = t; bestKm = km; }
+        });
+        return best;
+    }
+
 
     function daysAgo(iso) {
         const [y, m, d] = iso.split("-").map(Number);
@@ -2149,7 +2178,14 @@
         const originText = (o) => (o === "local" ? T("Local", "Lokal") : o === "imported" ? T("Imported", "Angkat") : "");
         const freshDays = (mk && mk.fresh_days) || 7, maxDays = (mk && mk.max_days) || 30;
         const allRows = ((mk && mk.rows) || []).map((r) => Object.assign({ age: daysAgo(r.date) }, r));
-        const usable = allRows.filter((r) => r.age <= maxDays);
+        const olderMax = (mk && mk.older_max_days) || 365;
+        const isDa7 = (r) => /^DA-7/.test(r.source_name || "DA-7");
+        // Recent prices of a known kind: the only ones used for "cheapest", lists and suggestions.
+        const usable = allRows.filter((r) => r.age <= maxDays && r.kind !== "any");
+        // Other reports, shown separately and clearly marked: town prices older than ${maxDays} days
+        // (up to a year) and recent prices whose source does not say the kind of rice.
+        const others = allRows.filter((r) => (r.kind === "any" && r.age <= maxDays) ||
+            (r.kind !== "any" && !isDa7(r) && r.age > maxDays && r.age <= olderMax));
 
         if (!MK.kind) {
             const c = S.data && S.data.commodity ? S.data.commodity.key : "regular";
@@ -2167,20 +2203,22 @@
             return [...byMarket.values()].sort((a, b) => a.average - b.average || a.market.localeCompare(b.market));
         };
         const money = (v) => RR.peso(Math.round(v * 100) / 100);
+        // "DA-7 Weekly Price Watch" -> "DA-7"; "Bigasan Hub San Remigio (Facebook page)" -> "Bigasan Hub San Remigio".
+        const shortSource = (r) => { const n = String(r.source_name || "DA-7 Weekly Price Watch"); return /^DA-7/.test(n) ? "DA-7" : n.replace(/\s*\(.*\)$/, ""); };
 
         // Freshness line for the whole page.
         let banner = "", isFresh = false;
         if (!allRows.length) {
             banner = `<div class="note mk-empty"><b>${T("No market prices yet.", "Wala pang presyo mula sa palengke.")}</b> ` +
-                T("Prices will appear here once the latest DA-7 Price Watch is added.", "Lalabas dito ang mga presyo kapag naidagdag na ang pinakabagong DA-7 Price Watch.") + `</div>`;
+                T("Prices will appear here once new market prices are added.", "Lalabas dito ang mga presyo kapag naidagdag na ang bagong presyo sa palengke.") + `</div>`;
         } else {
             const newest = mk.latest_check;
             const age = daysAgo(newest);
             const state = age <= freshDays ? "fresh" : age <= maxDays ? "old" : "expired";
             isFresh = state === "fresh";
             const msg = {
-                fresh: T(`Prices for the week ending ${niceDate(newest)} (${agoText(age)}), from DA-7's Weekly Price Watch.`, `Presyo sa linggong natapos noong ${niceDate(newest)} (${agoText(age)}), mula sa Weekly Price Watch ng DA-7.`),
-                old: T(`These prices are from the week ending ${niceDate(newest)} (${agoText(age)}). They may have changed.`, `Ang mga presyong ito ay mula sa linggong natapos noong ${niceDate(newest)} (${agoText(age)}). Maaaring nagbago na ang mga ito.`),
+                fresh: T(`Newest prices: ${niceDate(newest)} (${agoText(age)}). Each market shows its own source.`, `Pinakabagong presyo: ${niceDate(newest)} (${agoText(age)}). Nakasulat sa bawat palengke kung saan galing ang presyo.`),
+                old: T(`The newest prices are from ${niceDate(newest)} (${agoText(age)}). They may have changed.`, `Ang pinakabagong presyo ay mula ${niceDate(newest)} (${agoText(age)}). Maaaring nagbago na ang mga ito.`),
                 expired: T(`The last prices are from ${niceDate(newest)}, more than ${maxDays} days ago, so they are hidden until new prices are added.`, `Ang huling presyo ay mula ${niceDate(newest)}, higit ${maxDays} araw na ang nakalipas, kaya nakatago ang mga ito hangga't walang bagong presyo.`),
             }[state];
             banner = `<div class="mk-fresh ${state}" role="status"><span class="mk-dot" aria-hidden="true"></span>${esc(msg)}</div>`;
@@ -2217,10 +2255,139 @@
             ORIG.map(([id, label]) => `<button type="button" class="chip-toggle" data-mk="origin" data-id="${id}" aria-pressed="${id === MK.origin}">${esc(label)}</button>`).join("") +
             `</div></div>`;
 
+        // ---- "Where are you?" box and the markets nearest to that place ----
+        const towns = (mk && mk.towns) || [];
+        const locOf = new Map(((mk && mk.market_locations) || []).map((m) => [m.name.toLowerCase(), m]));
+        const place = MK.place;
+        const kmTo = (market) => {
+            const loc = locOf.get(String(market).toLowerCase());
+            return place && loc ? kmBetween(place, loc) : null;
+        };
+        // Island of a market (from its city) and of the chosen place. Mactan is joined by bridges, so it counts as mainland.
+        const islandOf = (x) => { const t = x && x.island != null ? x : towns.find((tw) => tw.name.toLowerCase() === String(x && x.city || "").toLowerCase()); return t && t.island && !/bridge/i.test(t.island) ? t.island : ""; };
+        const needsFerry = (m) => place ? islandOf({ city: m.city }) !== islandOf(place) : false;
+        const kmText = (km) => (km == null ? "" : km < 1 ? T("less than 1 km away", "wala pang 1 km ang layo") : T(`~${Math.round(km)} km away`, `~${Math.round(km)} km ang layo`));
+
+        let whereHtml = "";
+        if (allRows.length && towns.length) {
+            let near = "";
+            if (place) {
+                // Every market that has a price this month, nearest first, with its price for the chosen kind.
+                const names = [...new Set(usable.map((r) => r.market))];
+                const kindLabelNear = KINDS.find((k) => k[0] === MK.kind)[1];
+                const nearby = names.map((n) => {
+                    const prices = usable.filter((r) => r.market === n && r.kind === MK.kind && (MK.origin === "all" || r.origin === MK.origin));
+                    const best = prices.length ? prices.reduce((a, b) => (b.average < a.average ? b : a)) : null;
+                    const any = usable.find((r) => r.market === n);
+                    return { name: n, city: any.city, km: kmTo(n), best };
+                }).filter((m) => m.km != null && m.best).sort((a, b) => a.km - b.km).slice(0, 3);
+                const far = nearby.length && nearby[0].km > 25;
+                const EXTRA_KM = 5;
+                // Other reported prices within 20 km (older town prices, or kind not stated). Shown for
+                // information only, with their date, and never used for the suggestion.
+                const otherNear = [...new Set(others.map((r) => r.market))].map((n) => {
+                    const list = others.filter((r) => r.market === n);
+                    return { name: n, city: list[0].city, km: kmTo(n), list };
+                }).filter((m) => m.km != null && m.km <= 20).sort((a, b) => a.km - b.km);
+                const kindName = (k) => (k === "any" ? T("White rice (kind not stated)", "Puting bigas (hindi nakasaad ang uri)") : KINDS.find((x) => x[0] === k)[1]);
+                const otherHtml = !otherNear.length ? "" :
+                    `<div class="mk-other"><span class="mk-local-tag">${T("Other Reported Prices Near You", "Iba Pang Naiulat na Presyo Malapit sa Iyo")}</span>` +
+                    `<p class="meta">${T("For your information only. These are older or not from a market check, so they are not used for the suggestion. Prices may have changed.", "Para sa iyong kaalaman lamang. Luma na o hindi galing sa pagsuri sa palengke ang mga ito, kaya hindi ginagamit sa mungkahi. Maaaring nagbago na ang presyo.")}</p>` +
+                    `<ul class="mk-other-list">${otherNear.map((m) => {
+                        const r0 = m.list[0];
+                        const old = r0.age > maxDays;
+                        const tag = old ? T(`Older price · ${niceDate(r0.date)}`, `Lumang presyo · ${niceDate(r0.date)}`)
+                            : T(`Not official · ${niceDate(r0.date)}`, `Hindi opisyal · ${niceDate(r0.date)}`);
+                        const prices = m.list.slice().sort((a, b) => a.average - b.average).map((r) =>
+                            `<span>${esc(kindName(r.kind))}: <b>${r.kind === "any" && r.low != null && r.high != null ? `${money(r.low)} – ${money(r.high)}` : money(r.average)}</b></span>`).join("");
+                        return `<li><div><b>${esc(m.name)}</b><span class="mk-badge old">${esc(tag)}</span>` +
+                            `<span class="mk-meta">${esc(m.city || "Cebu")} · ${esc(kmText(m.km))}${needsFerry(m) ? " · " + esc(T("ferry ride needed", "kailangang sumakay ng barko")) : ""}</span>` +
+                            `<span class="mk-other-prices">${prices}</span>` +
+                            `<span class="mk-links">${r0.source_url ? `<a href="${esc(r0.source_url)}" target="_blank" rel="noopener noreferrer">${T("Source", "Pinagmulan")}: ${esc(shortSource(r0))}</a>` : ""}</span></div></li>`;
+                    }).join("")}</ul></div>`;
+                const homeHasOther = otherNear.some((m) => m.km < 1 || (m.city || "").toLowerCase() === String(place.gps ? place.near : place.name).toLowerCase());
+                // Suggestion: the cheapest market among those at most 5 km farther than the nearest one,
+                // so we never send someone much farther (straight-line distance hides mountains and sea).
+                const reach = names.map((n) => {
+                    const prices = usable.filter((r) => r.market === n && r.kind === MK.kind && (MK.origin === "all" || r.origin === MK.origin));
+                    if (!prices.length) return null;
+                    const best = prices.reduce((a, b) => (b.average < a.average ? b : a));
+                    return { name: n, city: best.city, km: kmTo(n), best };
+                }).filter((m) => m && m.km != null).sort((a, b) => a.km - b.km);
+                // Prefer markets on the same island (no ferry ride); use the others only when there is none.
+                const sameIsland = reach.filter((m) => !needsFerry(m));
+                const pool = sameIsland.length ? sameIsland : reach;
+                const nearest = pool[0] || null;
+                const pick = nearest ? pool.filter((m) => m.km <= nearest.km + EXTRA_KM)
+                    .reduce((a, b) => (b.best.average < a.best.average - 0.004 ? b : a)) : null;
+                const fromText = place.gps ? `${place.near}, Cebu` : `${place.name}, Cebu`;
+                const fromLabel = place.gps ? T("your location", "iyong lokasyon") : place.name;
+                const route = (m) => "https://www.google.com/maps/dir/?api=1&origin=" + encodeURIComponent(fromText) +
+                    "&destination=" + encodeURIComponent(`${m.name}, ${m.city || "Cebu"}, Cebu`);
+                const suggestHtml = !pick ? "" :
+                    `<div class="mk-suggest"><span class="mk-local-tag">${T("Suggested for You", "Mungkahi para sa Iyo")}</span>` +
+                    `<div class="mk-suggest-main"><div><b>${esc(pick.name)}</b>` +
+                    `<span class="mk-meta">${esc(pick.city || "Cebu")} · ${esc(pick.km < 1 ? T(`in ${fromLabel}`, `sa ${fromLabel}`) : T(`~${Math.round(pick.km)} km from ${fromLabel}`, `~${Math.round(pick.km)} km mula sa ${fromLabel}`))}` +
+                    `${needsFerry(pick) ? " · " + esc(T("ferry ride needed", "kailangang sumakay ng barko")) : ""}</span>` +
+                    `<span class="mk-why">${esc(pick === nearest
+                        ? (pool.filter((m) => m.km <= nearest.km + EXTRA_KM).length > 1
+                            ? T("Nearest and cheapest for you.", "Pinakamalapit at pinakamura para sa iyo.")
+                            : T("Nearest market with a price.", "Pinakamalapit na palengke na may presyo."))
+                        : T(`Cheapest within ~${Math.round(nearest.km + EXTRA_KM)} km. Saves ${money(nearest.best.average - pick.best.average)} per kilo vs the nearest (${nearest.name}, ~${Math.max(1, Math.round(nearest.km))} km).`,
+                            `Pinakamura sa loob ng ~${Math.round(nearest.km + EXTRA_KM)} km. Makatipid ng ${money(nearest.best.average - pick.best.average)} bawat kilo kumpara sa pinakamalapit (${nearest.name}, ~${Math.max(1, Math.round(nearest.km))} km).`))}</span>` +
+                    `<span class="mk-links"><a href="${esc(route(pick))}" target="_blank" rel="noopener noreferrer">${T("Route from", "Ruta mula sa")} ${esc(place.gps ? place.near : place.name)}</a>` +
+                    (pick.best.source_url ? ` · <a href="${esc(pick.best.source_url)}" target="_blank" rel="noopener noreferrer">${T("Source", "Pinagmulan")}</a>`
+                        : pick.best.source_name ? ` · <span>${T("Source", "Pinagmulan")}: ${esc(shortSource(pick.best))}</span>` : "") + `</span></div>` +
+                    `<div class="mk-price"><b>${money(pick.best.average)}<small>/kg</small></b><span>${esc(KINDS.find((k) => k[0] === MK.kind)[1])}${pick.best.origin ? " · " + esc(originText(pick.best.origin)) : ""}</span>` +
+                    `<span>${esc(T(`as of ${niceDate(pick.best.date)}`, `noong ${niceDate(pick.best.date)}`))}</span></div></div></div>`;
+                const home = place.gps ? (place.near !== "Cebu" ? place.near : "") : place.name;
+                const label = place.gps ? T(`your location (near ${place.near})`, `iyong lokasyon (malapit sa ${place.near})`) : place.name;
+                near = `<div class="mk-near">` +
+                    `<h3>${esc(T(`Nearest markets to ${label}`, `Pinakamalapit na palengke sa ${label}`))}</h3>` +
+                    (far ? `<p class="note mk-far">${esc(T(`No market near ${place.gps ? place.near : place.name} has a recent price yet. These are the closest ones with recent prices.`, `Wala pang palengke malapit sa ${place.gps ? place.near : place.name} na may bagong presyo. Ito ang pinakamalapit na may bagong presyo.`))}</p>` : "") +
+                    suggestHtml +
+                    (place.island && !/bridge/i.test(place.island) && nearby.length && nearby.every(needsFerry) ? `<p class="note mk-far">${esc(T(`${place.island}: getting to these markets includes a ferry ride.`, `${place.island}: kasama ang pagsakay sa barko papunta sa mga palengkeng ito.`))}</p>` : "") +
+                    // The town's own public market: no DA-7 price yet, but it is where people there usually buy rice.
+                    (far && home && !homeHasOther ? `<div class="mk-local"><div><span class="mk-local-tag">${T("Your town's market", "Palengke ng iyong bayan")}</span>` +
+                        `<b>${esc(home.replace(/ City$/, ""))} Public Market</b>` +
+                        `<span class="mk-meta">${esc(T("No published price yet. Prices here may differ from the markets below.", "Wala pang nailathalang presyo. Maaaring iba ang presyo dito kaysa sa mga palengke sa ibaba."))}</span>` +
+                        `<span class="mk-links"><a href="${esc("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${home.replace(/ City$/, "")} Public Market, ${home}, Cebu`))}" target="_blank" rel="noopener noreferrer">${T("Directions", "Direksyon")}</a></span></div></div>` : "") +
+                    (nearby.length ? "" : `<p class="meta">${esc(T(`No market has a ${kindLabelNear} price this week. Try another kind of rice below.`, `Walang palengke na may presyo ng ${kindLabelNear} ngayong linggo. Subukan ang ibang uri ng bigas sa ibaba.`))}</p>`) +
+                    `<ol class="mk-near-list">${nearby.map((m) => {
+                        const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${m.name}, ${m.city || "Cebu"}`);
+                        const isPick = pick && m.name === pick.name;
+                        return `<li><div><b>${esc(m.name)}</b>${isPick ? `<span class="mk-badge">${T("Suggested", "Mungkahi")}</span>` : ""}` +
+                            `<span class="mk-meta">${esc(m.city || "Cebu")} · ${esc(kmText(m.km))}${needsFerry(m) ? " · " + esc(T("ferry ride needed", "kailangang sumakay ng barko")) : ""}</span>` +
+                            `<span class="mk-links"><a href="${esc(map)}" target="_blank" rel="noopener noreferrer">${T("Directions", "Direksyon")}</a></span></div>` +
+                            `<div class="mk-price">${m.best ? `<b>${money(m.best.average)}<small>/kg</small></b><span>${esc(kindLabelNear)}${m.best.origin ? " · " + esc(originText(m.best.origin)) : ""}</span>`
+                                : `<span>${esc(T(`No ${kindLabelNear} price this week`, `Walang presyo ng ${kindLabelNear} ngayong linggo`))}</span>`}</div></li>`;
+                    }).join("")}</ol>` +
+                    otherHtml +
+                    `<p class="meta">${T("Distances are straight-line from the town center, not road distance. \"Route from\" opens the road route in Google Maps. Tap a kind of rice below to compare other prices.", "Tuwid na layo mula sa sentro ng bayan ang distansya, hindi layo sa daan. Binubuksan ng \"Ruta mula sa\" ang ruta sa Google Maps. Pindutin ang uri ng bigas sa ibaba para ihambing ang ibang presyo.")}</p>` +
+                    `</div>`;
+            }
+            whereHtml = `<section class="card mk-where" aria-labelledby="mkWhereTitle">` +
+                `<h2 id="mkWhereTitle">${T("Where Are You?", "Nasaan Ka?")}</h2>` +
+                `<p class="meta">${T("Type your city or town in Cebu to see the markets nearest to you.", "I-type ang iyong lungsod o bayan sa Cebu para makita ang pinakamalapit na palengke.")}</p>` +
+                `<form class="mk-where-form" id="mkWhereForm" autocomplete="off">` +
+                `<label class="mk-where-label" for="mkPlace">${T("City or town", "Lungsod o bayan")}</label>` +
+                `<input id="mkPlace" list="mkTowns" type="text" placeholder="${esc(T("e.g. Bantayan, Toledo City, Argao", "hal. Bantayan, Toledo City, Argao"))}" value="${esc(place && !place.gps ? place.name : "")}">` +
+                `<datalist id="mkTowns">${towns.map((t) => `<option value="${esc(t.name)}"></option>`).join("")}</datalist>` +
+                `<button type="submit" class="btn pri">${T("Show Nearby Markets", "Ipakita ang Malapit")}</button>` +
+                `<button type="button" class="btn" id="mkGps">${T("Use My Location", "Gamitin ang Aking Lokasyon")}</button>` +
+                (place ? `<button type="button" class="btn" id="mkClear">${T("Clear", "Burahin")}</button>` : "") +
+                `</form>` +
+                `<p class="mk-where-msg" id="mkWhereMsg" role="status">${esc(MK.msg || "")}</p>` +
+                near + `</section>`;
+            MK.msg = "";
+        }
+
         // Full list for the chosen kind, cheapest first, with a price bar.
-        const list = marketsFor(MK.kind);
+        const byPrice = marketsFor(MK.kind);
         const kindLabel = KINDS.find((k) => k[0] === MK.kind)[1];
-        const min = list.length ? list[0].average : 0, max = list.length ? list[list.length - 1].average : 0;
+        const min = byPrice.length ? byPrice[0].average : 0, max = byPrice.length ? byPrice[byPrice.length - 1].average : 0;
+        const sortNear = place && MK.sort === "distance";
+        const list = sortNear ? byPrice.slice().sort((a, b) => (kmTo(a.market) ?? 1e9) - (kmTo(b.market) ?? 1e9)) : byPrice;
         const rows = list.map((r, i) => {
             const more = r.average - min;
             const isBest = more < 0.005;
@@ -2230,29 +2397,45 @@
             return `<li class="mk-row${isBest ? " best" : ""}${r.age > freshDays ? " is-old" : ""}">` +
                 `<span class="mk-rank" aria-hidden="true">${i + 1}</span>` +
                 `<div class="mk-main"><b>${esc(r.market)}</b>${isBest && list.length > 1 ? `<span class="mk-badge">${T("Lowest Price", "Pinakamura")}</span>` : ""}` +
-                `<span class="mk-meta">${esc(r.city || "Cebu")}${r.origin ? " · " + esc(originText(r.origin)) : ""}` +
+                `<span class="mk-meta">${esc(r.city || "Cebu")}${r.origin ? " · " + esc(originText(r.origin)) : ""}${place && kmTo(r.market) != null ? " · " + esc(kmText(kmTo(r.market))) : ""}` +
                 `${r.age > freshDays ? ` · <em>${esc(T("checked", "sinuri"))} ${esc(agoText(r.age))}</em>` : ""}</span>` +
                 `<span class="mk-bar" aria-hidden="true"><i style="width:${width.toFixed(0)}%"></i></span>` +
                 `<span class="mk-links"><a href="${esc(map)}" target="_blank" rel="noopener noreferrer">${T("Directions", "Direksyon")}</a>` +
-                (r.source_url ? ` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${T("Source", "Pinagmulan")}</a>` : "") + `</span></div>` +
+                (r.source_url ? ` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${T("Source", "Pinagmulan")}: ${esc(shortSource(r))}</a>`
+                    : r.source_name ? ` · <span>${T("Source", "Pinagmulan")}: ${esc(shortSource(r))}</span>` : "") + `</span></div>` +
                 `<div class="mk-price"><b>${money(r.average)}<small>/kg</small></b>` +
                 (isBest ? `<span class="mk-diff best">${list.length > 1 ? T("Lowest price", "Pinakamababang presyo") : T("Only market with a price", "Tanging palengke na may presyo")}</span>`
                         : `<span class="mk-diff">${T(`+${money(more)} more per kilo`, `+${money(more)} mas mahal bawat kilo`)}</span>`) +
                 (range ? `<span>${T("Stalls", "Mga puwesto")}: ${range}</span>` : "") + `</div></li>`;
         }).join("");
 
+        // Older town prices for this kind (more than ${maxDays} days old): listed after the recent ones,
+        // without ranks, bars or "lowest price", so they never count as this week's price.
+        const olderRows = others.filter((r) => r.kind === MK.kind && (MK.origin === "all" || r.origin === MK.origin))
+            .sort((a, b) => a.average - b.average);
+        const olderHtml = !olderRows.length ? "" :
+            `<details class="mk-older"><summary>${T(`Older prices from other towns (${olderRows.length})`, `Mas lumang presyo mula sa ibang bayan (${olderRows.length})`)}</summary>` +
+            `<p class="meta">${T(`More than ${maxDays} days old, from town sources. Shown for reference only; prices may have changed.`, `Higit ${maxDays} araw na, mula sa mga pinagmulan sa bayan. Para sa sanggunian lamang; maaaring nagbago na ang presyo.`)}</p>` +
+            `<ul class="mk-other-list">${olderRows.map((r) => `<li><div><b>${esc(r.market)}</b><span class="mk-badge old">${esc(T(`Older price · ${niceDate(r.date)}`, `Lumang presyo · ${niceDate(r.date)}`))}</span>` +
+                `<span class="mk-meta">${esc(r.city || "Cebu")}${place && kmTo(r.market) != null ? " · " + esc(kmText(kmTo(r.market))) : ""}</span>` +
+                `<span class="mk-links">${r.source_url ? `<a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${T("Source", "Pinagmulan")}: ${esc(shortSource(r))}</a>` : ""}</span></div>` +
+                `<div class="mk-price"><b>${money(r.average)}<small>/kg</small></b></div></li>`).join("")}</ul></details>`;
         const listHtml = !allRows.length ? ""
             : `<section class="card mk-card"><div class="row"><div><h2>${T(`${kindLabel} Rice: All Markets`, `${kindLabel} na Bigas: Lahat ng Palengke`)}</h2>` +
-              `<p class="meta">${T("Cheapest first. Average price per kilo in each market. Prices differ by stall, so the range shows the lowest and highest seen.", "Pinakamura ang una. Average na presyo bawat kilo sa bawat palengke. Iba-iba ang presyo bawat puwesto, kaya ipinapakita ang pinakamababa at pinakamataas.")}</p></div></div>` +
+              `<p class="meta">${sortNear ? T("Nearest first. Average price per kilo in each market. Prices differ by stall, so the range shows the lowest and highest seen.", "Pinakamalapit ang una. Average na presyo bawat kilo sa bawat palengke. Iba-iba ang presyo bawat puwesto, kaya ipinapakita ang pinakamababa at pinakamataas.") : T("Cheapest first. Average price per kilo in each market. Prices differ by stall, so the range shows the lowest and highest seen.", "Pinakamura ang una. Average na presyo bawat kilo sa bawat palengke. Iba-iba ang presyo bawat puwesto, kaya ipinapakita ang pinakamababa at pinakamataas.")}</p></div></div>` +
               originChips +
-              (list.length ? `<ol class="mk-list" aria-label="${esc(T(`Markets from cheapest to most expensive, ${kindLabel} rice`, `Mga palengke mula pinakamura hanggang pinakamahal, ${kindLabel} na bigas`))}">${rows}</ol>`
+              (place ? `<div class="kc-filters mk-filters"><div class="kc-group"><span class="kc-label">${T("Sort", "Ayusin")}</span>` +
+                  [["price", T("Cheapest First", "Pinakamura Muna")], ["distance", T("Nearest First", "Pinakamalapit Muna")]].map(([id, label]) =>
+                      `<button type="button" class="chip-toggle" data-mk="sort" data-id="${id}" aria-pressed="${id === MK.sort}">${esc(label)}</button>`).join("") +
+                  `</div></div>` : "") +
+              (list.length ? `<ol class="mk-list" aria-label="${esc(sortNear ? T(`Markets from nearest to farthest, ${kindLabel} rice`, `Mga palengke mula pinakamalapit hanggang pinakamalayo, ${kindLabel} na bigas`) : T(`Markets from cheapest to most expensive, ${kindLabel} rice`, `Mga palengke mula pinakamura hanggang pinakamahal, ${kindLabel} na bigas`))}">${rows}</ol>`
                   : `<p class="meta">${T(`No recent ${kindLabel} prices for this choice. Try another kind of rice or "Local and Imported".`, `Walang bagong presyo ng ${kindLabel} para sa piniling ito. Subukan ang ibang uri o "Lokal at Angkat".`)}</p>`) +
-              `</section>`;
+              olderHtml + `</section>`;
 
-        return banner + bestHtml + listHtml +
-            `<p class="meta mk-note">${T("Source", "Pinagmulan")}: <a href="${esc((mk && mk.source && mk.source.url) || "https://rfo7.da.gov.ph/")}" target="_blank" rel="noopener noreferrer">${esc((mk && mk.source && mk.source.name) || "DA-7 Price Watch")}</a>. ` +
-            T(`Public markets only. Prices change every day and differ by stall and brand, so use these as a guide. Prices older than ${maxDays} days are not shown. These are not forecasts.`,
-              `Pampublikong palengke lamang. Nagbabago araw-araw ang presyo at iba-iba bawat puwesto at brand, kaya gamitin itong gabay. Hindi ipinapakita ang presyong mahigit ${maxDays} araw na. Hindi ito mga pagtataya.`) + `</p>`;
+        return banner + whereHtml + bestHtml + listHtml +
+            `<p class="meta mk-note">${T("Sources", "Pinagmulan")}: <a href="${esc((mk && mk.source && mk.source.url) || "https://rfo7.da.gov.ph/")}" target="_blank" rel="noopener noreferrer">${esc((mk && mk.source && mk.source.name) || "DA-7 Price Watch")}</a> ${T("for Metro Cebu markets, and town sources shown on each market.", "para sa mga palengke sa Metro Cebu, at mga pinagmulan sa bawat bayan na nakasulat sa bawat palengke.")} ` +
+            T(`Public markets and rice stores. Prices change every day and differ by stall and brand, so use these as a guide. DA-7 prices older than ${maxDays} days are not shown; older town prices are marked with their date. These are not forecasts.`,
+              `Pampublikong palengke at tindahan ng bigas. Nagbabago araw-araw ang presyo at iba-iba bawat puwesto at brand, kaya gamitin itong gabay. Hindi ipinapakita ang presyo ng DA-7 na mahigit ${maxDays} araw na; may petsa ang mas lumang presyo mula sa bayan. Hindi ito mga pagtataya.`) + `</p>`;
     }
 
     function viewMarkets() {
@@ -2264,6 +2447,26 @@
                 const box = $("#mkBox");
                 loadMarkets().then((mk) => {
                     if (!box.isConnected) return;
+                    const towns = (mk && mk.towns) || [];
+                    // Remember the typed town on this browser only (never the phone location).
+                    if (!MK.place) {
+                        let saved = null;
+                        try { saved = localStorage.getItem(PLACE_KEY); } catch (e) { saved = null; }
+                        const t = saved && findTown(towns, saved);
+                        if (t) { MK.place = Object.assign({}, t); MK.sort = "distance"; }
+                    }
+                    const setPlace = (p, remember) => {
+                        MK.place = p;
+                        MK.sort = p ? "distance" : "price";
+                        try {
+                            if (p && remember) localStorage.setItem(PLACE_KEY, p.name);
+                            else if (!p) localStorage.removeItem(PLACE_KEY);
+                        } catch (e) { /* storage blocked */ }
+                        draw();
+                        const near = box.querySelector(".mk-near") || box.querySelector("#mkWhereMsg");
+                        if (near && near.scrollIntoView) near.scrollIntoView({ block: "nearest", behavior: "smooth" });
+                    };
+                    const say = (msg) => { MK.msg = msg; draw(); };
                     const draw = () => {
                         box.innerHTML = marketsHtml(mk);
                         box.querySelectorAll("[data-mk]").forEach((b) => b.addEventListener("click", () => {
@@ -2272,6 +2475,34 @@
                             const again = box.querySelector(`[data-mk="${b.dataset.mk}"][data-id="${b.dataset.id}"]`);
                             if (again) again.focus();
                         }));
+                        const form = box.querySelector("#mkWhereForm");
+                        if (!form) return;
+                        form.addEventListener("submit", (e) => {
+                            e.preventDefault();
+                            const text = box.querySelector("#mkPlace").value;
+                            const t = findTown(towns, text);
+                            if (t) setPlace(Object.assign({}, t), true);
+                            else say(fil ? "Pumili ng lungsod o bayan sa Cebu mula sa listahan." : "Please choose a city or town in Cebu from the list.");
+                        });
+                        const gps = box.querySelector("#mkGps");
+                        if (gps) gps.addEventListener("click", () => {
+                            if (!navigator.geolocation) { say(fil ? "Hindi kaya ng browser na ito ang lokasyon. I-type na lang ang iyong bayan." : "This browser cannot share your location. Please type your town instead."); return; }
+                            MK.msg = fil ? "Hinahanap ang iyong lokasyon…" : "Finding your location…";
+                            const m = box.querySelector("#mkWhereMsg"); if (m) m.textContent = MK.msg;
+                            navigator.geolocation.getCurrentPosition((pos) => {
+                                const lat = pos.coords.latitude, lon = pos.coords.longitude;
+                                if (lat < CEBU_BOX.latMin || lat > CEBU_BOX.latMax || lon < CEBU_BOX.lonMin || lon > CEBU_BOX.lonMax) {
+                                    say(fil ? "Mukhang nasa labas ka ng Cebu. I-type na lang ang bayan na gusto mong tingnan." : "You seem to be outside Cebu. Please type the town you want to check instead.");
+                                    return;
+                                }
+                                const t = nearestTown(towns, lat, lon);
+                                MK.msg = "";
+                                setPlace({ name: fil ? "Iyong lokasyon" : "Your location", lat, lon, gps: true, near: t ? t.name : "Cebu", island: t && kmBetween({ lat, lon }, t) < 15 ? t.island : "" }, false);
+                            }, () => say(fil ? "Hindi makuha ang lokasyon. I-type na lang ang iyong bayan." : "Could not get your location. Please type your town instead."),
+                            { enableHighAccuracy: false, timeout: 10000, maximumAge: 600000 });
+                        });
+                        const clear = box.querySelector("#mkClear");
+                        if (clear) clear.addEventListener("click", () => setPlace(null, false));
                     };
                     draw();
                 });

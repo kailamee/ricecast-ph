@@ -3877,3 +3877,261 @@ body.app .mk-diff {
         box-shadow: none;
     }
 }
+
+/* Where to Buy Cheaper: "Where Are You?" box and nearest markets */
+body.app .mk-where {
+    margin-bottom: 15px;
+    border-top: 3px solid var(--green);
+}
+
+    body.app .mk-where h2 {
+        margin: 0 0 2px;
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: -.02em;
+    }
+
+body.app .mk-where-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+body.app .mk-where-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+body.app .mk-where-form input {
+    flex: 1 1 240px;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 9px;
+    background: #fff;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+}
+
+    body.app .mk-where-form input:focus {
+        border-color: var(--green);
+        outline: 3px solid rgba(31, 122, 77, .18);
+    }
+
+body.app .mk-where-form .btn {
+    min-height: 40px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+}
+
+body.app .mk-where-msg {
+    min-height: 0;
+    margin: 6px 0 0;
+    color: #9A5B2E;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+    body.app .mk-where-msg:empty {
+        display: none;
+    }
+
+body.app .mk-near {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+    body.app .mk-near h3 {
+        margin: 0 0 6px;
+        color: var(--ink);
+        font-size: 14px;
+        font-weight: 700;
+    }
+
+body.app .mk-far {
+    margin: 4px 0 8px;
+    font-size: 12px;
+}
+
+body.app .mk-near-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+    body.app .mk-near-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 9px 0;
+        border-top: 1px solid var(--border);
+    }
+
+        body.app .mk-near-list li:first-child {
+            border-top: 0;
+        }
+
+        body.app .mk-near-list li b {
+            color: var(--ink);
+            font-size: 13.5px;
+        }
+
+@media (max-width: 560px) {
+    body.app .mk-where-form .btn {
+        flex: 1 1 auto;
+    }
+}
+
+@media print {
+    body.app .mk-where-form {
+        display: none !important;
+    }
+}
+
+/* "Where Are You?": the user's own town market (no DA-7 price yet) */
+body.app .mk-local {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 8px 0;
+    padding: 10px 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+    body.app .mk-local b {
+        display: block;
+        color: var(--ink);
+        font-size: 14px;
+    }
+
+body.app .mk-local-tag {
+    display: inline-block;
+    margin-bottom: 2px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+
+/* "Where Are You?": suggested market (nearest and cheapest) */
+body.app .mk-suggest {
+    margin: 10px 0 12px;
+    padding: 12px 14px;
+    border: 2px solid var(--green);
+    border-radius: 12px;
+    background: var(--surface-soft);
+}
+
+    body.app .mk-suggest-main {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    body.app .mk-suggest b {
+        display: block;
+        color: var(--ink);
+        font-size: 16px;
+    }
+
+body.app .mk-why {
+    display: block;
+    margin: 4px 0;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+@media (max-width: 560px) {
+    body.app .mk-suggest-main {
+        flex-direction: column;
+    }
+
+    body.app .mk-suggest .mk-price {
+        align-items: flex-start;
+        text-align: left;
+    }
+}
+
+/* "Where Are You?": other reported prices (older town prices, kind not stated) */
+body.app .mk-other {
+    margin: 12px 0 8px;
+    padding: 10px 12px;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    background: var(--surface-soft);
+}
+
+body.app .mk-other-list {
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+    body.app .mk-other-list li {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px 0;
+        border-top: 1px solid var(--border);
+    }
+
+        body.app .mk-other-list li:first-child {
+            border-top: 0;
+        }
+
+    body.app .mk-other-list b {
+        color: var(--ink);
+    }
+
+body.app .mk-other-prices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 14px;
+    margin: 2px 0;
+    font-size: 13px;
+}
+
+body.app .mk-badge.old {
+    background: var(--gold-bg);
+    color: var(--ink);
+    border: 1px solid var(--gold);
+}
+
+body.app .mk-older {
+    margin-top: 14px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+    body.app .mk-older summary {
+        min-height: 44px;
+        display: flex;
+        align-items: center;
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+        body.app .mk-older summary::before {
+            content: "\25B8";
+            margin-right: 8px;
+            transition: transform .15s;
+        }
+
+    body.app .mk-older[open] summary::before {
+        transform: rotate(90deg);
+    }

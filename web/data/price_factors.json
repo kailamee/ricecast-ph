@@ -117,7 +117,7 @@
     {
       "id": "cv-supply",
       "effect": "mixed",
-      "places": ["Cebu", "Bohol"],
+      "places": ["Cebu"],
       "months": [],
       "title": { "en": "Central Visayas depends on other regions", "fil": "Umaasa ang Central Visayas sa ibang rehiyon" },
       "text": {

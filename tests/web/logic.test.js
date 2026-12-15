@@ -68,8 +68,8 @@ test("gap against the reference place is computed in the same month", () => {
 });
 
 test("locations are ordered with the reference place first, the rest alphabetically", () => {
-  assert.deepEqual(RR.orderLocations(["Cebu", "Davao", "Philippines", "Bohol"], "Philippines"),
-    ["Philippines", "Bohol", "Cebu", "Davao"]);
+  assert.deepEqual(RR.orderLocations(["Cebu", "Davao", "Philippines", "Iloilo"], "Philippines"),
+    ["Philippines", "Cebu", "Davao", "Iloilo"]);
   assert.deepEqual(RR.orderLocations(["Cebu"], "Philippines"), ["Cebu"]);
 });
 

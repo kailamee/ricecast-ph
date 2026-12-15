@@ -17,8 +17,8 @@ SERIES = None
 # The national reference. The "Compare Against" default on the website and the gap column use this name.
 REFERENCE = "Philippines"
 
-# PSA rows to skip when SERIES is None.
-EXCLUDE = ["Cebu City"]
+# PSA rows to skip when SERIES is None. Bohol was removed in December 2026 (the system now focuses on Cebu).
+EXCLUDE = ["Cebu City", "Bohol"]
 
 # Used only when SERIES is an explicit list: maps PSA labels (lowercase, no dots) to the names above.
 GEO_ALIASES = {

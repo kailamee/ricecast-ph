@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-14T10:03:18+00:00",
+  "generated_at_utc": "2026-12-15T13:03:46+00:00",
   "method": "Walk-forward (rolling-origin) backtest, one-month-ahead forecasts",
   "min_train_months": 36,
   "locations": {
@@ -60,67 +60,6 @@
           "rmse": 5.922,
           "mape_pct": 9.72,
           "rmse_vs_naive": 5.637,
-          "tests": 70
-        }
-      ]
-    },
-    "Bohol": {
-      "selected_model": "Naive (last price)",
-      "beats_naive": false,
-      "improvement_vs_naive_pct": 0.0,
-      "models": [
-        {
-          "model": "Naive (last price)",
-          "kind": "Baseline",
-          "mae": 1.102,
-          "rmse": 1.687,
-          "mape_pct": 2.42,
-          "rmse_vs_naive": 1.0,
-          "tests": 70
-        },
-        {
-          "model": "Naive with drift",
-          "kind": "Baseline",
-          "mae": 1.104,
-          "rmse": 1.694,
-          "mape_pct": 2.43,
-          "rmse_vs_naive": 1.004,
-          "tests": 70
-        },
-        {
-          "model": "Random Forest Regression",
-          "kind": "Machine learning",
-          "mae": 1.2,
-          "rmse": 1.775,
-          "mape_pct": 2.64,
-          "rmse_vs_naive": 1.052,
-          "tests": 70
-        },
-        {
-          "model": "Exponential smoothing (damped trend)",
-          "kind": "Statistical",
-          "mae": 1.17,
-          "rmse": 1.853,
-          "mape_pct": 2.59,
-          "rmse_vs_naive": 1.098,
-          "tests": 70
-        },
-        {
-          "model": "Linear Regression",
-          "kind": "Machine learning",
-          "mae": 1.369,
-          "rmse": 2.019,
-          "mape_pct": 3.03,
-          "rmse_vs_naive": 1.197,
-          "tests": 70
-        },
-        {
-          "model": "Seasonal naive (same month last year)",
-          "kind": "Baseline",
-          "mae": 5.061,
-          "rmse": 6.264,
-          "mape_pct": 10.73,
-          "rmse_vs_naive": 3.713,
           "tests": 70
         }
       ]
@@ -192,7 +131,7 @@
     "regular": {
       "label": "Regular-milled rice, 1 kg",
       "psa_name": "RICE, REGULAR-MILLED, 1 KG",
-      "generated_at_utc": "2026-12-14T10:03:18+00:00",
+      "generated_at_utc": "2026-12-15T13:03:46+00:00",
       "locations": {
         "Philippines": {
           "selected_model": "Random Forest Regression",
@@ -251,67 +190,6 @@
               "rmse": 5.922,
               "mape_pct": 9.72,
               "rmse_vs_naive": 5.637,
-              "tests": 70
-            }
-          ]
-        },
-        "Bohol": {
-          "selected_model": "Naive (last price)",
-          "beats_naive": false,
-          "improvement_vs_naive_pct": 0.0,
-          "models": [
-            {
-              "model": "Naive (last price)",
-              "kind": "Baseline",
-              "mae": 1.102,
-              "rmse": 1.687,
-              "mape_pct": 2.42,
-              "rmse_vs_naive": 1.0,
-              "tests": 70
-            },
-            {
-              "model": "Naive with drift",
-              "kind": "Baseline",
-              "mae": 1.104,
-              "rmse": 1.694,
-              "mape_pct": 2.43,
-              "rmse_vs_naive": 1.004,
-              "tests": 70
-            },
-            {
-              "model": "Random Forest Regression",
-              "kind": "Machine learning",
-              "mae": 1.2,
-              "rmse": 1.775,
-              "mape_pct": 2.64,
-              "rmse_vs_naive": 1.052,
-              "tests": 70
-            },
-            {
-              "model": "Exponential smoothing (damped trend)",
-              "kind": "Statistical",
-              "mae": 1.17,
-              "rmse": 1.853,
-              "mape_pct": 2.59,
-              "rmse_vs_naive": 1.098,
-              "tests": 70
-            },
-            {
-              "model": "Linear Regression",
-              "kind": "Machine learning",
-              "mae": 1.369,
-              "rmse": 2.019,
-              "mape_pct": 3.03,
-              "rmse_vs_naive": 1.197,
-              "tests": 70
-            },
-            {
-              "model": "Seasonal naive (same month last year)",
-              "kind": "Baseline",
-              "mae": 5.061,
-              "rmse": 6.264,
-              "mape_pct": 10.73,
-              "rmse_vs_naive": 3.713,
               "tests": 70
             }
           ]
@@ -378,12 +256,12 @@
           ]
         }
       },
-      "exported_at_utc": "2026-12-14T10:06:58Z"
+      "exported_at_utc": "2026-12-15T13:06:39Z"
     },
     "well-milled": {
       "label": "Well-milled rice, 1 kg",
       "psa_name": "RICE, WELL-MILLED, 1 KG",
-      "generated_at_utc": "2026-12-14T10:04:15+00:00",
+      "generated_at_utc": "2026-12-15T13:04:43+00:00",
       "locations": {
         "Philippines": {
           "selected_model": "Random Forest Regression",
@@ -442,67 +320,6 @@
               "rmse": 5.872,
               "mape_pct": 8.11,
               "rmse_vs_naive": 5.44,
-              "tests": 70
-            }
-          ]
-        },
-        "Bohol": {
-          "selected_model": "Naive (last price)",
-          "beats_naive": false,
-          "improvement_vs_naive_pct": 0.0,
-          "models": [
-            {
-              "model": "Naive (last price)",
-              "kind": "Baseline",
-              "mae": 0.848,
-              "rmse": 1.152,
-              "mape_pct": 1.7,
-              "rmse_vs_naive": 1.0,
-              "tests": 70
-            },
-            {
-              "model": "Naive with drift",
-              "kind": "Baseline",
-              "mae": 0.859,
-              "rmse": 1.155,
-              "mape_pct": 1.71,
-              "rmse_vs_naive": 1.002,
-              "tests": 70
-            },
-            {
-              "model": "Random Forest Regression",
-              "kind": "Machine learning",
-              "mae": 0.914,
-              "rmse": 1.174,
-              "mape_pct": 1.82,
-              "rmse_vs_naive": 1.018,
-              "tests": 70
-            },
-            {
-              "model": "Exponential smoothing (damped trend)",
-              "kind": "Statistical",
-              "mae": 0.869,
-              "rmse": 1.19,
-              "mape_pct": 1.74,
-              "rmse_vs_naive": 1.032,
-              "tests": 70
-            },
-            {
-              "model": "Linear Regression",
-              "kind": "Machine learning",
-              "mae": 0.944,
-              "rmse": 1.208,
-              "mape_pct": 1.9,
-              "rmse_vs_naive": 1.048,
-              "tests": 70
-            },
-            {
-              "model": "Seasonal naive (same month last year)",
-              "kind": "Baseline",
-              "mae": 3.958,
-              "rmse": 4.888,
-              "mape_pct": 7.73,
-              "rmse_vs_naive": 4.242,
               "tests": 70
             }
           ]
@@ -569,12 +386,12 @@
           ]
         }
       },
-      "exported_at_utc": "2026-12-14T10:06:58Z"
+      "exported_at_utc": "2026-12-15T13:06:39Z"
     },
     "special": {
       "label": "Special rice, 1 kg",
       "psa_name": "RICE, SPECIAL, 1 KG",
-      "generated_at_utc": "2026-12-14T10:05:10+00:00",
+      "generated_at_utc": "2026-12-15T13:05:40+00:00",
       "locations": {
         "Philippines": {
           "selected_model": "Random Forest Regression",
@@ -633,67 +450,6 @@
               "rmse": 5.099,
               "mape_pct": 5.96,
               "rmse_vs_naive": 5.655,
-              "tests": 70
-            }
-          ]
-        },
-        "Bohol": {
-          "selected_model": "Naive (last price)",
-          "beats_naive": false,
-          "improvement_vs_naive_pct": 0.0,
-          "models": [
-            {
-              "model": "Naive (last price)",
-              "kind": "Baseline",
-              "mae": 0.647,
-              "rmse": 1.112,
-              "mape_pct": 1.2,
-              "rmse_vs_naive": 1.0,
-              "tests": 70
-            },
-            {
-              "model": "Naive with drift",
-              "kind": "Baseline",
-              "mae": 0.66,
-              "rmse": 1.117,
-              "mape_pct": 1.23,
-              "rmse_vs_naive": 1.004,
-              "tests": 70
-            },
-            {
-              "model": "Random Forest Regression",
-              "kind": "Machine learning",
-              "mae": 0.743,
-              "rmse": 1.181,
-              "mape_pct": 1.37,
-              "rmse_vs_naive": 1.063,
-              "tests": 70
-            },
-            {
-              "model": "Exponential smoothing (damped trend)",
-              "kind": "Statistical",
-              "mae": 0.705,
-              "rmse": 1.237,
-              "mape_pct": 1.31,
-              "rmse_vs_naive": 1.113,
-              "tests": 70
-            },
-            {
-              "model": "Linear Regression",
-              "kind": "Machine learning",
-              "mae": 0.838,
-              "rmse": 1.311,
-              "mape_pct": 1.56,
-              "rmse_vs_naive": 1.179,
-              "tests": 70
-            },
-            {
-              "model": "Seasonal naive (same month last year)",
-              "kind": "Baseline",
-              "mae": 3.69,
-              "rmse": 4.93,
-              "mape_pct": 6.67,
-              "rmse_vs_naive": 4.434,
               "tests": 70
             }
           ]
@@ -760,8 +516,8 @@
           ]
         }
       },
-      "exported_at_utc": "2026-12-14T10:06:58Z"
+      "exported_at_utc": "2026-12-15T13:06:39Z"
     }
   },
-  "exported_at_utc": "2026-12-14T10:06:58Z"
+  "exported_at_utc": "2026-12-15T13:06:39Z"
 }

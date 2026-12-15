@@ -1,14 +1,63 @@
 {
-  "about": "Rice prices in Cebu public markets from DA-7 Price Watch. Made by scripts/update_cebu_markets.py from data/cebu_markets.csv. Do not edit by hand.",
-  "generated_at_utc": "2026-12-15T05:42:18Z",
-  "latest_check": "2026-12-11",
+  "about": "Rice prices in Cebu markets from DA-7 Price Watch and town sources (see source_name on each row). Made by scripts/update_cebu_markets.py from data/cebu_markets.csv. Do not edit by hand.",
+  "generated_at_utc": "2026-12-15T13:53:26Z",
+  "latest_check": "2026-12-14",
   "fresh_days": 7,
   "max_days": 30,
+  "older_max_days": 365,
   "source": {
     "name": "DA-7 Weekly Price Watch (Department of Agriculture, Central Visayas, official Facebook page)",
     "url": "https://www.facebook.com/DA7centralvisayas"
   },
   "rows": [
+    {
+      "date": "2026-12-11",
+      "market": "Asturias Public Market",
+      "city": "Asturias",
+      "kind": "premium",
+      "origin": "",
+      "low": null,
+      "average": 58.0,
+      "high": null,
+      "source_url": "",
+      "source_name": "Reported to the RICECAST-PH team (week of Dec 7-11)"
+    },
+    {
+      "date": "2026-12-11",
+      "market": "Asturias Public Market",
+      "city": "Asturias",
+      "kind": "well-milled",
+      "origin": "",
+      "low": null,
+      "average": 48.0,
+      "high": null,
+      "source_url": "",
+      "source_name": "Reported to the RICECAST-PH team (week of Dec 7-11)"
+    },
+    {
+      "date": "2026-12-11",
+      "market": "Balamban Public Market",
+      "city": "Balamban",
+      "kind": "premium",
+      "origin": "",
+      "low": null,
+      "average": 75.0,
+      "high": null,
+      "source_url": "",
+      "source_name": "Reported to the RICECAST-PH team (week of Dec 7-11)"
+    },
+    {
+      "date": "2026-12-11",
+      "market": "Balamban Public Market",
+      "city": "Balamban",
+      "kind": "well-milled",
+      "origin": "",
+      "low": null,
+      "average": 48.0,
+      "high": null,
+      "source_url": "",
+      "source_name": "Reported to the RICECAST-PH team (week of Dec 7-11)"
+    },
     {
       "date": "2026-12-11",
       "market": "Basak Mandaue Public Market",
@@ -18,7 +67,8 @@
       "low": 52.0,
       "average": 54.0,
       "high": 55.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -29,7 +79,8 @@
       "low": 58.0,
       "average": 59.2,
       "high": 62.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -40,7 +91,8 @@
       "low": 69.0,
       "average": 70.09,
       "high": 73.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -51,7 +103,8 @@
       "low": 50.0,
       "average": 50.0,
       "high": 50.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -62,7 +115,20 @@
       "low": 48.0,
       "average": 48.6,
       "high": 50.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
+    },
+    {
+      "date": "2026-12-08",
+      "market": "Bogo City stores (community-reported)",
+      "city": "Bogo City",
+      "kind": "any",
+      "origin": "",
+      "low": 45.0,
+      "average": 60.6,
+      "high": 69.4,
+      "source_url": "https://citycost.org/bogo-city/",
+      "source_name": "CityCost (prices from users and public sources; not official)"
     },
     {
       "date": "2026-12-11",
@@ -73,7 +139,8 @@
       "low": 50.0,
       "average": 52.0,
       "high": 55.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -84,7 +151,8 @@
       "low": 56.0,
       "average": 58.0,
       "high": 60.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -95,7 +163,8 @@
       "low": 48.0,
       "average": 48.0,
       "high": 48.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -106,7 +175,8 @@
       "low": 50.0,
       "average": 50.4,
       "high": 52.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -117,7 +187,8 @@
       "low": 50.0,
       "average": 62.0,
       "high": 75.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -128,7 +199,8 @@
       "low": 54.0,
       "average": 54.0,
       "high": 54.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -139,7 +211,44 @@
       "low": 50.0,
       "average": 51.6,
       "high": 52.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
+    },
+    {
+      "date": "2026-12-14",
+      "market": "JJ Meilling Rice & Feeds Trading",
+      "city": "Bantayan",
+      "kind": "premium",
+      "origin": "",
+      "low": null,
+      "average": 54.0,
+      "high": null,
+      "source_url": "https://www.facebook.com/profile.php?id=100067020053188",
+      "source_name": "JJ Meilling Rice & Feeds Trading (Facebook page)"
+    },
+    {
+      "date": "2026-12-14",
+      "market": "JJ Meilling Rice & Feeds Trading",
+      "city": "Bantayan",
+      "kind": "regular",
+      "origin": "",
+      "low": null,
+      "average": 52.0,
+      "high": null,
+      "source_url": "https://www.facebook.com/profile.php?id=100067020053188",
+      "source_name": "JJ Meilling Rice & Feeds Trading (Facebook page)"
+    },
+    {
+      "date": "2026-12-14",
+      "market": "JJ Meilling Rice & Feeds Trading",
+      "city": "Bantayan",
+      "kind": "special",
+      "origin": "",
+      "low": null,
+      "average": 56.0,
+      "high": null,
+      "source_url": "https://www.facebook.com/profile.php?id=100067020053188",
+      "source_name": "JJ Meilling Rice & Feeds Trading (Facebook page)"
     },
     {
       "date": "2026-12-11",
@@ -150,7 +259,8 @@
       "low": 52.0,
       "average": 52.8,
       "high": 54.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -161,7 +271,8 @@
       "low": 52.0,
       "average": 55.2,
       "high": 60.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -172,7 +283,8 @@
       "low": 70.0,
       "average": 70.0,
       "high": 70.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -183,7 +295,8 @@
       "low": 56.0,
       "average": 56.0,
       "high": 56.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -194,7 +307,8 @@
       "low": 56.0,
       "average": 56.0,
       "high": 56.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -205,7 +319,8 @@
       "low": 50.0,
       "average": 53.2,
       "high": 56.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -216,7 +331,8 @@
       "low": 56.0,
       "average": 57.8,
       "high": 60.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -227,7 +343,8 @@
       "low": 47.0,
       "average": 51.0,
       "high": 54.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -238,7 +355,8 @@
       "low": 54.0,
       "average": 54.0,
       "high": 54.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -249,7 +367,8 @@
       "low": 52.0,
       "average": 63.0,
       "high": 70.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -260,7 +379,8 @@
       "low": 52.0,
       "average": 52.0,
       "high": 52.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -271,7 +391,8 @@
       "low": 55.0,
       "average": 56.4,
       "high": 58.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -282,7 +403,8 @@
       "low": 54.0,
       "average": 55.32,
       "high": 56.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -293,7 +415,8 @@
       "low": 58.0,
       "average": 59.44,
       "high": 62.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -304,7 +427,8 @@
       "low": 50.0,
       "average": 50.4,
       "high": 52.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -315,7 +439,8 @@
       "low": 54.0,
       "average": 54.33,
       "high": 55.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -326,7 +451,8 @@
       "low": 60.0,
       "average": 60.24,
       "high": 62.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -337,7 +463,8 @@
       "low": 70.0,
       "average": 72.2,
       "high": 75.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -348,7 +475,8 @@
       "low": 54.0,
       "average": 54.0,
       "high": 54.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -359,7 +487,8 @@
       "low": 50.0,
       "average": 51.9,
       "high": 55.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -370,7 +499,8 @@
       "low": 50.0,
       "average": 55.4,
       "high": 57.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -381,7 +511,8 @@
       "low": 50.0,
       "average": 57.0,
       "high": 60.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -392,7 +523,8 @@
       "low": 47.0,
       "average": 48.8,
       "high": 50.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -403,7 +535,8 @@
       "low": 46.0,
       "average": 46.0,
       "high": 46.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -414,7 +547,8 @@
       "low": 57.0,
       "average": 71.0,
       "high": 80.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -425,7 +559,8 @@
       "low": 70.0,
       "average": 73.8,
       "high": 77.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -436,7 +571,8 @@
       "low": 47.0,
       "average": 51.2,
       "high": 54.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
     },
     {
       "date": "2026-12-11",
@@ -447,7 +583,516 @@
       "low": 47.0,
       "average": 52.6,
       "high": 56.0,
-      "source_url": "https://www.facebook.com/DA7centralvisayas"
+      "source_url": "https://www.facebook.com/DA7centralvisayas",
+      "source_name": "DA-7 Weekly Price Watch"
+    },
+    {
+      "date": "2026-12-14",
+      "market": "Tambongon Public Market",
+      "city": "San Remigio",
+      "kind": "regular",
+      "origin": "",
+      "low": null,
+      "average": 45.0,
+      "high": null,
+      "source_url": "https://www.facebook.com/BigasanHubSanRem/",
+      "source_name": "Bigasan Hub San Remigio (Facebook page)"
+    },
+    {
+      "date": "2026-12-14",
+      "market": "Tambongon Public Market",
+      "city": "San Remigio",
+      "kind": "well-milled",
+      "origin": "",
+      "low": null,
+      "average": 51.0,
+      "high": null,
+      "source_url": "https://www.facebook.com/BigasanHubSanRem/",
+      "source_name": "Bigasan Hub San Remigio (Facebook page)"
+    },
+    {
+      "date": "2026-12-11",
+      "market": "Toledo City Public Market",
+      "city": "Toledo City",
+      "kind": "premium",
+      "origin": "",
+      "low": null,
+      "average": 58.0,
+      "high": null,
+      "source_url": "",
+      "source_name": "Reported to the RICECAST-PH team (week of Dec 7-11)"
+    },
+    {
+      "date": "2026-12-11",
+      "market": "Toledo City Public Market",
+      "city": "Toledo City",
+      "kind": "well-milled",
+      "origin": "",
+      "low": null,
+      "average": 48.0,
+      "high": null,
+      "source_url": "",
+      "source_name": "Reported to the RICECAST-PH team (week of Dec 7-11)"
     }
-  ]
+  ],
+  "market_locations": [
+    {
+      "name": "Carbon Public Market",
+      "lat": 10.2917,
+      "lon": 123.8975,
+      "city": "Cebu City",
+      "barangay": "Ermita"
+    },
+    {
+      "name": "Lahug Public Market",
+      "lat": 10.3243,
+      "lon": 123.8983,
+      "city": "Cebu City",
+      "barangay": "Lahug"
+    },
+    {
+      "name": "Mandaue Public Market",
+      "lat": 10.3254,
+      "lon": 123.9418,
+      "city": "Mandaue City",
+      "barangay": "Centro"
+    },
+    {
+      "name": "Basak Mandaue Public Market",
+      "lat": 10.3544,
+      "lon": 123.9499,
+      "city": "Mandaue City",
+      "barangay": "Basak"
+    },
+    {
+      "name": "Lapu-Lapu Public Market",
+      "lat": 10.3121,
+      "lon": 123.9504,
+      "city": "Lapu-Lapu City",
+      "barangay": "Poblacion"
+    },
+    {
+      "name": "Tabunok Public Market",
+      "lat": 10.2633,
+      "lon": 123.8411,
+      "city": "Talisay City",
+      "barangay": "Tabunoc"
+    },
+    {
+      "name": "Tambongon Public Market",
+      "lat": 11.0109,
+      "lon": 123.9281,
+      "city": "San Remigio",
+      "barangay": "Tambongon"
+    },
+    {
+      "name": "Asturias Public Market",
+      "lat": 10.5678,
+      "lon": 123.7156,
+      "city": "Asturias",
+      "barangay": "(town center)"
+    },
+    {
+      "name": "Balamban Public Market",
+      "lat": 10.5039,
+      "lon": 123.7187,
+      "city": "Balamban",
+      "barangay": "(town center)"
+    },
+    {
+      "name": "Bogo City stores (community-reported)",
+      "lat": 11.053,
+      "lon": 124.011,
+      "city": "Bogo City",
+      "barangay": "(town center)"
+    },
+    {
+      "name": "JJ Meilling Rice & Feeds Trading",
+      "lat": 11.1667,
+      "lon": 123.7202,
+      "city": "Bantayan",
+      "barangay": "(town center)"
+    },
+    {
+      "name": "Toledo City Public Market",
+      "lat": 10.3755,
+      "lon": 123.636,
+      "city": "Toledo City",
+      "barangay": "(town center)"
+    }
+  ],
+  "towns": [
+    {
+      "name": "Alcantara",
+      "lat": 9.9707,
+      "lon": 123.4075,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Alcoy",
+      "lat": 9.7089,
+      "lon": 123.5072,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Alegria",
+      "lat": 9.7244,
+      "lon": 123.3398,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Aloguinsan",
+      "lat": 10.2227,
+      "lon": 123.549,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Argao",
+      "lat": 9.8818,
+      "lon": 123.6089,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Asturias",
+      "lat": 10.5678,
+      "lon": 123.7156,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Badian",
+      "lat": 9.8691,
+      "lon": 123.3992,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Balamban",
+      "lat": 10.5039,
+      "lon": 123.7187,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Bantayan",
+      "lat": 11.1667,
+      "lon": 123.7202,
+      "type": "municipality",
+      "island": "Bantayan Island"
+    },
+    {
+      "name": "Barili",
+      "lat": 10.1139,
+      "lon": 123.5104,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Bogo City",
+      "lat": 11.053,
+      "lon": 124.011,
+      "type": "city",
+      "island": ""
+    },
+    {
+      "name": "Boljoon",
+      "lat": 9.6268,
+      "lon": 123.4786,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Borbon",
+      "lat": 10.8362,
+      "lon": 124.0272,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Carcar City",
+      "lat": 10.1033,
+      "lon": 123.6405,
+      "type": "city",
+      "island": ""
+    },
+    {
+      "name": "Carmen",
+      "lat": 10.587,
+      "lon": 124.0166,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Catmon",
+      "lat": 10.7216,
+      "lon": 124.0136,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Cebu City",
+      "lat": 10.309,
+      "lon": 123.893,
+      "type": "highly urbanized city",
+      "island": ""
+    },
+    {
+      "name": "Compostela",
+      "lat": 10.4571,
+      "lon": 124.0104,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Consolacion",
+      "lat": 10.3765,
+      "lon": 123.9572,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Cordova",
+      "lat": 10.2515,
+      "lon": 123.9499,
+      "type": "municipality",
+      "island": "Mactan Island (bridge)"
+    },
+    {
+      "name": "Daanbantayan",
+      "lat": 11.2503,
+      "lon": 123.9999,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Dalaguete",
+      "lat": 9.7629,
+      "lon": 123.533,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Danao City",
+      "lat": 10.5205,
+      "lon": 124.027,
+      "type": "city",
+      "island": ""
+    },
+    {
+      "name": "Dumanjug",
+      "lat": 10.0572,
+      "lon": 123.4382,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Ginatilan",
+      "lat": 9.5687,
+      "lon": 123.315,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Lapu-Lapu City",
+      "lat": 10.3109,
+      "lon": 123.9494,
+      "type": "highly urbanized city",
+      "island": "Mactan Island (bridge)"
+    },
+    {
+      "name": "Liloan",
+      "lat": 10.4002,
+      "lon": 123.9993,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Madridejos",
+      "lat": 11.2959,
+      "lon": 123.7307,
+      "type": "municipality",
+      "island": "Bantayan Island"
+    },
+    {
+      "name": "Malabuyoc",
+      "lat": 9.6519,
+      "lon": 123.3241,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Mandaue City",
+      "lat": 10.3245,
+      "lon": 123.9428,
+      "type": "highly urbanized city",
+      "island": ""
+    },
+    {
+      "name": "Medellin",
+      "lat": 11.1276,
+      "lon": 123.9621,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Minglanilla",
+      "lat": 10.245,
+      "lon": 123.7964,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Moalboal",
+      "lat": 9.9376,
+      "lon": 123.3928,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Naga City",
+      "lat": 10.2093,
+      "lon": 123.7567,
+      "type": "city",
+      "island": ""
+    },
+    {
+      "name": "Oslob",
+      "lat": 9.5215,
+      "lon": 123.4324,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Pilar",
+      "lat": 10.8063,
+      "lon": 124.5653,
+      "type": "municipality",
+      "island": "Camotes Islands"
+    },
+    {
+      "name": "Pinamungajan",
+      "lat": 10.2712,
+      "lon": 123.5838,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Poro",
+      "lat": 10.6291,
+      "lon": 124.4087,
+      "type": "municipality",
+      "island": "Camotes Islands"
+    },
+    {
+      "name": "Ronda",
+      "lat": 10.0,
+      "lon": 123.4103,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Samboan",
+      "lat": 9.531,
+      "lon": 123.3085,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "San Fernando",
+      "lat": 10.1643,
+      "lon": 123.7058,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "San Francisco",
+      "lat": 10.646,
+      "lon": 124.3815,
+      "type": "municipality",
+      "island": "Camotes Islands"
+    },
+    {
+      "name": "San Remigio",
+      "lat": 11.081,
+      "lon": 123.9365,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Santa Fe",
+      "lat": 11.1555,
+      "lon": 123.805,
+      "type": "municipality",
+      "island": "Bantayan Island"
+    },
+    {
+      "name": "Santander",
+      "lat": 9.4173,
+      "lon": 123.3355,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Sibonga",
+      "lat": 10.0155,
+      "lon": 123.6179,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Sogod",
+      "lat": 10.7495,
+      "lon": 124.0037,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Tabogon",
+      "lat": 10.941,
+      "lon": 124.0292,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Tabuelan",
+      "lat": 10.823,
+      "lon": 123.8697,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Talisay City",
+      "lat": 10.2446,
+      "lon": 123.8473,
+      "type": "city",
+      "island": ""
+    },
+    {
+      "name": "Toledo City",
+      "lat": 10.3755,
+      "lon": 123.636,
+      "type": "city",
+      "island": ""
+    },
+    {
+      "name": "Tuburan",
+      "lat": 10.7294,
+      "lon": 123.8239,
+      "type": "municipality",
+      "island": ""
+    },
+    {
+      "name": "Tudela",
+      "lat": 10.6367,
+      "lon": 124.4694,
+      "type": "municipality",
+      "island": "Camotes Islands"
+    }
+  ],
+  "places_source": "PhilAtlas (based on PSA's Philippine Standard Geographic Code), https://www.philatlas.com/visayas/r07/cebu.html"
 }

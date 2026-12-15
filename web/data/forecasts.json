@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-12-14T10:03:18+00:00",
+  "generated_at_utc": "2026-12-15T13:03:46+00:00",
   "data_last_month": "2026-11",
   "forecast_month": "2026-12",
   "interval": "80%",
@@ -41,44 +41,6 @@
         "Exponential smoothing (damped trend)": 49.75,
         "Linear Regression": 49.89,
         "Random Forest Regression": 49.87
-      }
-    },
-    "Bohol": {
-      "previous_month": "2026-11",
-      "previous_price": 53.41,
-      "selected_model": "Naive (last price)",
-      "beats_naive": false,
-      "improvement_vs_naive_pct": 0.0,
-      "horizons": [
-        {
-          "h": 1,
-          "date": "2026-12-01",
-          "forecast": 53.41,
-          "lower": 52.17,
-          "upper": 55.3
-        },
-        {
-          "h": 2,
-          "date": "2027-01-01",
-          "forecast": 53.41,
-          "lower": 51.27,
-          "upper": 56.58
-        },
-        {
-          "h": 3,
-          "date": "2027-02-01",
-          "forecast": 53.41,
-          "lower": 50.9,
-          "upper": 57.42
-        }
-      ],
-      "all_models_next_month": {
-        "Naive (last price)": 53.41,
-        "Naive with drift": 53.53,
-        "Seasonal naive (same month last year)": 43.55,
-        "Exponential smoothing (damped trend)": 53.54,
-        "Linear Regression": 53.53,
-        "Random Forest Regression": 53.7
       }
     },
     "Cebu": {
@@ -125,7 +87,7 @@
     "regular": {
       "label": "Regular-milled rice, 1 kg",
       "psa_name": "RICE, REGULAR-MILLED, 1 KG",
-      "generated_at_utc": "2026-12-14T10:03:18+00:00",
+      "generated_at_utc": "2026-12-15T13:03:46+00:00",
       "data_last_month": "2026-11",
       "forecast_month": "2026-12",
       "interval": "80%",
@@ -168,44 +130,6 @@
             "Random Forest Regression": 49.87
           }
         },
-        "Bohol": {
-          "previous_month": "2026-11",
-          "previous_price": 53.41,
-          "selected_model": "Naive (last price)",
-          "beats_naive": false,
-          "improvement_vs_naive_pct": 0.0,
-          "horizons": [
-            {
-              "h": 1,
-              "date": "2026-12-01",
-              "forecast": 53.41,
-              "lower": 52.17,
-              "upper": 55.3
-            },
-            {
-              "h": 2,
-              "date": "2027-01-01",
-              "forecast": 53.41,
-              "lower": 51.27,
-              "upper": 56.58
-            },
-            {
-              "h": 3,
-              "date": "2027-02-01",
-              "forecast": 53.41,
-              "lower": 50.9,
-              "upper": 57.42
-            }
-          ],
-          "all_models_next_month": {
-            "Naive (last price)": 53.41,
-            "Naive with drift": 53.53,
-            "Seasonal naive (same month last year)": 43.55,
-            "Exponential smoothing (damped trend)": 53.54,
-            "Linear Regression": 53.53,
-            "Random Forest Regression": 53.7
-          }
-        },
         "Cebu": {
           "previous_month": "2026-11",
           "previous_price": 49.37,
@@ -245,12 +169,12 @@
           }
         }
       },
-      "exported_at_utc": "2026-12-14T10:06:58Z"
+      "exported_at_utc": "2026-12-15T13:06:39Z"
     },
     "well-milled": {
       "label": "Well-milled rice, 1 kg",
       "psa_name": "RICE, WELL-MILLED, 1 KG",
-      "generated_at_utc": "2026-12-14T10:04:15+00:00",
+      "generated_at_utc": "2026-12-15T13:04:43+00:00",
       "data_last_month": "2026-11",
       "forecast_month": "2026-12",
       "interval": "80%",
@@ -293,44 +217,6 @@
             "Random Forest Regression": 55.71
           }
         },
-        "Bohol": {
-          "previous_month": "2026-11",
-          "previous_price": 57.13,
-          "selected_model": "Naive (last price)",
-          "beats_naive": false,
-          "improvement_vs_naive_pct": 0.0,
-          "horizons": [
-            {
-              "h": 1,
-              "date": "2026-12-01",
-              "forecast": 57.13,
-              "lower": 55.97,
-              "upper": 58.57
-            },
-            {
-              "h": 2,
-              "date": "2027-01-01",
-              "forecast": 57.13,
-              "lower": 55.96,
-              "upper": 59.71
-            },
-            {
-              "h": 3,
-              "date": "2027-02-01",
-              "forecast": 57.13,
-              "lower": 55.57,
-              "upper": 60.29
-            }
-          ],
-          "all_models_next_month": {
-            "Naive (last price)": 57.13,
-            "Naive with drift": 57.25,
-            "Seasonal naive (same month last year)": 50.1,
-            "Exponential smoothing (damped trend)": 57.27,
-            "Linear Regression": 56.58,
-            "Random Forest Regression": 56.86
-          }
-        },
         "Cebu": {
           "previous_month": "2026-11",
           "previous_price": 56.83,
@@ -370,12 +256,12 @@
           }
         }
       },
-      "exported_at_utc": "2026-12-14T10:06:58Z"
+      "exported_at_utc": "2026-12-15T13:06:39Z"
     },
     "special": {
       "label": "Special rice, 1 kg",
       "psa_name": "RICE, SPECIAL, 1 KG",
-      "generated_at_utc": "2026-12-14T10:05:10+00:00",
+      "generated_at_utc": "2026-12-15T13:05:40+00:00",
       "data_last_month": "2026-11",
       "forecast_month": "2026-12",
       "interval": "80%",
@@ -418,44 +304,6 @@
             "Random Forest Regression": 64.15
           }
         },
-        "Bohol": {
-          "previous_month": "2026-11",
-          "previous_price": 60.81,
-          "selected_model": "Naive (last price)",
-          "beats_naive": false,
-          "improvement_vs_naive_pct": 0.0,
-          "horizons": [
-            {
-              "h": 1,
-              "date": "2026-12-01",
-              "forecast": 60.81,
-              "lower": 60.15,
-              "upper": 61.82
-            },
-            {
-              "h": 2,
-              "date": "2027-01-01",
-              "forecast": 60.81,
-              "lower": 60.05,
-              "upper": 62.71
-            },
-            {
-              "h": 3,
-              "date": "2027-02-01",
-              "forecast": 60.81,
-              "lower": 60.0,
-              "upper": 62.86
-            }
-          ],
-          "all_models_next_month": {
-            "Naive (last price)": 60.81,
-            "Naive with drift": 60.91,
-            "Seasonal naive (same month last year)": 56.45,
-            "Exponential smoothing (damped trend)": 60.87,
-            "Linear Regression": 60.77,
-            "Random Forest Regression": 60.73
-          }
-        },
         "Cebu": {
           "previous_month": "2026-11",
           "previous_price": 89.89,
@@ -495,8 +343,8 @@
           }
         }
       },
-      "exported_at_utc": "2026-12-14T10:06:58Z"
+      "exported_at_utc": "2026-12-15T13:06:39Z"
     }
   },
-  "exported_at_utc": "2026-12-14T10:06:58Z"
+  "exported_at_utc": "2026-12-15T13:06:39Z"
 }
