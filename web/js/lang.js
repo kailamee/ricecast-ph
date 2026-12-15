@@ -422,6 +422,9 @@
         "Rice Price Analysis Report": "Ulat sa Pagsusuri ng Presyo ng Bigas", "Past Rice Prices Report": "Ulat sa Nakaraang Presyo ng Bigas", "Rice Price Changes Report": "Ulat sa Pagbabago ng Presyo ng Bigas",
         "Rice Price Forecast: Next 3 Months": "Pagtataya ng Presyo ng Bigas: Susunod na 3 Buwan", "Forecast Accuracy Report": "Ulat sa Katumpakan ng Pagtataya",
         "RICECAST-PH Help and Glossary": "Tulong at Glosaryo ng RICECAST-PH", "Monthly Rice Price Records": "Buwanang Tala ng Presyo ng Bigas",
+        // ---- Where to Buy Cheaper (the page text itself is chosen in app.js)
+        "Where to Buy Cheaper": "Saan Mas Mura", "Where to Buy Cheaper in Cebu": "Saan Mas Mura sa Cebu",
+        "Cheapest rice in Cebu public markets, DA-7 prices": "Pinakamurang bigas sa mga palengke ng Cebu, presyo ng DA-7",
     });
     PATTERNS.push(
         [/^Difference from (.+)$/, (m, a) => "Agwat mula sa " + tr(a)],

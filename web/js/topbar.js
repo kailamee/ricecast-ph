@@ -6,8 +6,8 @@
 
     const $ = (sel) => document.querySelector(sel);
     const RR = window.RR;
-    const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support", feedback: "Help and Support" };
-    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About", help: "Help and Glossary", privacy: "Privacy and Terms", feedback: "Send Feedback" };
+    const GROUP = { dashboard: "Prices", history: "Prices", trends: "Prices", markets: "Prices", forecast: "Forecast", model: "Forecast", about: "Help and Support", help: "Help and Support", privacy: "Help and Support", feedback: "Help and Support" };
+    const TITLE = { dashboard: "Dashboard", history: "Price History", trends: "Price Changes", markets: "Where to Buy Cheaper", forecast: "Next 3 Months", model: "Forecast Accuracy", about: "About", help: "Help and Glossary", privacy: "Privacy and Terms", feedback: "Send Feedback" };
 
     /* 1. Breadcrumb follows the page */
     function setCrumb() {

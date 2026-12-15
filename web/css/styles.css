@@ -3390,3 +3390,490 @@ body.app .kc-select {
         outline: 3px solid rgba(31, 122, 77, .3);
         border-color: var(--green);
     }
+
+/* =====================================================================
+   Next 3 Months: click a month card to see the possible reasons
+   ===================================================================== */
+body.app .card.kpi.why-card {
+    cursor: pointer;
+    transition: box-shadow .15s, border-color .15s;
+}
+
+    body.app .card.kpi.why-card:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    body.app .card.kpi.why-card:focus-visible {
+        outline: 3px solid rgba(109, 74, 224, .35);
+        outline-offset: 2px;
+    }
+
+    body.app .card.kpi.why-card.why-on {
+        border-color: var(--purple);
+        background: var(--purple-bg);
+    }
+
+body.app .why-hint {
+    display: inline-block;
+    margin-top: 6px;
+    color: var(--purple);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+body.app .card.why-box {
+    margin: 0 0 11px;
+    padding: 10px 14px;
+    border-left: 3px solid var(--purple);
+}
+
+body.app .why-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--ink);
+    font-size: 13px;
+}
+
+body.app .why-x {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+    body.app .why-x:hover {
+        background: var(--surface-soft);
+    }
+
+body.app .why-rs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    margin: 6px 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+body.app .why-r > summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 28px;
+    padding: 2px 10px 2px 8px;
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+}
+
+    body.app .why-r > summary::-webkit-details-marker {
+        display: none;
+    }
+
+body.app .why-r[open] > summary {
+    border-color: var(--purple);
+}
+
+body.app .why-ar {
+    font-size: 10px;
+    color: var(--muted);
+}
+
+    body.app .why-ar.e-up { color: var(--red); }
+    body.app .why-ar.e-down { color: var(--down); }
+    body.app .why-ar.e-mixed { color: #8A6414; }
+    body.app .why-ar.e-watch { color: var(--purple); }
+
+body.app .why-s {
+    margin: 4px 0 2px 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+}
+
+    body.app .why-s a {
+        color: var(--green);
+    }
+
+    body.app .why-s span {
+        color: var(--muted);
+    }
+
+body.app .why-rs > li:has(details[open]) {
+    flex-basis: 100%;
+}
+
+body.app .why-foot {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+@media print {
+    body.app .why-hint,
+    body.app .why-x {
+        display: none !important;
+    }
+}
+
+/* =====================================================================
+   Where to Buy Cheaper in Cebu
+   ===================================================================== */
+body.app .mk-fresh {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 4px 0 10px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+    body.app .mk-fresh .mk-dot {
+        flex: none;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    body.app .mk-fresh.fresh { background: var(--green-tint); color: var(--green); }
+    body.app .mk-fresh.old { background: var(--gold-bg); color: #8A6414; }
+    body.app .mk-fresh.expired { background: var(--red-bg); color: var(--red); }
+
+body.app .mk-filters {
+    margin-bottom: 10px;
+}
+
+body.app .mk-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+body.app .mk-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 4px;
+    border-top: 1px solid var(--border);
+}
+
+    body.app .mk-row.best {
+        margin: 0 -6px;
+        padding: 11px 10px;
+        border: 1px solid var(--green);
+        border-radius: 10px;
+        background: var(--green-tint);
+    }
+
+    body.app .mk-row.best + .mk-row {
+        border-top: 0;
+    }
+
+    body.app .mk-row.best + .mk-row.best {
+        margin-top: 6px;
+    }
+
+    body.app .mk-row.is-old {
+        opacity: .75;
+    }
+
+body.app .mk-rank {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+body.app .mk-row.best .mk-rank {
+    background: var(--green);
+    color: #fff;
+}
+
+body.app .mk-main {
+    flex: 1;
+    min-width: 0;
+}
+
+    body.app .mk-main > b {
+        color: var(--ink);
+        font-size: 14px;
+    }
+
+body.app .mk-badge {
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--green);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 700;
+    vertical-align: 2px;
+}
+
+body.app .mk-meta {
+    display: block;
+    margin-top: 2px;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+    body.app .mk-meta em {
+        color: #8A6414;
+        font-style: normal;
+        font-weight: 600;
+    }
+
+body.app .mk-links {
+    display: block;
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+    body.app .mk-links a,
+    body.app .mk-note a {
+        color: var(--green);
+        font-weight: 600;
+    }
+
+body.app .mk-price {
+    flex: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    text-align: right;
+}
+
+    body.app .mk-price b {
+        color: var(--ink);
+        font-size: 20px;
+        letter-spacing: -.02em;
+    }
+
+    body.app .mk-price span {
+        color: var(--muted);
+        font-size: 11.5px;
+    }
+
+    body.app .mk-price .mk-save {
+        color: var(--down);
+        font-weight: 600;
+    }
+
+body.app .mk-note {
+    margin-top: 4px;
+    font-size: 12px;
+}
+
+@media (max-width: 560px) {
+    body.app .mk-row {
+        align-items: flex-start;
+    }
+
+    body.app .mk-price b {
+        font-size: 17px;
+    }
+}
+
+@media print {
+    body.app .mk-filters,
+    body.app .mk-links {
+        display: none !important;
+    }
+}
+
+/* Where to Buy Cheaper: "Cheapest This Week" cards, price bars, plain-language differences */
+body.app .mk-best-wrap {
+    margin: 0 0 15px;
+}
+
+    body.app .mk-best-wrap h2 {
+        margin: 0 0 2px;
+        color: var(--ink);
+        font-size: 18px;
+        font-weight: 750;
+        letter-spacing: -.02em;
+    }
+
+    body.app .mk-best-wrap > .meta {
+        margin: 0 0 9px;
+        font-size: 12px;
+    }
+
+body.app .mk-best-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+}
+
+body.app .mk-best {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    min-height: 150px;
+    padding: 13px 14px;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--green);
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: var(--shadow-card);
+    color: var(--ink);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow .15s, border-color .15s, background .15s;
+}
+
+    body.app .mk-best:hover {
+        box-shadow: var(--shadow-hover);
+    }
+
+    body.app .mk-best:focus-visible {
+        outline: 3px solid rgba(31, 122, 77, .35);
+        outline-offset: 2px;
+    }
+
+    body.app .mk-best.on {
+        border-color: var(--green);
+        background: var(--green-tint);
+    }
+
+    body.app .mk-best.is-empty {
+        border-top-color: var(--border-strong);
+        color: var(--muted);
+    }
+
+body.app .mk-best-kind {
+    font-size: 13px;
+    font-weight: 700;
+}
+
+    body.app .mk-best-kind small {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 500;
+    }
+
+body.app .mk-best-price {
+    margin-top: 4px;
+    color: var(--green);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.03em;
+    line-height: 1.05;
+}
+
+    body.app .mk-best-price small,
+    body.app .mk-price b small {
+        margin-left: 2px;
+        color: var(--muted);
+        font-size: .5em;
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+body.app .mk-best-where {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.35;
+}
+
+    body.app .mk-best-where b {
+        display: block;
+        color: var(--ink);
+        font-size: 13px;
+    }
+
+body.app .mk-best-save {
+    margin-top: auto;
+    padding: 3px 8px;
+    border-radius: 8px;
+    background: var(--gold-bg);
+    color: #7A5710;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+    body.app .mk-best-save.muted {
+        background: var(--surface-soft);
+        color: var(--muted);
+        font-weight: 600;
+    }
+
+body.app .mk-best-none {
+    margin-top: 8px;
+    font-size: 12px;
+}
+
+body.app .mk-bar {
+    display: block;
+    max-width: 260px;
+    height: 6px;
+    margin: 6px 0 2px;
+    border-radius: 99px;
+    background: var(--surface-soft);
+    overflow: hidden;
+}
+
+    body.app .mk-bar i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--gold);
+    }
+
+body.app .mk-row.best .mk-bar i {
+    background: var(--green);
+}
+
+body.app .mk-diff {
+    color: #9A5B2E;
+    font-weight: 600;
+}
+
+    body.app .mk-diff.best {
+        color: var(--green);
+        font-weight: 700;
+    }
+
+@media (max-width: 1100px) {
+    body.app .mk-best-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 420px) {
+    body.app .mk-best {
+        min-height: 0;
+    }
+
+    body.app .mk-best-price {
+        font-size: 24px;
+    }
+}
+
+@media print {
+    body.app .mk-best {
+        box-shadow: none;
+    }
+}

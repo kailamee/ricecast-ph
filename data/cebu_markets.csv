@@ -1,0 +1,41 @@
+date,market,city,kind,origin,low,average,high,source_url
+2026-12-11,Carbon Public Market,Cebu City,special,imported,50.00,62.00,75.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Carbon Public Market,Cebu City,premium,imported,50.00,52.00,55.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Carbon Public Market,Cebu City,well-milled,imported,54.00,54.00,54.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Carbon Public Market,Cebu City,regular,imported,48.00,48.00,48.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lahug Public Market,Cebu City,special,imported,70.00,70.00,70.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lahug Public Market,Cebu City,premium,imported,52.00,52.80,54.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lahug Public Market,Cebu City,well-milled,imported,56.00,56.00,56.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,special,imported,60.00,60.24,62.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,premium,imported,54.00,55.32,56.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,well-milled,imported,54.00,54.00,54.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,regular,imported,50.00,50.40,52.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Basak Mandaue Public Market,Mandaue City,premium,imported,52.00,54.00,55.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Basak Mandaue Public Market,Mandaue City,well-milled,imported,50.00,50.00,50.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,special,imported,54.00,54.00,54.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,premium,imported,50.00,53.20,56.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,well-milled,imported,52.00,52.00,52.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,special,imported,57.00,71.00,80.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,premium,imported,50.00,55.40,57.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,well-milled,imported,47.00,51.20,54.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,regular,imported,47.00,48.80,50.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Carbon Public Market,Cebu City,premium,local,56.00,58.00,60.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Carbon Public Market,Cebu City,well-milled,local,50.00,51.60,52.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Carbon Public Market,Cebu City,regular,local,50.00,50.40,52.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lahug Public Market,Cebu City,premium,local,52.00,55.20,60.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lahug Public Market,Cebu City,well-milled,local,56.00,56.00,56.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,special,local,70.00,72.20,75.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,premium,local,58.00,59.44,62.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,well-milled,local,50.00,51.90,55.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Mandaue Public Market,Mandaue City,regular,local,54.00,54.33,55.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Basak Mandaue Public Market,Mandaue City,special,local,69.00,70.09,73.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Basak Mandaue Public Market,Mandaue City,premium,local,58.00,59.20,62.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Basak Mandaue Public Market,Mandaue City,well-milled,local,48.00,48.60,50.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,special,local,52.00,63.00,70.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,premium,local,56.00,57.80,60.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,well-milled,local,55.00,56.40,58.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Lapu-Lapu Public Market,Lapu-Lapu City,regular,local,47.00,51.00,54.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,special,local,70.00,73.80,77.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,premium,local,50.00,57.00,60.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,well-milled,local,47.00,52.60,56.00,https://www.facebook.com/DA7centralvisayas
+2026-12-11,Tabunok Public Market,Talisay City,regular,local,46.00,46.00,46.00,https://www.facebook.com/DA7centralvisayas

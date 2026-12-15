@@ -166,7 +166,9 @@ class LinearRegressionModel(_ChangeRegressor):
     def _make(self):
         return LinearRegression()
 
-
+# ----------------------------------------------------------------------------
+#           RANDOM FOREST REGRESSOR (Created
+# ----------------------------------------------------------------------------
 class RandomForestModel(_ChangeRegressor):
     name = "Random Forest Regression"
 

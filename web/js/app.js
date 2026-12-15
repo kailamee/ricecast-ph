@@ -23,6 +23,7 @@
         ["dashboard", "Dashboard"],
         ["history", "Price History"],
         ["trends", "Price Changes"],
+        ["markets", "Where to Buy Cheaper"],
         ["forecast", "Next 3 Months"],
         ["model", "Forecast Accuracy"],
         ["about", "About"],
@@ -50,13 +51,13 @@
     const methodNote = (m) => (METHOD[m] ? METHOD[m][1] : "");
     const methodType = (m) => (METHOD[m] ? METHOD[m][2] : "");
     const methodPlain = (m) => (METHOD[m] && METHOD[m][3] ? METHOD[m][3] : "");
-    // Small grey line under a simple rule's name, e.g. "Simple rule: Last month's price".
-    const plainLine = (m) => (methodPlain(m) ? `<small class="plain-name">Simple rule: ${esc(methodPlain(m))}</small>` : "");
-    // Type tag after the name: none for simple rules (the line above says it).
+    // Small grey line under a simple rule's name, e.g. "Last month's price".
+    const plainLine = (m) => (methodPlain(m) ? `<small class="plain-name">${esc(methodPlain(m))}</small>` : "");
+    // Type tag after the name: Simple rule (grey), Statistical (blue) or Machine learning (purple).
     const typeChip = (m) => {
         const t = methodType(m);
-        if (!t || t === "Simple rule") return "";
-        return `<span class="type-chip ${t === "Machine learning" ? "ml" : "stat"}">${esc(t)}</span>`;
+        if (!t) return "";
+        return `<span class="type-chip${t === "Machine learning" ? " ml" : t === "Statistical" ? " stat" : ""}">${esc(t)}</span>`;
     };
 
     /* How each method finds the change from one month to the next (Next 3 Months page). */
@@ -839,14 +840,14 @@
     const gapHtml = (g) =>
         `<span class="${cls(g.php)}">${RR.signedPeso(g.php)} (${RR.signedPct(g.pct)})</span>`;
 
-    function banners() {
+    function banners(view) {
         const out = [];
 
         if (typeof Chart === "undefined") {
             out.push(`<div class="note err" data-state="nochart"><b>Charts did not load.</b> Check your internet connection and refresh the page.</div>`);
         }
 
-        if (S.data.exportedAt) {
+        if (S.data.exportedAt && view !== "markets") {
     const exportedDate = new Date(S.data.exportedAt);
 
     const exportedText = Number.isNaN(exportedDate.getTime())
@@ -1478,6 +1479,122 @@
         };
     }
 
+    /* ---------- Reasons for each forecast month (Next 3 Months page only) ----------
+       Click a month card (Dec, Jan, Feb) to open a small box with the possible reasons for that month.
+       Click a reason to see its sources. Reasons come from web/data/price_factors.json
+       (written by hand from official sources). The forecast model does not use them. */
+    let factorsPromise = null;
+    const loadFactors = () => factorsPromise || (factorsPromise =
+        fetch("data/price_factors.json", { cache: "no-cache" })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null));
+
+    // How prices moved in one calendar month (1-12) in past years: e.g. every January vs December.
+    function monthPattern(rows, month) {
+        const byKey = new Map(rows.map((r) => [RR.monthKey(r.d), r.p]));
+        let n = 0, up = 0;
+        rows.forEach((r) => {
+            const k = RR.monthKey(r.d);
+            if (+k.slice(5, 7) !== month) return;
+            const y = +k.slice(0, 4);
+            const prevKey = month === 1 ? `${y - 1}-12` : `${y}-${String(month - 1).padStart(2, "0")}`;
+            if (!byKey.has(prevKey)) return;
+            n++;
+            if (r.p - byKey.get(prevKey) > 0.005) up++;
+        });
+        return { n, up };
+    }
+
+    function whyMonthHtml(fx, P, L, f, i) {
+        const fil = LANG.get() === "fil";
+        const T = (en, tl) => (fil ? tl : en);
+        const pick = (o) => (o ? (fil && o.fil ? o.fil : o.en) : "");
+        const niceDate = (d) => {
+            const t = String(d || "");
+            if (/^\d{4}-\d{2}-\d{2}$/.test(t)) { const [mo, yr] = monthText(t.slice(0, 7)).split(" "); return `${mo} ${+t.slice(8, 10)}, ${yr}`; }
+            if (/^\d{4}-\d{2}$/.test(t)) return monthText(t);
+            return t;
+        };
+        const h = f.horizons[i];
+        const key = h.date.slice(0, 7);
+        const before = i === 0 ? f.previous_price : f.horizons[i - 1].forecast;
+        const ch = Math.round((h.forecast - before) * 100) / 100;
+        const dirText = Math.abs(ch) < 0.10 ? T("about the same", "halos pareho") : ch > 0 ? T("may go up", "maaaring tumaas") : T("may go down", "maaaring bumaba");
+
+        const ORDER = { up: 0, down: 1, mixed: 2, watch: 3 };
+        const ARROW = { up: "▲", down: "▼", mixed: "◆", watch: "●" };
+        const TIP = { up: T("May push up", "Maaaring magpataas"), down: T("May push down", "Maaaring magpababa"), mixed: T("Either way", "Pataas o pababa"), watch: T("Watch", "Bantayan") };
+        const reasons = (fx.factors || [])
+            .filter((x) => !x.places || x.places.includes("all") || x.places.includes(P))
+            .filter((x) => !x.months || !x.months.length || x.months.includes(key))
+            .sort((a, b) => (ORDER[a.effect] ?? 9) - (ORDER[b.effect] ?? 9));
+
+        const items = reasons.map((x) =>
+            `<li><details class="why-r"><summary><span class="why-ar e-${esc(x.effect)}" title="${esc(TIP[x.effect] || "")}" aria-label="${esc(TIP[x.effect] || "")}">${ARROW[x.effect] || "●"}</span>${esc(pick(x.title))}</summary>` +
+            `<div class="why-s">${(x.sources || []).map((s) =>
+                `<a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.name)}</a>${s.date ? ` <span>${esc(niceDate(s.date))}</span>` : ""}`).join("<br>")}</div></details></li>`).join("");
+
+        const pat = monthPattern(rowsOf(P).filter((r) => RR.monthKey(r.d) <= f.previous_month), +key.slice(5, 7));
+        const monthName = (fil
+            ? ["Enero", "Pebrero", "Marso", "Abril", "Mayo", "Hunyo", "Hulyo", "Agosto", "Setyembre", "Oktubre", "Nobyembre", "Disyembre"]
+            : ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"])[+key.slice(5, 7) - 1];
+        const past = pat.n ? T(`In past years, ${monthName} went up in ${pat.up} of ${pat.n} years.`, `Sa mga nakaraang taon, tumaas ang presyo tuwing ${monthName} sa ${pat.up} sa ${pat.n} taon.`) : "";
+        const stale = Array.isArray(fx.applies_to) && !fx.applies_to.includes(key);
+
+        return `<div class="why-head"><b>${esc(monthText(key))}: ${esc(dirText)} (<span class="${cls(ch)}">${RR.signedPeso(ch)}</span>)</b>` +
+            `<button type="button" class="why-x" aria-label="${esc(T("Close reasons", "Isara ang mga dahilan"))}">×</button></div>` +
+            (stale ? `<p class="why-foot">${esc(T("These reasons may be out of date.", "Maaaring luma na ang mga dahilang ito."))}</p>` : "") +
+            `<ul class="why-rs">${items}</ul>` +
+            `<p class="why-foot">${esc(past)} ${esc(T(`Possible reasons from official sources (as of ${niceDate(fx.as_of)}). Not used in the forecast.`,
+                `Mga posibleng dahilan mula sa opisyal na pinagmulan (hanggang ${niceDate(fx.as_of)}). Hindi ginamit sa pagtataya.`))}</p>`;
+    }
+
+    // Makes the 3 month cards clickable. Clicking a card opens (or closes) its reasons.
+    function wireWhyCards(P, L, f) {
+        const box = $("#whyBox");
+        const cards = [...document.querySelectorAll(".forecast-kpis .card.kpi")];
+        if (!box || !cards.length) return;
+        const fil = LANG.get() === "fil";
+        let open = -1;
+        const close = () => {
+            open = -1;
+            box.hidden = true;
+            box.innerHTML = "";
+            cards.forEach((c) => { c.classList.remove("why-on"); c.setAttribute("aria-expanded", "false"); });
+        };
+        const openMonth = async (i) => {
+            if (open === i) { close(); return; }
+            const fx = await loadFactors();
+            if (!box.isConnected) return;
+            open = i;
+            cards.forEach((c, j) => { c.classList.toggle("why-on", j === i); c.setAttribute("aria-expanded", String(j === i)); });
+            box.innerHTML = fx ? whyMonthHtml(fx, P, L, f, i)
+                : `<p class="why-foot">${fil ? "Hindi ma-load ang mga dahilan." : "The reasons could not be loaded."}</p>`;
+            box.hidden = false;
+            const x = box.querySelector(".why-x");
+            if (x) x.onclick = () => { const c = cards[open]; close(); if (c) c.focus(); };
+        };
+        cards.forEach((c, i) => {
+            c.classList.add("why-card");
+            c.tabIndex = 0;
+            c.setAttribute("role", "button");
+            c.setAttribute("aria-expanded", "false");
+            c.setAttribute("aria-controls", "whyBox");
+            const hint = document.createElement("span");
+            hint.className = "why-hint";
+            hint.textContent = fil ? "Bakit? Pindutin" : "Why? Click to see reasons";
+            c.appendChild(hint);
+            c.addEventListener("click", (e) => {
+                if (e.target.closest(".kpi-info, .kpi-help, a")) return; // keep the "i" button working
+                openMonth(i);
+            });
+            c.addEventListener("keydown", (e) => {
+                if (e.target !== c) return;
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openMonth(i); }
+            });
+        });
+    }
+
     function viewForecast() {
         const P = primary();
         const L = locOf(P);
@@ -1607,6 +1724,7 @@
         return {
             html: head("Next 3 Months", "") +
                 `<div class="grid kpis forecast-kpis">${cards}</div>` +
+                `<section class="card why-box" id="whyBox" aria-live="polite" hidden></section>` +
                 `<section class="card fc-chart-card"><div class="row"><div><h2>Price History and Estimates</h2>` +
                 `<p class="meta">${esc(cLabel())} · PHP per kg · ${esc(rangeText())}</p></div>` +
                 `<button class="btn" id="print" type="button">Print Report</button></div>` +
@@ -1620,6 +1738,7 @@
                 `</section>`,
             after() {
                 chart("c-fc", forecastChartConfig(P));
+                wireWhyCards(P, L, f);
                 const printButton = $("#print");
                 if (printButton) printButton.onclick = printReport;
                 wireKpiHelp();
@@ -1997,10 +2116,174 @@
         };
     }
 
+    /* ---------- Where to Buy Cheaper in Cebu ----------
+       Prices come from web/data/cebu_markets.json, made by scripts/update_cebu_markets.py from the
+       DA-7 Price Watch posts (data/cebu_markets.csv). To keep the page honest about how current it is:
+       prices up to 7 days old are shown normally, 8-30 days old get a warning, older ones are hidden. */
+    let marketsPromise = null;
+    const loadMarkets = () => marketsPromise || (marketsPromise = (typeof fetch === "function"
+        ? fetch("data/cebu_markets.json", { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null)
+        : Promise.resolve(null)));
+    const MK = { kind: null, origin: "all" };
+
+    function daysAgo(iso) {
+        const [y, m, d] = iso.split("-").map(Number);
+        const now = new Date();
+        const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+        return Math.round((today - Date.UTC(y, m - 1, d)) / 86400000);
+    }
+
+    function marketsHtml(mk) {
+        const fil = LANG.get() === "fil";
+        const T = (en, tl) => (fil ? tl : en);
+        const niceDate = (t) => { const [mo, yr] = monthText(t.slice(0, 7)).split(" "); return `${mo} ${+t.slice(8, 10)}, ${yr}`; };
+        const agoText = (n) => n <= 0 ? T("today", "ngayon") : n === 1 ? T("yesterday", "kahapon") : T(`${n} days ago`, `${n} araw na ang nakalipas`);
+        const KINDS = [["regular", "Regular-Milled"], ["well-milled", "Well-Milled"], ["premium", "Premium"], ["special", "Special"]];
+        const KIND_NOTE = {
+            regular: T("Most affordable everyday rice", "Pinakamurang pang-araw-araw na bigas"),
+            "well-milled": T("Whiter, everyday rice", "Mas maputing pang-araw-araw na bigas"),
+            premium: T("Fewer broken grains", "Mas kaunting durog na butil"),
+            special: T("Fancy or specialty rice", "Espesyal na uri ng bigas"),
+        };
+        const ORIG = [["all", T("Local and Imported", "Lokal at Angkat")], ["local", T("Local", "Lokal")], ["imported", T("Imported", "Angkat")]];
+        const originText = (o) => (o === "local" ? T("Local", "Lokal") : o === "imported" ? T("Imported", "Angkat") : "");
+        const freshDays = (mk && mk.fresh_days) || 7, maxDays = (mk && mk.max_days) || 30;
+        const allRows = ((mk && mk.rows) || []).map((r) => Object.assign({ age: daysAgo(r.date) }, r));
+        const usable = allRows.filter((r) => r.age <= maxDays);
+
+        if (!MK.kind) {
+            const c = S.data && S.data.commodity ? S.data.commodity.key : "regular";
+            MK.kind = ["regular", "well-milled", "special"].includes(c) ? c : "regular";
+        }
+
+        // For one kind of rice: each market's lowest average price, cheapest first.
+        const marketsFor = (kind) => {
+            const byMarket = new Map();
+            usable.filter((r) => r.kind === kind && (MK.origin === "all" || r.origin === MK.origin)).forEach((r) => {
+                const k = r.market.toLowerCase();
+                const cur = byMarket.get(k);
+                if (!cur || r.average < cur.average) byMarket.set(k, r);
+            });
+            return [...byMarket.values()].sort((a, b) => a.average - b.average || a.market.localeCompare(b.market));
+        };
+        const money = (v) => RR.peso(Math.round(v * 100) / 100);
+
+        // Freshness line for the whole page.
+        let banner = "", isFresh = false;
+        if (!allRows.length) {
+            banner = `<div class="note mk-empty"><b>${T("No market prices yet.", "Wala pang presyo mula sa palengke.")}</b> ` +
+                T("Prices will appear here once the latest DA-7 Price Watch is added.", "Lalabas dito ang mga presyo kapag naidagdag na ang pinakabagong DA-7 Price Watch.") + `</div>`;
+        } else {
+            const newest = mk.latest_check;
+            const age = daysAgo(newest);
+            const state = age <= freshDays ? "fresh" : age <= maxDays ? "old" : "expired";
+            isFresh = state === "fresh";
+            const msg = {
+                fresh: T(`Prices for the week ending ${niceDate(newest)} (${agoText(age)}), from DA-7's Weekly Price Watch.`, `Presyo sa linggong natapos noong ${niceDate(newest)} (${agoText(age)}), mula sa Weekly Price Watch ng DA-7.`),
+                old: T(`These prices are from the week ending ${niceDate(newest)} (${agoText(age)}). They may have changed.`, `Ang mga presyong ito ay mula sa linggong natapos noong ${niceDate(newest)} (${agoText(age)}). Maaaring nagbago na ang mga ito.`),
+                expired: T(`The last prices are from ${niceDate(newest)}, more than ${maxDays} days ago, so they are hidden until new prices are added.`, `Ang huling presyo ay mula ${niceDate(newest)}, higit ${maxDays} araw na ang nakalipas, kaya nakatago ang mga ito hangga't walang bagong presyo.`),
+            }[state];
+            banner = `<div class="mk-fresh ${state}" role="status"><span class="mk-dot" aria-hidden="true"></span>${esc(msg)}</div>`;
+        }
+
+        // "Cheapest this week": one card per kind of rice. Clicking a card shows that kind below.
+        const cards = KINDS.map(([id, label]) => {
+            const list = marketsFor(id);
+            const on = id === MK.kind;
+            if (!list.length) {
+                return `<button type="button" class="mk-best is-empty" data-mk="kind" data-id="${id}" aria-pressed="${on}">` +
+                    `<span class="mk-best-kind">${esc(label)}</span><span class="mk-best-none">${T("No price this week", "Walang presyo ngayong linggo")}</span></button>`;
+            }
+            const low = list[0].average, high = list[list.length - 1].average;
+            const winners = list.filter((r) => r.average === low);
+            const where = winners.map((r) => r.market).join(" & ");
+            const save = high - low;
+            return `<button type="button" class="mk-best${on ? " on" : ""}" data-mk="kind" data-id="${id}" aria-pressed="${on}">` +
+                `<span class="mk-best-kind">${esc(label)} <small>${esc(KIND_NOTE[id])}</small></span>` +
+                `<span class="mk-best-price">${money(low)}<small>/kg</small></span>` +
+                `<span class="mk-best-where"><b>${esc(where)}</b>${esc(winners[0].city || "Cebu")}${winners.length === 1 && winners[0].origin ? " · " + esc(originText(winners[0].origin)) : ""}</span>` +
+                (save > 0.004 && list.length > 1
+                    ? `<span class="mk-best-save">${T(`Save up to ${money(save)} per kilo`, `Makatipid hanggang ${money(save)} bawat kilo`)}</span>`
+                    : `<span class="mk-best-save muted">${list.length > 1 ? T("Same price in every market", "Pareho ang presyo sa bawat palengke") : T("Only one market has a price", "Isang palengke lang ang may presyo")}</span>`) +
+                `</button>`;
+        }).join("");
+        const bestHtml = !allRows.length || !usable.length ? "" :
+            `<section class="mk-best-wrap" aria-label="${esc(T("Cheapest market for each kind of rice", "Pinakamurang palengke sa bawat uri ng bigas"))}">` +
+            `<h2>${isFresh ? T("Cheapest This Week", "Pinakamura Ngayong Linggo") : T("Cheapest in the Latest Prices", "Pinakamura sa Pinakabagong Presyo")}</h2>` +
+            `<p class="meta">${T("Tap a kind of rice to compare every market.", "Pindutin ang uri ng bigas para makita ang lahat ng palengke.")}</p>` +
+            `<div class="mk-best-grid">${cards}</div></section>`;
+
+        const originChips = `<div class="kc-filters mk-filters"><div class="kc-group"><span class="kc-label">${T("Rice From", "Pinagmulan ng Bigas")}</span>` +
+            ORIG.map(([id, label]) => `<button type="button" class="chip-toggle" data-mk="origin" data-id="${id}" aria-pressed="${id === MK.origin}">${esc(label)}</button>`).join("") +
+            `</div></div>`;
+
+        // Full list for the chosen kind, cheapest first, with a price bar.
+        const list = marketsFor(MK.kind);
+        const kindLabel = KINDS.find((k) => k[0] === MK.kind)[1];
+        const min = list.length ? list[0].average : 0, max = list.length ? list[list.length - 1].average : 0;
+        const rows = list.map((r, i) => {
+            const more = r.average - min;
+            const isBest = more < 0.005;
+            const width = max > min ? 35 + ((r.average - min) / (max - min)) * 65 : 100;
+            const range = r.low != null && r.high != null && r.low !== r.high ? `${money(r.low)} – ${money(r.high)}` : "";
+            const map = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(`${r.market}, ${r.city || "Cebu"}`);
+            return `<li class="mk-row${isBest ? " best" : ""}${r.age > freshDays ? " is-old" : ""}">` +
+                `<span class="mk-rank" aria-hidden="true">${i + 1}</span>` +
+                `<div class="mk-main"><b>${esc(r.market)}</b>${isBest && list.length > 1 ? `<span class="mk-badge">${T("Lowest Price", "Pinakamura")}</span>` : ""}` +
+                `<span class="mk-meta">${esc(r.city || "Cebu")}${r.origin ? " · " + esc(originText(r.origin)) : ""}` +
+                `${r.age > freshDays ? ` · <em>${esc(T("checked", "sinuri"))} ${esc(agoText(r.age))}</em>` : ""}</span>` +
+                `<span class="mk-bar" aria-hidden="true"><i style="width:${width.toFixed(0)}%"></i></span>` +
+                `<span class="mk-links"><a href="${esc(map)}" target="_blank" rel="noopener noreferrer">${T("Directions", "Direksyon")}</a>` +
+                (r.source_url ? ` · <a href="${esc(r.source_url)}" target="_blank" rel="noopener noreferrer">${T("Source", "Pinagmulan")}</a>` : "") + `</span></div>` +
+                `<div class="mk-price"><b>${money(r.average)}<small>/kg</small></b>` +
+                (isBest ? `<span class="mk-diff best">${list.length > 1 ? T("Lowest price", "Pinakamababang presyo") : T("Only market with a price", "Tanging palengke na may presyo")}</span>`
+                        : `<span class="mk-diff">${T(`+${money(more)} more per kilo`, `+${money(more)} mas mahal bawat kilo`)}</span>`) +
+                (range ? `<span>${T("Stalls", "Mga puwesto")}: ${range}</span>` : "") + `</div></li>`;
+        }).join("");
+
+        const listHtml = !allRows.length ? ""
+            : `<section class="card mk-card"><div class="row"><div><h2>${T(`${kindLabel} Rice: All Markets`, `${kindLabel} na Bigas: Lahat ng Palengke`)}</h2>` +
+              `<p class="meta">${T("Cheapest first. Average price per kilo in each market. Prices differ by stall, so the range shows the lowest and highest seen.", "Pinakamura ang una. Average na presyo bawat kilo sa bawat palengke. Iba-iba ang presyo bawat puwesto, kaya ipinapakita ang pinakamababa at pinakamataas.")}</p></div></div>` +
+              originChips +
+              (list.length ? `<ol class="mk-list" aria-label="${esc(T(`Markets from cheapest to most expensive, ${kindLabel} rice`, `Mga palengke mula pinakamura hanggang pinakamahal, ${kindLabel} na bigas`))}">${rows}</ol>`
+                  : `<p class="meta">${T(`No recent ${kindLabel} prices for this choice. Try another kind of rice or "Local and Imported".`, `Walang bagong presyo ng ${kindLabel} para sa piniling ito. Subukan ang ibang uri o "Lokal at Angkat".`)}</p>`) +
+              `</section>`;
+
+        return banner + bestHtml + listHtml +
+            `<p class="meta mk-note">${T("Source", "Pinagmulan")}: <a href="${esc((mk && mk.source && mk.source.url) || "https://rfo7.da.gov.ph/")}" target="_blank" rel="noopener noreferrer">${esc((mk && mk.source && mk.source.name) || "DA-7 Price Watch")}</a>. ` +
+            T(`Public markets only. Prices change every day and differ by stall and brand, so use these as a guide. Prices older than ${maxDays} days are not shown. These are not forecasts.`,
+              `Pampublikong palengke lamang. Nagbabago araw-araw ang presyo at iba-iba bawat puwesto at brand, kaya gamitin itong gabay. Hindi ipinapakita ang presyong mahigit ${maxDays} araw na. Hindi ito mga pagtataya.`) + `</p>`;
+    }
+
+    function viewMarkets() {
+        const fil = LANG.get() === "fil";
+        return {
+            html: head(fil ? "Saan Mas Mura sa Cebu" : "Where to Buy Cheaper in Cebu", "") +
+                `<div id="mkBox"><div class="skel"></div></div>`,
+            after() {
+                const box = $("#mkBox");
+                loadMarkets().then((mk) => {
+                    if (!box.isConnected) return;
+                    const draw = () => {
+                        box.innerHTML = marketsHtml(mk);
+                        box.querySelectorAll("[data-mk]").forEach((b) => b.addEventListener("click", () => {
+                            MK[b.dataset.mk] = b.dataset.id;
+                            draw();
+                            const again = box.querySelector(`[data-mk="${b.dataset.mk}"][data-id="${b.dataset.id}"]`);
+                            if (again) again.focus();
+                        }));
+                    };
+                    draw();
+                });
+            },
+        };
+    }
+
     const VIEWS = {
         dashboard: viewDashboard,
         history: viewHistory,
         trends: viewTrends,
+        markets: viewMarkets,
         forecast: viewForecast,
         model: viewModel,
         about: viewAbout,
@@ -2014,6 +2297,7 @@
             dashboard: "Rice Price Analysis Report",
             history: "Past Rice Prices Report",
             trends: "Rice Price Changes Report",
+            markets: "Where to Buy Cheaper in Cebu",
             forecast: "Rice Price Forecast: Next 3 Months",
             model: "Forecast Accuracy Report",
             about: "About RICECAST-PH",
@@ -2317,8 +2601,12 @@
 
         viewEl.innerHTML =
             buildPrintHeader(view) +
-            banners() +
+            banners(view) +
             out.html;
+
+        // The PSA footer is not about market prices, so it is hidden on "Where to Buy Cheaper".
+        const foot = document.querySelector(".foot");
+        if (foot) foot.hidden = view === "markets";
 
         if (out.after) out.after();
         syncSupportMenu(view);
@@ -2491,6 +2779,7 @@
                 dashboard: "Latest prices, estimate and chart",
                 history: "Past prices, yearly records, highest, lowest, average",
                 trends: "Price changes by year or by month",
+                markets: "Cheapest rice in Cebu public markets, DA-7 prices",
                 forecast: "Forecast for the next 3 months and likely range",
                 model: "How accurate the forecasts were, methods, Random Forest",
                 about: "What RICECAST-PH is and where the data comes from",

@@ -1,0 +1,143 @@
+{
+  "about": "Reasons that may push rice prices up or down in the next 3 months. Shown on the Next 3 Months page only. Written by hand from official sources; update it when PSA posts a new month. The forecast model does NOT use this file.",
+  "as_of": "2026-12-15",
+  "applies_to": ["2026-12", "2027-01", "2027-02"],
+
+  "season": {
+    "1":  { "effect": "neutral", "en": "The dry-season crop is still growing. Markets sell rice from the Oct–Dec harvest, stocks and imports.", "fil": "Lumalaki pa ang palay ng dry season. Ang bigas sa palengke ay mula sa ani ng Okt–Dis, sa imbak at sa angkat." },
+    "2":  { "effect": "neutral", "en": "The dry-season crop is still growing. Markets sell rice from the last harvest, stocks and imports.", "fil": "Lumalaki pa ang palay ng dry season. Ang bigas sa palengke ay mula sa huling ani, sa imbak at sa angkat." },
+    "3":  { "effect": "neutral", "en": "The dry-season harvest starts in some areas.", "fil": "Nagsisimula ang ani ng dry season sa ilang lugar." },
+    "4":  { "effect": "down", "en": "Dry-season harvest. This crop is about 40% of the year's rice, so more new rice reaches markets.", "fil": "Anihan ng dry season. Mga 40% ng bigas sa isang taon ang galing dito, kaya mas maraming bagong bigas sa palengke." },
+    "5":  { "effect": "down", "en": "Dry-season harvest continues.", "fil": "Tuloy ang anihan ng dry season." },
+    "6":  { "effect": "neutral", "en": "The dry-season harvest ends.", "fil": "Natatapos ang anihan ng dry season." },
+    "7":  { "effect": "up", "en": "Lean months: between harvests, so less new local rice reaches markets.", "fil": "Lean months: pagitan ng dalawang anihan, kaya kaunti ang bagong lokal na bigas." },
+    "8":  { "effect": "up", "en": "Lean months: between harvests, so less new local rice reaches markets.", "fil": "Lean months: pagitan ng dalawang anihan, kaya kaunti ang bagong lokal na bigas." },
+    "9":  { "effect": "down", "en": "The wet-season (main) harvest starts.", "fil": "Nagsisimula ang anihan ng wet season (pangunahing ani)." },
+    "10": { "effect": "down", "en": "Peak of the main harvest: most wet-season rice is harvested in October.", "fil": "Rurok ng pangunahing ani: pinakamaraming palay ng wet season ang inaani tuwing Oktubre." },
+    "11": { "effect": "down", "en": "The main harvest continues.", "fil": "Tuloy ang pangunahing anihan." },
+    "12": { "effect": "neutral", "en": "The main harvest ends, but its rice is still in markets. Holiday food demand is higher.", "fil": "Natatapos ang pangunahing ani, pero nasa palengke pa ang bigas nito. Mas mataas ang demand sa pagkain dahil sa kapaskuhan." }
+  },
+  "season_sources": [
+    { "name": "Department of Agriculture: most wet-season rice is harvested in October (Inquirer, Oct 7, 2023)", "url": "https://newsinfo.inquirer.net/1842467/no-rice-price-hike-expected-until-start-of-2024" },
+    { "name": "FAO GIEWS Country Brief, Philippines: crop seasons and dry-season share", "url": "https://cb.apps.fao.org/country/PHL/pdf_archive/PHL_Archive.pdf" },
+    { "name": "Department of Agriculture: lean season (Inquirer, 2025)", "url": "https://business.inquirer.net/527694/da-no-rice-shortage-during-lean-season/amp" },
+    { "name": "Department of Agriculture: holiday demand lifted December food prices (Jan 6, 2026)", "url": "https://www.da.gov.ph/holiday-food-demand-supply-tightness-lift-december-inflation/" }
+  ],
+
+  "factors": [
+    {
+      "id": "harvest",
+      "effect": "up",
+      "places": ["all"],
+      "months": [],
+      "title": { "en": "Smaller harvest this year", "fil": "Mas maliit na ani ngayong taon" },
+      "text": {
+        "en": "PSA estimates the Oct–Dec 2026 palay harvest at 6.47 million metric tons, 5.5% lower than the same months of 2025. The Jul–Sep harvest was 17.8% lower. Less local rice can push prices up.",
+        "fil": "Tinatayang 6.47 milyong metric ton ang ani ng palay sa Okt–Dis 2026, 5.5% na mas mababa kaysa sa parehong buwan noong 2025. Mas mababa nang 17.8% ang ani noong Hul–Set. Kapag kaunti ang lokal na bigas, maaaring tumaas ang presyo."
+      },
+      "sources": [
+        { "name": "PSA palay estimates, reported by Manila Standard", "date": "2026-11-05", "url": "https://manilastandard.net/business/314814611/philippine-third-quarter-rice-harvests-shrank-to-six-year-low.html" }
+      ]
+    },
+    {
+      "id": "el-nino",
+      "effect": "up",
+      "places": ["all"],
+      "months": ["2027-01", "2027-02"],
+      "title": { "en": "Strong El Niño", "fil": "Malakas na El Niño" },
+      "text": {
+        "en": "PAGASA expects El Niño to stay until at least early 2027. Dry weather means less water for farms, which can hurt the dry-season rice that is growing now and lower the next harvest.",
+        "fil": "Inaasahan ng PAGASA na tatagal ang El Niño hanggang sa unang bahagi ng 2027. Ang tuyong panahon ay nangangahulugang kaunting tubig sa sakahan, na maaaring makasira sa palay ng dry season na lumalaki ngayon at magpababa sa susunod na ani."
+      },
+      "sources": [
+        { "name": "PAGASA El Niño Advisory No. 6", "date": "2026-11-03", "url": "https://www.pagasa.dost.gov.ph/climate/el-nino-la-nina/advisories" },
+        { "name": "PAGASA Seasonal Climate Outlook, Jul–Dec 2026", "date": "2026", "url": "https://pubfiles.pagasa.dost.gov.ph/pagasaweb/files/climate/seasonalclimateoutlook/Seasonal%20Outlook_Jul-Dec%202026_OS.pdf" },
+        { "name": "Department of Agriculture: DA braces for El Niño", "date": "2026-08-05", "url": "https://www.da.gov.ph/record-palay-harvest-buys-time-as-da-braces-for-el-nino/" }
+      ]
+    },
+    {
+      "id": "world-prices",
+      "effect": "up",
+      "places": ["all"],
+      "months": [],
+      "title": { "en": "Higher world rice prices", "fil": "Mas mataas na presyo ng bigas sa mundo" },
+      "text": {
+        "en": "FAO's All Rice Price Index rose 4.8% in November 2026. The Philippines imports a lot of rice, so higher world prices can make imported rice cost more.",
+        "fil": "Tumaas nang 4.8% ang All Rice Price Index ng FAO noong Nobyembre 2026. Malaki ang inaangkat na bigas ng Pilipinas, kaya kapag tumaas ang presyo sa mundo, maaaring mas mahal ang inangkat na bigas."
+      },
+      "sources": [
+        { "name": "FAO Food Price Index, November 2026 (World-Grain)", "date": "2026-12-04", "url": "https://www.world-grain.com/articles/23527-fao-food-price-index-dips-in-november" },
+        { "name": "FAO Food Price Index (official page and data)", "date": "2026", "url": "https://www.fao.org/worldfoodsituation/FoodPricesIndex" }
+      ]
+    },
+    {
+      "id": "supply-now",
+      "effect": "down",
+      "places": ["all"],
+      "months": ["2026-12"],
+      "title": { "en": "More rice in markets now", "fil": "Mas maraming bigas sa palengke ngayon" },
+      "text": {
+        "en": "PSA's November 2026 inflation report says rice inflation slowed to 19.8% from 20.7% as supply increased. More supply can slow price increases.",
+        "fil": "Ayon sa ulat ng PSA sa inflation noong Nobyembre 2026, bumagal ang inflation ng bigas sa 19.8% mula 20.7% dahil dumami ang suplay. Kapag mas marami ang suplay, maaaring bumagal ang pagtaas ng presyo."
+      },
+      "sources": [
+        { "name": "PSA November 2026 inflation report (Philstar)", "date": "2026-12-05", "url": "https://philstar.com/headlines/2026/12/05/2574682/inflation-slows-74-percent-november" }
+      ]
+    },
+    {
+      "id": "tariff",
+      "effect": "down",
+      "places": ["all"],
+      "months": [],
+      "title": { "en": "Import tariff rule (EO 105)", "fil": "Tuntunin sa taripa sa angkat (EO 105)" },
+      "text": {
+        "en": "Since January 2026, the tariff on imported rice is reviewed every quarter using the FAO price of Vietnam 5% broken rice. When world prices go up, the tariff goes down, but never below 15%. This can soften the effect of higher world prices.",
+        "fil": "Mula Enero 2026, sinusuri kada tatlong buwan ang taripa sa inangkat na bigas batay sa presyo ng Vietnam 5% broken rice ayon sa FAO. Kapag tumaas ang presyo sa mundo, bumababa ang taripa, pero hindi bababa sa 15%. Nakakatulong ito na mapahina ang epekto ng mas mataas na presyo sa mundo."
+      },
+      "sources": [
+        { "name": "Executive Order No. 105, s. 2025 (Lawphil)", "date": "2025-11-07", "url": "https://www.lawphil.net/executive/execord/eo2025/eo_105_2025.html" },
+        { "name": "USDA FAS report on the quarterly rice tariff", "date": "2026-02", "url": "https://www.fas.usda.gov/data/gain-report/2026/02/Philippines%20Implements%20Quarterly%20Rice%20Import%20Tariff%20Adjustment%20Based%20on%20International%20Price%20Triggers%20in%202026_Manila_Philippines_RP2026-0004.pdf" }
+      ]
+    },
+    {
+      "id": "price-cap",
+      "effect": "watch",
+      "places": ["all"],
+      "months": [],
+      "title": { "en": "Government price cap (DA, checked with DTI)", "fil": "Price cap ng pamahalaan (DA, kasama ang DTI)" },
+      "text": {
+        "en": "There is no rice price cap right now. The ₱50 per kg cap on imported rice (EO 118) started in May 2026 and lapsed in June 2026. In August 2026, DA said a new cap was not needed because prices stayed below ₱50. DA and DTI still check market prices. If a new cap is set, it could hold imported rice prices down.",
+        "fil": "Walang price cap sa bigas sa ngayon. Nagsimula noong Mayo 2026 ang ₱50 kada kilo na cap sa inangkat na bigas (EO 118) at natapos noong Hunyo 2026. Noong Agosto 2026, sinabi ng DA na hindi na kailangan ng bagong cap dahil nanatiling mas mababa sa ₱50 ang presyo. Patuloy na binabantayan ng DA at DTI ang presyo sa palengke. Kapag may bagong cap, maaari nitong mapigilan ang presyo ng inangkat na bigas."
+      },
+      "sources": [
+        { "name": "GMA News: EO 118 ₱50 price cap and when it lapsed", "date": "2026-07", "url": "https://www.gmanetwork.com/news/money/economy/993352/imported-rice-price-cap-p50-per-kilo/story/" },
+        { "name": "Philstar: DA shelves new rice price cap", "date": "2026-08-05", "url": "https://www.philstar.com/sports/2026/08/05/2546956/da-shelves-rice-cap-plan-rules-out-ban-imports" }
+      ]
+    },
+    {
+      "id": "cv-supply",
+      "effect": "mixed",
+      "places": ["Cebu", "Bohol"],
+      "months": [],
+      "title": { "en": "Central Visayas depends on other regions", "fil": "Umaasa ang Central Visayas sa ibang rehiyon" },
+      "text": {
+        "en": "Central Visayas grows less rice than it eats and depends on rice shipped from surplus regions. Shipping, fuel costs and supply from those regions can move local prices. In November 2026, NFA-7 said its stocks were enough and expected no price increases through December 31, 2026.",
+        "fil": "Mas kaunti ang palay na naaani sa Central Visayas kaysa sa kinakain nito, kaya umaasa ito sa bigas na ipinapadala mula sa ibang rehiyon. Maaaring makaapekto sa lokal na presyo ang pagpapadala, presyo ng krudo at suplay mula sa mga rehiyong iyon. Noong Nobyembre 2026, sinabi ng NFA-7 na sapat ang imbak nito at walang inaasahang pagtaas ng presyo hanggang Disyembre 31, 2026."
+      },
+      "sources": [
+        { "name": "SunStar Cebu: CV rice, prices steady as El Niño nears", "date": "2026-11-04", "url": "https://www.sunstar.com.ph/cebu/cv-rice-prices-steady-as-el-ni%C3%B1o-nears" }
+      ]
+    }
+  ],
+
+  "datasets": [
+    { "name": "PSA OpenSTAT: Retail prices of rice (table 2M4ARN01)", "en": "The prices we forecast.", "fil": "Ang mga presyong tinataya namin.", "url": "https://openstat.psa.gov.ph/" },
+    { "name": "PSA OpenSTAT: Palay production by quarter", "en": "Proves harvest size (bigger or smaller harvest).", "fil": "Patunay sa laki ng ani.", "url": "https://openstat.psa.gov.ph/" },
+    { "name": "PSA Consumer Price Index and inflation (monthly)", "en": "Proves how fast rice prices rise or fall each month.", "fil": "Patunay kung gaano kabilis tumaas o bumaba ang presyo ng bigas.", "url": "https://psa.gov.ph/price-indices/cpi-ir" },
+    { "name": "FAO Food Price Index and All Rice Price Index (monthly)", "en": "Proves world rice price changes.", "fil": "Patunay sa pagbabago ng presyo ng bigas sa mundo.", "url": "https://www.fao.org/worldfoodsituation/FoodPricesIndex" },
+    { "name": "FAO GIEWS Food Price Monitoring and Analysis (FPMA)", "en": "World and local food prices, including Vietnam 5% broken rice used for the tariff rule.", "fil": "Presyo ng pagkain sa mundo at sa bansa, kasama ang Vietnam 5% broken rice na batayan ng taripa.", "url": "https://www.fao.org/giews/food-prices" },
+    { "name": "PAGASA El Niño / La Niña advisories", "en": "Proves weather risks such as El Niño.", "fil": "Patunay sa panganib ng panahon gaya ng El Niño.", "url": "https://www.pagasa.dost.gov.ph/climate/el-nino-la-nina/advisories" },
+    { "name": "Department of Agriculture price monitoring (Bantay Presyo)", "en": "Market prices and price caps.", "fil": "Presyo sa palengke at mga price cap.", "url": "https://www.da.gov.ph/price-monitoring/" },
+    { "name": "Executive Order No. 105, s. 2025", "en": "The rice tariff rule.", "fil": "Ang tuntunin sa taripa ng bigas.", "url": "https://www.lawphil.net/executive/execord/eo2025/eo_105_2025.html" }
+  ]
+}

@@ -372,6 +372,35 @@ Open:
 
 On Windows, `run.bat` can also be used to start the local server.
 
+## Updating "Where to Buy Cheaper in Cebu" (every week)
+
+Prices come from DA-7 (Department of Agriculture, Central Visayas). DA-7 checks rice prices in public markets and posts a "Weekly Price Watch" for each market on its official Facebook page. Use only Cebu markets (Dao and Cogon are in Tagbilaran, Bohol).
+
+1. Open the newest DA-7 Price Watch post.
+2. Open `data/cebu_markets.csv` in Excel or VS Code. Add one row per market, kind of rice and origin:
+   `date,market,city,kind,origin,low,average,high,source_url`
+   - `date`: the last day of the Price Watch week, like `2026-12-11` for Dec 7-11
+   - `low`, `average`, `high`: the LOW, AVG. and HIGH columns
+   - `kind`: `regular`, `well-milled`, `premium` or `special`
+   - `origin`: `local`, `imported`, or empty
+   - `source_url`: the link to the DA-7 post
+   Old rows can stay. The website only uses the newest price for each market.
+3. Run: `.\.venv\Scripts\python.exe scripts\update_cebu_markets.py`
+   It checks every row (typos, wrong dates, prices outside PHP 15-150) and writes `web/data/cebu_markets.json`. If a row is wrong, nothing is changed.
+4. Commit and push. Netlify updates the site.
+
+How the website keeps prices honest: prices up to 7 days old are shown normally, 8 to 30 days old are faded with a "days ago" warning, and prices older than 30 days are hidden.
+
+### Faster: read the posters automatically (optional)
+
+`scripts/read_price_watch.py` reads the DA-7 poster images with OCR (Tesseract) so the prices do not have to be typed.
+
+1. One-time setup: install Tesseract OCR (https://github.com/UB-Mannheim/tesseract/wiki), then `.\.venv\Scripts\python.exe -m pip install pytesseract pillow`
+2. Save that week's Cebu market posters into a folder, e.g. `data\price_watch\2026-12-11\`
+3. Run `.\.venv\Scripts\python.exe scripts\read_price_watch.py data\price_watch\2026-12-11`. It prints every price it read, skips markets outside Cebu (Cogon and Dao are in Tagbilaran, Bohol) and writes `data\price_watch_draft.csv`. Rows marked CHECK look unusual.
+4. Compare the printed prices with the posters and fix any mistake in the draft. In our test on the Dec 7-11, 2026 posters, 37 of 40 rows were read exactly right; the 3 mistakes were on the blurriest images. A person must always check.
+5. Run it again with `--add`, then run `scripts\update_cebu_markets.py` and push.
+
 ## 10. Updating the Database
 
 The website reads historical prices from the Supabase table `rice_historical_prices`.

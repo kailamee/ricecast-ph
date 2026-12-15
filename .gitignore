@@ -40,3 +40,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Draft from scripts/read_price_watch.py (check it before adding)
+data/price_watch_draft.csv
