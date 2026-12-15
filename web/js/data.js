@@ -9,6 +9,8 @@
     const C = root.CONFIG;
     const cache = {};
     let savedPromise = null;
+    // Places removed from RICECAST-PH. Skipped even if the database still has their rows.
+    const REMOVED_PLACES = ["Bohol"];
 
     // Used when the exported files have no "commodities" section (older export): regular-milled only.
     /* Kind-of-rice names in title case: "Regular-milled rice, 1 kg" -> "Regular-Milled Rice, 1 kg". */
@@ -32,7 +34,8 @@
         if (!r.ok) throw new Error(`The database returned status ${r.status}.`);
         const rows = await r.json();
         if (!Array.isArray(rows) || rows.length === 0) throw new Error(`The database has no ${commodityName} records yet.`);
-        return rows.map((x) => ({ location: x.location, d: String(x.price_date).slice(0, 10), p: Number(x.price) }));
+        return rows.filter((x) => !REMOVED_PLACES.includes(x.location))
+        .map((x) => ({ location: x.location, d: String(x.price_date).slice(0, 10), p: Number(x.price) }));
     }
 
     async function fetchJson(path) {

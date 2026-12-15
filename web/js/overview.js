@@ -354,6 +354,9 @@
         return r.json();
     }
 
+    // Places removed from RICECAST-PH. Skipped even if the database still has their rows.
+    const REMOVED_PLACES = ["Bohol"];
+
     async function fetchLive(commodityName) {
         if (!CONFIG.SUPABASE_URL || !CONFIG.SUPABASE_ANON_KEY) throw new Error("Database configuration is missing.");
         const url = `${CONFIG.SUPABASE_URL}/rest/v1/rice_historical_prices` +
@@ -364,7 +367,8 @@
         if (!r.ok) throw new Error("Database status " + r.status);
         const rows = await r.json();
         if (!Array.isArray(rows) || !rows.length) throw new Error("No rows for " + commodityName);
-        return group(rows.map((x) => ({ place: x.location, d: String(x.price_date).slice(0, 10), p: Number(x.price) })));
+        return group(rows.filter((x) => !REMOVED_PLACES.includes(x.location))
+        .map((x) => ({ place: x.location, d: String(x.price_date).slice(0, 10), p: Number(x.price) })));
     }
 
     function fromSaved(part) {
