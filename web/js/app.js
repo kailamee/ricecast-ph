@@ -162,6 +162,8 @@
             return;
         }
         try { localStorage.setItem(COMMODITY_KEY, S.data.commodity.key); } catch (e) { /* storage blocked */ }
+        // Keep "Where to Buy Cheaper" on the same kind of rice as the top bar.
+        if (["regular", "well-milled", "special"].includes(S.data.commodity.key)) MK.kind = S.data.commodity.key;
         setPlacesQuietly();
         renderCommodityControl();
         renderPlaceControls();
@@ -2217,7 +2219,7 @@
             const state = age <= freshDays ? "fresh" : age <= maxDays ? "old" : "expired";
             isFresh = state === "fresh";
             const msg = {
-                fresh: T(`Newest prices: ${niceDate(newest)} (${agoText(age)}). Each market shows its own source.`, `Pinakabagong presyo: ${niceDate(newest)} (${agoText(age)}). Nakasulat sa bawat palengke kung saan galing ang presyo.`),
+                fresh: T(`Newest prices: ${niceDate(newest)} (${agoText(age)}).`, `Pinakabagong presyo: ${niceDate(newest)} (${agoText(age)}).`),
                 old: T(`The newest prices are from ${niceDate(newest)} (${agoText(age)}). They may have changed.`, `Ang pinakabagong presyo ay mula ${niceDate(newest)} (${agoText(age)}). Maaaring nagbago na ang mga ito.`),
                 expired: T(`The last prices are from ${niceDate(newest)}, more than ${maxDays} days ago, so they are hidden until new prices are added.`, `Ang huling presyo ay mula ${niceDate(newest)}, higit ${maxDays} araw na ang nakalipas, kaya nakatago ang mga ito hangga't walang bagong presyo.`),
             }[state];
@@ -2246,8 +2248,8 @@
                 `</button>`;
         }).join("");
         const bestHtml = !allRows.length || !usable.length ? "" :
-            `<section class="mk-best-wrap" aria-label="${esc(T("Cheapest market for each kind of rice", "Pinakamurang palengke sa bawat uri ng bigas"))}">` +
-            `<h2>${isFresh ? T("Cheapest This Week", "Pinakamura Ngayong Linggo") : T("Cheapest in the Latest Prices", "Pinakamura sa Pinakabagong Presyo")}</h2>` +
+            `<section class="mk-best-wrap" aria-label="${esc(T("Lowest recorded price for each kind of rice", "Pinakamababang naitalang presyo sa bawat uri ng bigas"))}">` +
+            `<h2>${T("Lowest Recorded Prices", "Pinakamababang Naitalang Presyo")}</h2>` +
             `<p class="meta">${T("Tap a kind of rice to compare every market.", "Pindutin ang uri ng bigas para makita ang lahat ng palengke.")}</p>` +
             `<div class="mk-best-grid">${cards}</div></section>`;
 
@@ -2472,6 +2474,9 @@
                         box.querySelectorAll("[data-mk]").forEach((b) => b.addEventListener("click", () => {
                             MK[b.dataset.mk] = b.dataset.id;
                             draw();
+                            // Choosing Regular, Well-Milled or Special here also updates the top bar.
+                            if (b.dataset.mk === "kind" && ["regular", "well-milled", "special"].includes(b.dataset.id) &&
+                                S.data && S.data.commodity && S.data.commodity.key !== b.dataset.id) switchCommodity(b.dataset.id);
                             const again = box.querySelector(`[data-mk="${b.dataset.mk}"][data-id="${b.dataset.id}"]`);
                             if (again) again.focus();
                         }));
