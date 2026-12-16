@@ -30,7 +30,7 @@ print("Sample records retrieved:", len(historical.data))
 
 # 2. Count historical records by location and kind of rice
 total = 0
-for location in ["Philippines", "Bohol", "Cebu"]:
+for location in ["Philippines", "Cebu"]:
     result = (
         supabase.table("rice_historical_prices")
         .select("id", count="exact")
@@ -48,7 +48,12 @@ for location in ["Philippines", "Bohol", "Cebu"]:
             .execute()
         )
         print(f"    {commodity}: {part.count}")
-print(f"Total: {total} records (expected 963)")
+print(f"Total: {total} records (expected 642)")
+
+# Bohol was removed in December 2026 (results/supabase_remove_bohol.sql). Both counts should be 0.
+for table in ["rice_historical_prices", "rice_price_forecasts"]:
+    left = supabase.table(table).select("location", count="exact").eq("location", "Bohol").execute().count or 0
+    print(f"Bohol rows left in {table}: {left}" + ("" if left == 0 else "  <-- run results/supabase_remove_bohol.sql"))
 
 # 3. Test forecast retrieval
 forecasts = (
